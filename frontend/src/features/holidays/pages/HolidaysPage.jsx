@@ -5,7 +5,6 @@ import holidaysApi from '../api/holidaysApi'
 import { academicsApi } from '../../academics/api/academicsApi'
 
 import HolidayListTab from '../components/HolidayListTab'
-import HolidayCalendarTab from '../components/HolidayCalendarTab'
 import HolidayCategoriesTab from '../components/HolidayCategoriesTab'
 import HolidayFormModal from '../components/HolidayFormModal'
 import CopyHolidaysModal from '../components/CopyHolidaysModal'
@@ -13,12 +12,11 @@ import CopyHolidaysModal from '../components/CopyHolidaysModal'
 export default function HolidaysPage() {
   const { isSchoolAdmin } = useAuth()
 
-  const [activeTab, setActiveTab] = useState('list') // 'list' | 'calendar' | 'categories'
+  const [activeTab, setActiveTab] = useState('list') // 'list' | 'categories'
 
   // Modals state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false)
   const [selectedHoliday, setSelectedHoliday] = useState(null)
-  const [prefilledDate, setPrefilledDate] = useState('')
   const [isCopyModalOpen, setIsCopyModalOpen] = useState(false)
 
   // Filters state
@@ -26,6 +24,7 @@ export default function HolidaysPage() {
     academicYear: '',
     category: '',
     status: '',
+    month: '',
     search: '',
     startDate: '',
     endDate: '',
@@ -57,6 +56,7 @@ export default function HolidaysPage() {
       params.academic_year = filters.academicYear || activeYearId
     }
     if (filters.category) params.category = filters.category
+    if (filters.month) params.month = filters.month
     if (filters.status) params.is_active = filters.status === 'active'
     if (filters.search) params.search = filters.search
     if (filters.startDate) params.start_date = filters.startDate
@@ -73,15 +73,13 @@ export default function HolidaysPage() {
     setFilters((prev) => ({ ...prev, [key]: value }))
   }
 
-  const handleOpenCreateModal = (dateStr = '') => {
+  const handleOpenCreateModal = () => {
     setSelectedHoliday(null)
-    setPrefilledDate(dateStr)
     setIsFormModalOpen(true)
   }
 
   const handleEditHoliday = (holiday) => {
     setSelectedHoliday(holiday)
-    setPrefilledDate('')
     setIsFormModalOpen(true)
   }
 
@@ -113,20 +111,6 @@ export default function HolidaysPage() {
           </button>
 
           <button
-            onClick={() => setActiveTab('calendar')}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition ${
-              activeTab === 'calendar'
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            Calendar View
-          </button>
-
-          <button
             onClick={() => setActiveTab('categories')}
             className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition ${
               activeTab === 'categories'
@@ -151,20 +135,9 @@ export default function HolidaysPage() {
           categories={categories}
           filters={filters}
           onFilterChange={handleFilterChange}
-          onOpenCreateModal={() => handleOpenCreateModal()}
+          onOpenCreateModal={handleOpenCreateModal}
           onOpenCopyModal={() => setIsCopyModalOpen(true)}
           onEditHoliday={handleEditHoliday}
-          isSchoolAdmin={isSchoolAdmin}
-        />
-      )}
-
-      {activeTab === 'calendar' && (
-        <HolidayCalendarTab
-          academicYears={academicYears}
-          selectedYearId={filters.academicYear || activeYearId}
-          onSelectYear={(yearId) => handleFilterChange('academicYear', yearId)}
-          onSelectHoliday={handleEditHoliday}
-          onAddHolidayOnDate={(dateStr) => handleOpenCreateModal(dateStr)}
           isSchoolAdmin={isSchoolAdmin}
         />
       )}
@@ -184,14 +157,8 @@ export default function HolidaysPage() {
           onClose={() => {
             setIsFormModalOpen(false)
             setSelectedHoliday(null)
-            setPrefilledDate('')
           }}
-          holiday={
-            selectedHoliday ||
-            (prefilledDate
-              ? { start_date: prefilledDate, end_date: prefilledDate }
-              : null)
-          }
+          holiday={selectedHoliday}
           academicYears={academicYears}
           categories={categories}
           defaultYearId={filters.academicYear || activeYearId}
@@ -209,4 +176,3 @@ export default function HolidaysPage() {
     </div>
   )
 }
-

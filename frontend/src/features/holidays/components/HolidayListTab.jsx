@@ -123,7 +123,7 @@ export default function HolidayListTab({
         </div>
 
         {/* Filters Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100">
           {/* Search */}
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
@@ -154,6 +154,32 @@ export default function HolidayListTab({
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
+            </select>
+          </div>
+
+          {/* Month Filter */}
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Month
+            </label>
+            <select
+              value={filters.month || ''}
+              onChange={(e) => onFilterChange('month', e.target.value)}
+              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="">All Months</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
             </select>
           </div>
 
@@ -201,6 +227,7 @@ export default function HolidayListTab({
                 onFilterChange('search', '')
                 onFilterChange('category', '')
                 onFilterChange('status', '')
+                onFilterChange('month', '')
                 onFilterChange('startDate', '')
                 onFilterChange('endDate', '')
               }}

@@ -28,6 +28,7 @@ api_v1_patterns = [
     path('staff/', include('staff.urls', namespace='staff')),
     path('attendance/', include('attendance.urls', namespace='attendance')),
     path('holidays/', include('holidays.urls', namespace='holidays')),
+    path('leaves/', include('leaves.urls')),
 ]
 
 urlpatterns = [

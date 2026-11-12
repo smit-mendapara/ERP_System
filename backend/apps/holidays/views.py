@@ -92,6 +92,7 @@ class HolidayViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         academic_year_id = self.request.query_params.get('academic_year')
         category_id = self.request.query_params.get('category')
+        month = self.request.query_params.get('month')
         start_date = self.request.query_params.get('start_date')
         end_date = self.request.query_params.get('end_date')
         is_active = self.request.query_params.get('is_active')
@@ -101,6 +102,7 @@ class HolidayViewSet(viewsets.ModelViewSet):
         return list_holidays(
             academic_year_id=academic_year_id,
             category_id=category_id,
+            month=month,
             start_date=start_date,
             end_date=end_date,
             is_active=active_bool,

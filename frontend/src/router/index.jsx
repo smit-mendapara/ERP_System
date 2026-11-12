@@ -18,6 +18,7 @@ import StaffEditPage from '../features/staff/pages/StaffEditPage'
 import StaffInvitationAcceptPage from '../features/staff/pages/StaffInvitationAcceptPage'
 import AttendancePage from '../features/attendance/pages/AttendancePage'
 import HolidaysPage from '../features/holidays/pages/HolidaysPage'
+import LeavesPage from '../features/leaves/pages/LeavesPage'
 
 function NotFoundPage() {
   return (
@@ -117,6 +118,10 @@ export const router = createBrowserRouter([
       {
         path: 'holidays',
         element: <HolidaysPage />,
+      },
+      {
+        path: 'leaves',
+        element: <LeavesPage />,
       },
       {
         path: '*',

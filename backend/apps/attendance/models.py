@@ -215,7 +215,7 @@ class StaffAttendance(models.Model):
 
     def clean(self):
         super().clean()
-        if self.date and self.date > timezone.localdate():
+        if self.date and self.date > timezone.localdate() and self.status != self.StatusChoices.ON_LEAVE:
             raise ValidationError({"date": "Future date attendance is not allowed."})
 
         if self.is_override and not self.override_reason.strip():

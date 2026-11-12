@@ -1,5 +1,5 @@
 import datetime
-from django.db.models import Q
+from django.db.models import Q, F
 from .models import Holiday, HolidayCategory
 
 
@@ -17,6 +17,7 @@ def list_holidays(
     *,
     academic_year_id=None,
     category_id=None,
+    month=None,
     start_date=None,
     end_date=None,
     is_active=None,
@@ -36,6 +37,29 @@ def list_holidays(
         qs = qs.filter(academic_year_id=academic_year_id)
     if category_id:
         qs = qs.filter(category_id=category_id)
+    if month:
+        try:
+            m = int(month)
+            if 1 <= m <= 12:
+                qs = qs.filter(
+                    Q(start_date__month=m) |
+                    Q(end_date__month=m) |
+                    Q(
+                        start_date__month__lte=m,
+                        end_date__month__gte=m,
+                        start_date__year=F('end_date__year')
+                    ) |
+                    Q(
+                        start_date__year__lt=F('end_date__year'),
+                        start_date__month__lte=m
+                    ) |
+                    Q(
+                        start_date__year__lt=F('end_date__year'),
+                        end_date__month__gte=m
+                    )
+                )
+        except (ValueError, TypeError):
+            pass
     if start_date:
         qs = qs.filter(end_date__gte=start_date)
     if end_date:

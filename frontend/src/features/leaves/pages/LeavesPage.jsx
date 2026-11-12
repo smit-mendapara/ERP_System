@@ -1,0 +1,328 @@
+import { useState, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useAuth } from '../../auth/context/AuthContext'
+import leavesApi from '../api/leavesApi'
+import { academicsApi } from '../../academics/api/academicsApi'
+
+import MyLeavesTab from '../components/MyLeavesTab'
+import PendingApprovalsTab from '../components/PendingApprovalsTab'
+import AllApplicationsTab from '../components/AllApplicationsTab'
+import LeaveTypesAndAllocationsTab from '../components/LeaveTypesAndAllocationsTab'
+
+import ApplyLeaveModal from '../components/ApplyLeaveModal'
+import LeaveApplicationDetailModal from '../components/LeaveApplicationDetailModal'
+import LeaveApprovalModal from '../components/LeaveApprovalModal'
+import LeaveCancellationModal from '../components/LeaveCancellationModal'
+
+export default function LeavesPage() {
+  const { isSchoolAdmin, user } = useAuth()
+
+  // Tab state
+  const [activeTab, setActiveTab] = useState(isSchoolAdmin ? 'pending' : 'myleaves')
+
+  // Modals state
+  const [applyModalOpen, setApplyModalOpen] = useState(false)
+  const [detailModalOpen, setDetailModalOpen] = useState(false)
+  const [selectedApplication, setSelectedApplication] = useState(null)
+  const [approvalModalOpen, setApprovalModalOpen] = useState(false)
+  const [cancellationModalOpen, setCancellationModalOpen] = useState(false)
+  const [isDecidingCancellation, setIsDecidingCancellation] = useState(false)
+
+  // Filters state
+  const [filters, setFilters] = useState({
+    academicYear: '',
+    leaveType: '',
+    status: '',
+    month: '',
+    search: '',
+  })
+
+  // 1. Fetch Academic Years
+  const { data: academicYears = [] } = useQuery({
+    queryKey: ['academic-years'],
+    queryFn: () => academicsApi.getAcademicYears(),
+  })
+
+  // Default active academic year
+  const activeYearId = useMemo(() => {
+    if (filters.academicYear) return filters.academicYear
+    const active = academicYears.find((y) => y.is_active) || academicYears[0]
+    return active?.id || ''
+  }, [academicYears, filters.academicYear])
+
+  // 2. Fetch Leave Types
+  const { data: leaveTypes = [] } = useQuery({
+    queryKey: ['leave-types'],
+    queryFn: () => leavesApi.getLeaveTypes(),
+  })
+
+  // 3. Fetch Balances (for current user / staff)
+  const { data: balances = [] } = useQuery({
+    queryKey: ['leave-balances', activeYearId],
+    queryFn: () => leavesApi.getBalances({ academic_year: activeYearId }),
+    enabled: Boolean(activeYearId),
+  })
+
+  // 4. Fetch Applications with filters
+  const queryParams = useMemo(() => {
+    const params = {}
+    if (filters.academicYear || activeYearId) {
+      params.academic_year = filters.academicYear || activeYearId
+    }
+    if (filters.leaveType) params.leave_type = filters.leaveType
+    if (filters.status) params.status = filters.status
+    if (filters.month) params.month = filters.month
+    if (filters.search) params.search = filters.search
+    return params
+  }, [filters, activeYearId])
+
+  const { data: applications = [], isLoading: isAppsLoading } = useQuery({
+    queryKey: ['leave-applications', queryParams],
+    queryFn: () => leavesApi.getApplications(queryParams),
+  })
+
+  // 5. Fetch Dashboard Metrics (Admin only)
+  const { data: metrics = {} } = useQuery({
+    queryKey: ['leave-dashboard-metrics', activeYearId],
+    queryFn: () => leavesApi.getDashboardMetrics({ academic_year: activeYearId }),
+    enabled: Boolean(isSchoolAdmin && activeYearId),
+  })
+
+  const handleFilterChange = (key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const handleViewApplication = (app) => {
+    setSelectedApplication(app)
+    setDetailModalOpen(true)
+  }
+
+  const handleOpenApprovalModal = (app) => {
+    setSelectedApplication(app)
+    setDetailModalOpen(false)
+    setApprovalModalOpen(true)
+  }
+
+  const handleOpenCancellationModal = (app, isDeciding = false) => {
+    setSelectedApplication(app)
+    setIsDecidingCancellation(isDeciding)
+    setDetailModalOpen(false)
+    setCancellationModalOpen(true)
+  }
+
+  const pendingApprovalsCount =
+    (metrics.pending_applications || 0) + (metrics.cancel_requested_applications || 0)
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff Leave Management</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Manage leave applications, quota allocations, working day calculations, and attendance integration.
+          </p>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
+          {isSchoolAdmin && (
+            <>
+              <button
+                onClick={() => setActiveTab('pending')}
+                className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg transition ${
+                  activeTab === 'pending'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span>Pending Approvals</span>
+                {pendingApprovalsCount > 0 && (
+                  <span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] flex items-center justify-center font-bold">
+                    {pendingApprovalsCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                onClick={() => setActiveTab('all')}
+                className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
+                  activeTab === 'all'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                All Applications
+              </button>
+            </>
+          )}
+
+          <button
+            onClick={() => setActiveTab('myleaves')}
+            className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
+              activeTab === 'myleaves'
+                ? 'bg-white text-indigo-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            My Leaves & Balances
+          </button>
+
+          {isSchoolAdmin && (
+            <button
+              onClick={() => setActiveTab('types')}
+              className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
+                activeTab === 'types'
+                  ? 'bg-white text-indigo-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Classifications & Quotas
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Admin KPI Metrics Bar */}
+      {isSchoolAdmin && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+              Pending Review
+            </span>
+            <div className="text-2xl font-bold text-amber-600 mt-1">
+              {metrics.pending_applications || 0}
+            </div>
+            <span className="text-[11px] text-slate-400">Applications awaiting decision</span>
+          </div>
+
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+              Cancellation Requests
+            </span>
+            <div className="text-2xl font-bold text-rose-600 mt-1">
+              {metrics.cancel_requested_applications || 0}
+            </div>
+            <span className="text-[11px] text-slate-400">Staff cancellation reviews</span>
+          </div>
+
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+              On Leave Today
+            </span>
+            <div className="text-2xl font-bold text-indigo-600 mt-1">
+              {metrics.on_leave_today || 0}
+            </div>
+            <span className="text-[11px] text-slate-400">Active approved leave today</span>
+          </div>
+
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+              Approved This Month
+            </span>
+            <div className="text-2xl font-bold text-emerald-600 mt-1">
+              {metrics.approved_this_month || 0}
+            </div>
+            <span className="text-[11px] text-slate-400">Decided within calendar month</span>
+          </div>
+        </div>
+      )}
+
+      {/* Tab Panels */}
+      {activeTab === 'pending' && isSchoolAdmin && (
+        <PendingApprovalsTab
+          applications={applications}
+          isLoading={isAppsLoading}
+          onViewApplication={handleViewApplication}
+          onOpenApprovalModal={handleOpenApprovalModal}
+          onOpenCancellationModal={handleOpenCancellationModal}
+        />
+      )}
+
+      {activeTab === 'all' && isSchoolAdmin && (
+        <AllApplicationsTab
+          applications={applications}
+          isLoading={isAppsLoading}
+          academicYears={academicYears}
+          leaveTypes={leaveTypes}
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onViewApplication={handleViewApplication}
+        />
+      )}
+
+      {activeTab === 'myleaves' && (
+        <MyLeavesTab
+          balances={balances}
+          applications={applications}
+          isLoading={isAppsLoading}
+          academicYears={academicYears}
+          selectedYearId={filters.academicYear || activeYearId}
+          onSelectYear={(yearId) => handleFilterChange('academicYear', yearId)}
+          onOpenApplyModal={() => setApplyModalOpen(true)}
+          onViewApplication={handleViewApplication}
+          onOpenCancellation={handleOpenCancellationModal}
+        />
+      )}
+
+      {activeTab === 'types' && isSchoolAdmin && (
+        <LeaveTypesAndAllocationsTab
+          leaveTypes={leaveTypes}
+          academicYears={academicYears}
+          selectedYearId={filters.academicYear || activeYearId}
+          onSelectYear={(yearId) => handleFilterChange('academicYear', yearId)}
+        />
+      )}
+
+      {/* Modals */}
+      {applyModalOpen && (
+        <ApplyLeaveModal
+          isOpen={applyModalOpen}
+          onClose={() => setApplyModalOpen(false)}
+          academicYears={academicYears}
+          leaveTypes={leaveTypes.filter((lt) => lt.is_active)}
+          balances={balances}
+          defaultAcademicYearId={filters.academicYear || activeYearId}
+        />
+      )}
+
+      {detailModalOpen && (
+        <LeaveApplicationDetailModal
+          isOpen={detailModalOpen}
+          onClose={() => {
+            setDetailModalOpen(false)
+            setSelectedApplication(null)
+          }}
+          application={selectedApplication}
+          isSchoolAdmin={isSchoolAdmin}
+          onOpenApprovalModal={handleOpenApprovalModal}
+          onOpenCancellationModal={handleOpenCancellationModal}
+        />
+      )}
+
+      {approvalModalOpen && (
+        <LeaveApprovalModal
+          isOpen={approvalModalOpen}
+          onClose={() => {
+            setApprovalModalOpen(false)
+            setSelectedApplication(null)
+          }}
+          application={selectedApplication}
+        />
+      )}
+
+      {cancellationModalOpen && (
+        <LeaveCancellationModal
+          isOpen={cancellationModalOpen}
+          onClose={() => {
+            setCancellationModalOpen(false)
+            setSelectedApplication(null)
+          }}
+          application={selectedApplication}
+          isDeciding={isDecidingCancellation}
+        />
+      )}
+    </div>
+  )
+}
+

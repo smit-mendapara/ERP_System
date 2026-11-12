@@ -405,3 +405,45 @@ class HolidayModuleTests(TestCase):
         })
         self.assertEqual(res_create.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_filter_holidays_by_month(self):
+        """Holidays can be filtered by calendar month."""
+        self.client.force_authenticate(user=self.admin_user)
+
+        # Create August holiday
+        Holiday.objects.create(
+            name="Independence Day",
+            category=self.national_cat,
+            academic_year=self.year_2026,
+            start_date=datetime.date(2026, 8, 15),
+            end_date=datetime.date(2026, 8, 15)
+        )
+
+        # Create October holiday
+        Holiday.objects.create(
+            name="Gandhi Jayanti",
+            category=self.national_cat,
+            academic_year=self.year_2026,
+            start_date=datetime.date(2026, 10, 2),
+            end_date=datetime.date(2026, 10, 2)
+        )
+
+        # Filter by August (8)
+        res_aug = self.client.get(f"/api/v1/holidays/?academic_year={self.year_2026.id}&month=8")
+        self.assertEqual(res_aug.status_code, status.HTTP_200_OK)
+        aug_names = [h["name"] for h in res_aug.data["results"]]
+        self.assertIn("Independence Day", aug_names)
+        self.assertNotIn("Gandhi Jayanti", aug_names)
+
+        # Filter by October (10)
+        res_oct = self.client.get(f"/api/v1/holidays/?academic_year={self.year_2026.id}&month=10")
+        self.assertEqual(res_oct.status_code, status.HTTP_200_OK)
+        oct_names = [h["name"] for h in res_oct.data["results"]]
+        self.assertIn("Gandhi Jayanti", oct_names)
+        self.assertNotIn("Independence Day", oct_names)
+
+        # Filter by May (5) -> empty
+        res_may = self.client.get(f"/api/v1/holidays/?academic_year={self.year_2026.id}&month=5")
+        self.assertEqual(res_may.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res_may.data["results"]), 0)
+
+

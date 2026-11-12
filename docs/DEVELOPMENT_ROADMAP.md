@@ -94,9 +94,19 @@ This roadmap outlines the phased development sequence for the K–12 School ERP.
   - Seamless Attendance integration: active holidays block student and staff attendance marking by default; only School Admin can override with a mandatory justification reason (Class Teachers strictly prohibited from overriding declared holidays).
   - Existing attendance conflict detection preserving historical records when holidays are created or modified on past dates.
   - Attendance percentage and working-day reporting exclude active holidays from calculation denominators.
-  - Full responsive React interface: Holiday Directory with search & filters, interactive Monthly Calendar view, Categories manager, Copy Holidays modal, and Holiday Form modal.
-  - 110 passing backend tests (10 new Holiday Master tests, 9 Attendance tests, 91 other app tests) and clean frontend production build.
-- [ ] **Task 010**: Examination & Grading Management (`apps/examinations`).
+  - Full responsive React interface: Holiday Directory with search & month filter, Categories manager, Copy Holidays modal, and Holiday Form modal.
+  - 111 passing backend tests and clean frontend production build.
+- [x] **Task 010**: Staff Leave Management (`apps/leaves`, `apps/attendance`, `frontend`).
+  - Configurable `LeaveType` model seeded with standard classifications (Casual, Sick, Earned, Maternity, Emergency, Unpaid) supporting paid/unpaid indicators, annual policy quotas, carry-forward rules, half-day toggles, and document mandates.
+  - Annual `StaffLeaveAllocation` records per staff member, leave type, and academic year policy period.
+  - Reusable `calculate_chargeable_leave_days` engine excluding weekly non-working days (`WorkingDay`) and declared school holidays (`Holiday`), with 0.5-day half-day counting.
+  - `LeaveApplication` workflow with state transitions (`PENDING`, `APPROVED`, `REJECTED`, `CANCEL_REQUESTED`, `CANCELLED`), past-date mandatory explanations, and overlap prevention.
+  - Auditable ledger accounting (`LeaveLedgerEntry`) tracking all credits, carry-forward, debits, and reversals with transaction safety.
+  - Attendance integration: approved leave updates eligible working days to `StaffAttendance` `ON_LEAVE`. Pre-existing attendance conflicts are detected and resolved with admin confirmation and `StaffAttendanceCorrection` audit logs.
+  - Cancellation workflow: pending leaves self-cancel; approved leaves require School Admin decision with safe ledger debit reversal and attendance correction.
+  - Responsive React UI: My Leaves & Balances overview, Apply Leave modal with live working-day calculation, Pending Approvals tab with conflict review, All Applications directory with filters, Leave Classifications & Quotas manager, and CSV export.
+  - 122 passing backend tests across all apps and clean frontend production build.
+- [ ] **Task 011**: Examination & Grading Management (`apps/examinations`).
   - Exam creation, schedules, and subject allocations.
   - Marks entry with validation constraints.
   - Configurable grading schemes (KG qualitative/descriptive vs higher classes numerical marks).
