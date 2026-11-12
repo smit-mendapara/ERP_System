@@ -1,0 +1,65 @@
+import { useState, useMemo } from 'react'
+import { useAuth } from '../../auth/context/AuthContext'
+import StudentAttendanceTab from '../components/StudentAttendanceTab'
+import StaffAttendanceTab from '../components/StaffAttendanceTab'
+import StudentReportsTab from '../components/StudentReportsTab'
+import StaffReportsTab from '../components/StaffReportsTab'
+
+export default function AttendancePage() {
+  const { roles } = useAuth()
+  const isSchoolAdmin = useMemo(() => {
+    return roles.includes('School Admin') || roles.includes('Admin')
+  }, [roles])
+
+  const [activeTab, setActiveTab] = useState('student_attendance')
+
+  const tabs = [
+    { id: 'student_attendance', name: 'Student Attendance' },
+    ...(isSchoolAdmin ? [{ id: 'staff_attendance', name: 'Staff Attendance' }] : []),
+    { id: 'student_reports', name: 'Student Reports' },
+    ...(isSchoolAdmin ? [{ id: 'staff_reports', name: 'Staff Reports' }] : []),
+  ]
+
+  return (
+    <div className="space-y-6">
+      {/* Top Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Attendance Management</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Record and review daily attendance rosters, track historical reports, and monitor school-wide trends.
+          </p>
+        </div>
+      </div>
+
+      {/* Tabs Navigation */}
+      <div className="flex border-b border-slate-200 gap-6">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`pb-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                isActive
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              {tab.name}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Tab Panels */}
+      <div>
+        {activeTab === 'student_attendance' && <StudentAttendanceTab />}
+        {activeTab === 'staff_attendance' && isSchoolAdmin && <StaffAttendanceTab />}
+        {activeTab === 'student_reports' && <StudentReportsTab />}
+        {activeTab === 'staff_reports' && isSchoolAdmin && <StaffReportsTab />}
+      </div>
+    </div>
+  )
+}
+

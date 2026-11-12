@@ -1,0 +1,460 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import staffApi from '../api/staffApi'
+import Button from '../../../components/ui/Button'
+import Badge from '../../../components/ui/Badge'
+import TeacherAssignmentTab from '../components/TeacherAssignmentTab'
+import DepartmentDesignationTab from '../components/DepartmentDesignationTab'
+import StaffCategoryTab from '../components/StaffCategoryTab'
+
+export default function StaffListPage() {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [activeTab, setActiveTab] = useState('directory') // 'directory', 'assignments', 'depts', 'categories'
+
+  // Filter states
+  const [search, setSearch] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
+  const [deptFilter, setDeptFilter] = useState('')
+  const [desigFilter, setDesigFilter] = useState('')
+  const [typeFilter, setTypeFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [teachingFilter, setTeachingFilter] = useState('')
+
+  // Metadata queries
+  const { data: categories = [] } = useQuery({
+    queryKey: ['staff-categories'],
+    queryFn: () => staffApi.getCategories(),
+  })
+
+  const { data: departments = [] } = useQuery({
+    queryKey: ['staff-departments'],
+    queryFn: () => staffApi.getDepartments(),
+  })
+
+  const { data: designations = [] } = useQuery({
+    queryKey: ['staff-designations', deptFilter],
+    queryFn: () => staffApi.getDesignations({ department: deptFilter || undefined }),
+  })
+
+  // Staff query
+  const { data: staffData, isLoading } = useQuery({
+    queryKey: [
+      'staff-list',
+      search,
+      categoryFilter,
+      deptFilter,
+      desigFilter,
+      typeFilter,
+      statusFilter,
+      teachingFilter,
+    ],
+    queryFn: () =>
+      staffApi.getStaffMembers({
+        search: search || undefined,
+        category: categoryFilter || undefined,
+        department: deptFilter || undefined,
+        designation: desigFilter || undefined,
+        employment_type: typeFilter || undefined,
+        employment_status: statusFilter || undefined,
+        is_teaching: teachingFilter || undefined,
+      }),
+  })
+
+  const staffList = staffData?.results || (Array.isArray(staffData) ? staffData : [])
+
+  const toggleStatusMutation = useMutation({
+    mutationFn: ({ id, is_active }) => {
+      if (is_active) return staffApi.activateStaffMember(id)
+      return staffApi.deactivateStaffMember(id)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['staff-list'])
+    },
+  })
+
+  const getLoginStatusBadge = (staff) => {
+    if (staff.has_account) {
+      return <Badge variant="success">Account Active</Badge>
+    }
+    switch (staff.invitation_status) {
+      case 'PENDING':
+        return <Badge variant="warning">Invite Pending</Badge>
+      case 'EXPIRED':
+        return <Badge variant="danger">Invite Expired</Badge>
+      case 'REVOKED':
+        return <Badge variant="neutral">Invite Revoked</Badge>
+      default:
+        return <Badge variant="neutral">No Account</Badge>
+    }
+  }
+
+  const getEmploymentStatusBadge = (status) => {
+    switch (status) {
+      case 'ACTIVE':
+        return <Badge variant="success">Active</Badge>
+      case 'ON_LEAVE':
+        return <Badge variant="warning">On Leave</Badge>
+      case 'RESIGNED':
+        return <Badge variant="neutral">Resigned</Badge>
+      case 'TERMINATED':
+        return <Badge variant="danger">Terminated</Badge>
+      default:
+        return <Badge variant="neutral">{status}</Badge>
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff Management</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Manage teaching and non-teaching personnel, employee IDs, logins, and academic assignments.
+          </p>
+        </div>
+        {activeTab === 'directory' && (
+          <Button onClick={() => navigate('/staff/new')}>
+            + Onboard Staff Member
+          </Button>
+        )}
+      </div>
+
+      {/* Main Tabs Navigation */}
+      <div className="border-b border-slate-200">
+        <nav className="flex space-x-6 overflow-x-auto" aria-label="Tabs">
+          <button
+            onClick={() => setActiveTab('directory')}
+            className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'directory'
+                ? 'border-indigo-600 text-indigo-600 font-semibold'
+                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            1. Staff Directory
+          </button>
+          <button
+            onClick={() => setActiveTab('assignments')}
+            className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'assignments'
+                ? 'border-indigo-600 text-indigo-600 font-semibold'
+                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            2. Teacher Assignments
+          </button>
+          <button
+            onClick={() => setActiveTab('depts')}
+            className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'depts'
+                ? 'border-indigo-600 text-indigo-600 font-semibold'
+                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            3. Departments & Designations
+          </button>
+          <button
+            onClick={() => setActiveTab('categories')}
+            className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'categories'
+                ? 'border-indigo-600 text-indigo-600 font-semibold'
+                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            4. Staff Categories
+          </button>
+        </nav>
+      </div>
+
+      {/* Tab Panels */}
+      {activeTab === 'assignments' && (
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+          <TeacherAssignmentTab />
+        </div>
+      )}
+
+      {activeTab === 'depts' && (
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+          <DepartmentDesignationTab />
+        </div>
+      )}
+
+      {activeTab === 'categories' && (
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+          <StaffCategoryTab />
+        </div>
+      )}
+
+      {activeTab === 'directory' && (
+        <div className="space-y-4">
+          {/* Filters Bar */}
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              {/* Search */}
+              <div className="md:col-span-2 relative">
+                <input
+                  type="text"
+                  placeholder="Search by name, employee ID, mobile, or email..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                />
+                <svg
+                  className="w-4 h-4 text-slate-400 absolute left-3 top-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+
+              {/* Category */}
+              <div>
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="w-full text-xs rounded-lg border border-slate-300 bg-white py-2 px-3 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="">All Categories</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} {c.is_teaching ? '(Teaching)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Department */}
+              <div>
+                <select
+                  value={deptFilter}
+                  onChange={(e) => {
+                    setDeptFilter(e.target.value)
+                    setDesigFilter('')
+                  }}
+                  className="w-full text-xs rounded-lg border border-slate-300 bg-white py-2 px-3 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="">All Departments</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Row 2 filters */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 pt-2 border-t border-slate-100 text-xs">
+              <div>
+                <select
+                  value={desigFilter}
+                  onChange={(e) => setDesigFilter(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 bg-white py-1.5 px-2 text-slate-700"
+                >
+                  <option value="">All Designations</option>
+                  {designations.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <select
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 bg-white py-1.5 px-2 text-slate-700"
+                >
+                  <option value="">All Employment Types</option>
+                  <option value="PERMANENT">Permanent</option>
+                  <option value="CONTRACT">Contract</option>
+                  <option value="PART_TIME">Part-time</option>
+                  <option value="TEMPORARY">Temporary</option>
+                </select>
+              </div>
+
+              <div>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 bg-white py-1.5 px-2 text-slate-700"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="ON_LEAVE">On Leave</option>
+                  <option value="RESIGNED">Resigned</option>
+                  <option value="TERMINATED">Terminated</option>
+                </select>
+              </div>
+
+              <div>
+                <select
+                  value={teachingFilter}
+                  onChange={(e) => setTeachingFilter(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 bg-white py-1.5 px-2 text-slate-700"
+                >
+                  <option value="">All Roles</option>
+                  <option value="true">Teaching Staff Only</option>
+                  <option value="false">Non-Teaching Only</option>
+                </select>
+              </div>
+
+              <div className="flex items-center justify-end">
+                {(search || categoryFilter || deptFilter || desigFilter || typeFilter || statusFilter || teachingFilter) && (
+                  <button
+                    onClick={() => {
+                      setSearch('')
+                      setCategoryFilter('')
+                      setDeptFilter('')
+                      setDesigFilter('')
+                      setTypeFilter('')
+                      setStatusFilter('')
+                      setTeachingFilter('')
+                    }}
+                    className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold cursor-pointer"
+                  >
+                    Clear Filters
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Directory Table */}
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm text-slate-700">
+                <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                  <tr>
+                    <th className="px-5 py-3">Employee</th>
+                    <th className="px-5 py-3">Category & Role</th>
+                    <th className="px-5 py-3">Department & Designation</th>
+                    <th className="px-5 py-3">Employment</th>
+                    <th className="px-5 py-3">Portal Login</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={6} className="text-center py-12 text-slate-400">
+                        Loading staff records...
+                      </td>
+                    </tr>
+                  ) : staffList.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="text-center py-12 text-slate-400">
+                        No staff members found matching the selected filters.
+                      </td>
+                    </tr>
+                  ) : (
+                    staffList.map((staff) => (
+                      <tr key={staff.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-3">
+                            {staff.photo_url ? (
+                              <img
+                                src={staff.photo_url}
+                                alt={staff.full_name}
+                                className="w-10 h-10 rounded-full object-cover border border-slate-200"
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm border border-indigo-200 shrink-0">
+                                {staff.full_name?.charAt(0) || 'S'}
+                              </div>
+                            )}
+                            <div>
+                              <Link
+                                to={`/staff/${staff.id}`}
+                                className="font-semibold text-slate-900 hover:text-indigo-600 transition"
+                              >
+                                {staff.full_name}
+                              </Link>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="font-mono text-xs px-1.5 py-0.2 bg-slate-100 border border-slate-200 rounded text-slate-700">
+                                  {staff.employee_id}
+                                </span>
+                                {staff.mobile_number && (
+                                  <span className="text-xs text-slate-400">{staff.mobile_number}</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <div className="space-y-1">
+                            <span className="text-xs font-semibold text-slate-800">{staff.category_name}</span>
+                            <div>
+                              {staff.is_teaching ? (
+                                <Badge variant="primary">Teaching</Badge>
+                              ) : (
+                                <Badge variant="neutral">Non-Teaching</Badge>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <div className="text-xs">
+                            <p className="font-semibold text-slate-800">{staff.designation_name || '—'}</p>
+                            <p className="text-slate-500 mt-0.5">{staff.department_name || 'Institution-wide'}</p>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <div className="space-y-1">
+                            {getEmploymentStatusBadge(staff.employment_status)}
+                            <div className="text-[11px] text-slate-400">
+                              {staff.employment_type_display || staff.employment_type}
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          {getLoginStatusBadge(staff)}
+                        </td>
+
+                        <td className="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                          <Link
+                            to={`/staff/${staff.id}`}
+                            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                          >
+                            Dossier
+                          </Link>
+                          <Link
+                            to={`/staff/${staff.id}/edit`}
+                            className="text-xs font-semibold text-slate-600 hover:text-slate-800"
+                          >
+                            Edit
+                          </Link>
+                          <button
+                            onClick={() =>
+                              toggleStatusMutation.mutate({
+                                id: staff.id,
+                                is_active: !staff.is_active,
+                              })
+                            }
+                            className={`text-xs font-semibold cursor-pointer ${
+                              staff.is_active
+                                ? 'text-amber-600 hover:text-amber-800'
+                                : 'text-emerald-600 hover:text-emerald-800'
+                            }`}
+                          >
+                            {staff.is_active ? 'Deactivate' : 'Activate'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
