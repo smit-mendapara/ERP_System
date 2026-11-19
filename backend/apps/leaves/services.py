@@ -15,6 +15,8 @@ from .models import (
     LeaveApplication,
     LeaveLedgerEntry,
 )
+from activity_logs.models import ActionChoices, ModuleChoices
+from activity_logs.services import log_activity
 
 
 class AttendanceConflictError(Exception):
@@ -398,6 +400,23 @@ def create_leave_application(
         submitted_at=timezone.now()
     )
     app.save()
+
+    log_activity(
+        actor=staff.user,
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.LEAVES,
+        entity_type='LeaveApplication',
+        entity_id=str(app.id),
+        entity_display=f"{staff.full_name} - {leave_type.name} ({app.applied_days}d)",
+        description=f"Staff member {staff.full_name} submitted leave application for {app.applied_days} day(s) of {leave_type.name} ({start_date} to {end_date}).",
+        metadata={
+            'days': float(app.applied_days),
+            'start_date': str(start_date),
+            'end_date': str(end_date),
+            'is_half_day': is_half_day
+        }
+    )
+
     return app
 
 
@@ -497,6 +516,18 @@ def approve_leave_application(
     application.decision_remarks = remarks.strip()
     application.save()
 
+    log_activity(
+        actor=decided_by,
+        action=ActionChoices.APPROVE,
+        module=ModuleChoices.LEAVES,
+        entity_type='LeaveApplication',
+        entity_id=str(application.id),
+        entity_display=f"{application.staff.full_name} - {application.leave_type.name} ({application.applied_days}d)",
+        description=f"Approved leave application for {application.staff.full_name} ({application.applied_days} day(s) of {application.leave_type.name}).",
+        changes={'status': {'old': 'Pending', 'new': 'Approved'}},
+        metadata={'remarks': remarks}
+    )
+
     return application
 
 
@@ -516,6 +547,19 @@ def reject_leave_application(application_id, *, decided_by, remarks=""):
     application.decided_by = decided_by
     application.decision_remarks = remarks.strip()
     application.save()
+
+    log_activity(
+        actor=decided_by,
+        action=ActionChoices.REJECT,
+        module=ModuleChoices.LEAVES,
+        entity_type='LeaveApplication',
+        entity_id=str(application.id),
+        entity_display=f"{application.staff.full_name} - {application.leave_type.name}",
+        description=f"Rejected leave application for {application.staff.full_name}. Remarks: {remarks}.",
+        changes={'status': {'old': 'Pending', 'new': 'Rejected'}},
+        metadata={'remarks': remarks}
+    )
+
     return application
 
 
@@ -536,6 +580,18 @@ def request_leave_cancellation(application_id, *, reason, requested_by):
         application.cancellation_decided_by = requested_by
         application.cancellation_remarks = "Self-cancelled while pending."
         application.save()
+
+        log_activity(
+            actor=requested_by,
+            action=ActionChoices.CANCEL,
+            module=ModuleChoices.LEAVES,
+            entity_type='LeaveApplication',
+            entity_id=str(application.id),
+            entity_display=f"{application.staff.full_name} - {application.leave_type.name}",
+            description=f"Self-cancelled pending leave application for {application.staff.full_name}.",
+            changes={'status': {'old': 'Pending', 'new': 'Cancelled'}}
+        )
+
         return application
 
     if application.status == LeaveApplication.Status.APPROVED:
@@ -543,6 +599,19 @@ def request_leave_cancellation(application_id, *, reason, requested_by):
         application.cancellation_reason = reason.strip()
         application.cancellation_requested_at = timezone.now()
         application.save()
+
+        log_activity(
+            actor=requested_by,
+            action=ActionChoices.CANCEL,
+            module=ModuleChoices.LEAVES,
+            entity_type='LeaveApplication',
+            entity_id=str(application.id),
+            entity_display=f"{application.staff.full_name} - {application.leave_type.name}",
+            description=f"Requested cancellation of approved leave for {application.staff.full_name}. Reason: {reason}.",
+            changes={'status': {'old': 'Approved', 'new': 'Cancellation Requested'}},
+            metadata={'reason': reason}
+        )
+
         return application
 
     raise ValidationError(f"Cannot request cancellation for application with status '{application.get_status_display()}'.")
@@ -568,6 +637,19 @@ def decide_leave_cancellation(application_id, *, is_approved, decided_by, remark
         application.cancellation_decided_by = decided_by
         application.cancellation_remarks = f"Cancellation request rejected: {remarks}".strip()
         application.save()
+
+        log_activity(
+            actor=decided_by,
+            action=ActionChoices.REJECT,
+            module=ModuleChoices.LEAVES,
+            entity_type='LeaveApplication',
+            entity_id=str(application.id),
+            entity_display=f"{application.staff.full_name} - {application.leave_type.name}",
+            description=f"Rejected cancellation request for {application.staff.full_name}.",
+            changes={'status': {'old': 'Cancellation Requested', 'new': 'Approved'}},
+            metadata={'remarks': remarks}
+        )
+
         return application
 
     # Approved Cancellation
@@ -620,5 +702,18 @@ def decide_leave_cancellation(application_id, *, is_approved, decided_by, remark
     application.cancellation_decided_by = decided_by
     application.cancellation_remarks = remarks.strip()
     application.save()
+
+    log_activity(
+        actor=decided_by,
+        action=ActionChoices.APPROVE,
+        module=ModuleChoices.LEAVES,
+        entity_type='LeaveApplication',
+        entity_id=str(application.id),
+        entity_display=f"{application.staff.full_name} - {application.leave_type.name}",
+        description=f"Approved cancellation of leave for {application.staff.full_name}.",
+        changes={'status': {'old': 'Cancellation Requested', 'new': 'Cancelled'}},
+        metadata={'remarks': remarks}
+    )
+
     return application
 

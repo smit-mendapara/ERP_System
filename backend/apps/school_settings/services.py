@@ -7,6 +7,8 @@ from .models import (
     EmployeeIDConfig,
     CertificateTemplate
 )
+from activity_logs.models import ActionChoices, ModuleChoices
+from activity_logs.services import log_activity, compute_field_changes
 
 
 def get_or_create_school_profile():
@@ -35,6 +37,16 @@ def update_school_profile(data, files=None):
 
     profile.full_clean()
     profile.save()
+
+    log_activity(
+        action=ActionChoices.UPDATE,
+        module=ModuleChoices.SETTINGS,
+        entity_type='SchoolProfile',
+        entity_id=str(profile.id),
+        entity_display=profile.name,
+        description=f"Updated school profile '{profile.name}'."
+    )
+
     return profile
 
 
@@ -68,6 +80,16 @@ def bulk_update_working_days(days_config):
             working_day.is_working_day = is_working
             working_day.save(update_fields=['is_working_day', 'updated_at'])
             updated_records.append(working_day)
+
+    log_activity(
+        action=ActionChoices.UPDATE,
+        module=ModuleChoices.SETTINGS,
+        entity_type='WorkingDay',
+        entity_display="Working Days Settings",
+        description=f"Updated working days configuration ({len(updated_records)} day(s) updated).",
+        metadata={'days_configured': [item.get('day') for item in days_config]}
+    )
+
     return WorkingDay.objects.all().order_by('day')
 
 
@@ -86,10 +108,27 @@ def get_or_create_admission_config():
 def update_admission_config(*, prefix, sequence_length):
     """Update singleton admission number configuration."""
     config = get_or_create_admission_config()
+    old_prefix = config.prefix
+    old_seq = config.sequence_length
+
     config.prefix = prefix
     config.sequence_length = sequence_length
     config.full_clean()
     config.save()
+
+    log_activity(
+        action=ActionChoices.UPDATE,
+        module=ModuleChoices.SETTINGS,
+        entity_type='AdmissionNumberConfig',
+        entity_id=str(config.id),
+        entity_display=f"Prefix: {prefix}",
+        description=f"Updated admission number configuration: prefix='{prefix}', sequence_length={sequence_length}.",
+        changes={
+            'prefix': {'old': old_prefix, 'new': prefix},
+            'sequence_length': {'old': old_seq, 'new': sequence_length}
+        }
+    )
+
     return config
 
 
@@ -107,9 +146,22 @@ def get_or_create_roll_number_config():
 def update_roll_number_config(*, sort_by):
     """Update singleton roll number configuration."""
     config = get_or_create_roll_number_config()
+    old_sort = config.sort_by
+
     config.sort_by = sort_by
     config.full_clean()
     config.save()
+
+    log_activity(
+        action=ActionChoices.UPDATE,
+        module=ModuleChoices.SETTINGS,
+        entity_type='RollNumberConfig',
+        entity_id=str(config.id),
+        entity_display=f"Sort By: {sort_by}",
+        description=f"Updated roll number sorting policy to {sort_by}.",
+        changes={'sort_by': {'old': old_sort, 'new': sort_by}}
+    )
+
     return config
 
 
@@ -128,10 +180,27 @@ def get_or_create_employee_id_config():
 def update_employee_id_config(*, prefix, sequence_length):
     """Update singleton employee ID configuration."""
     config = get_or_create_employee_id_config()
+    old_prefix = config.prefix
+    old_seq = config.sequence_length
+
     config.prefix = prefix
     config.sequence_length = sequence_length
     config.full_clean()
     config.save()
+
+    log_activity(
+        action=ActionChoices.UPDATE,
+        module=ModuleChoices.SETTINGS,
+        entity_type='EmployeeIDConfig',
+        entity_id=str(config.id),
+        entity_display=f"Prefix: {prefix}",
+        description=f"Updated employee ID configuration: prefix='{prefix}', sequence_length={sequence_length}.",
+        changes={
+            'prefix': {'old': old_prefix, 'new': prefix},
+            'sequence_length': {'old': old_seq, 'new': sequence_length}
+        }
+    )
+
     return config
 
 
@@ -215,6 +284,16 @@ def create_certificate_template(**kwargs):
     template = CertificateTemplate(**kwargs)
     template.full_clean()
     template.save()
+
+    log_activity(
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.SETTINGS,
+        entity_type='CertificateTemplate',
+        entity_id=str(template.id),
+        entity_display=f"{template.title} v{template.version}",
+        description=f"Created certificate template '{template.title}' v{template.version} ({cert_type})."
+    )
+
     return template
 
 
@@ -226,15 +305,31 @@ def update_certificate_template(template_id, **kwargs):
     ensuring active uniqueness.
     """
     template = CertificateTemplate.objects.select_for_update().get(id=template_id)
-    for field in [
+    fields_to_track = [
         'title', 'heading', 'subheading', 'body_content',
         'footer_content', 'signature_title', 'include_school_logo', 'is_active'
-    ]:
+    ]
+    old_state = {f: getattr(template, f) for f in fields_to_track}
+
+    for field in fields_to_track:
         if field in kwargs:
             setattr(template, field, kwargs[field])
 
     template.full_clean()
     template.save()
+
+    changes = compute_field_changes(old_state, template, fields_to_track)
+    if changes:
+        log_activity(
+            action=ActionChoices.UPDATE,
+            module=ModuleChoices.SETTINGS,
+            entity_type='CertificateTemplate',
+            entity_id=str(template.id),
+            entity_display=f"{template.title} v{template.version}",
+            description=f"Updated certificate template '{template.title}' v{template.version}.",
+            changes=changes
+        )
+
     return template
 
 
@@ -248,6 +343,16 @@ def activate_certificate_template(template_id):
     ).exclude(pk=template.pk).update(is_active=False)
     template.is_active = True
     template.save(update_fields=['is_active', 'updated_at'])
+
+    log_activity(
+        action=ActionChoices.ACTIVATE,
+        module=ModuleChoices.SETTINGS,
+        entity_type='CertificateTemplate',
+        entity_id=str(template.id),
+        entity_display=f"{template.title} v{template.version}",
+        description=f"Activated certificate template '{template.title}' v{template.version}."
+    )
+
     return template
 
 

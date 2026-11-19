@@ -106,7 +106,26 @@ This roadmap outlines the phased development sequence for the K–12 School ERP.
   - Cancellation workflow: pending leaves self-cancel; approved leaves require School Admin decision with safe ledger debit reversal and attendance correction.
   - Responsive React UI: My Leaves & Balances overview, Apply Leave modal with live working-day calculation, Pending Approvals tab with conflict review, All Applications directory with filters, Leave Classifications & Quotas manager, and CSV export.
   - 122 passing backend tests across all apps and clean frontend production build.
-- [ ] **Task 011**: Examination & Grading Management (`apps/examinations`).
+- [x] **Task 011**: Timetable Management (`apps/timetables`, `apps/students`, `frontend`).
+  - Period structures (`PeriodStructure`) by academic year with flexible durations, break/lunch designations, start/end time validation, and non-overlapping interval constraints.
+  - Class-specific period structure overrides with fallback to academic-year defaults.
+  - Physical room and lab allocation (`Room`) with seating capacities and double-booking conflict prevention.
+  - Manual Timetable Builder with atomic bulk-save (`TimetableEntry`), enforcing teacher authorization (`SubjectTeacherAssignment`), active teaching staff validation, and blocking scheduling during breaks/lunch or school non-working days.
+  - Real-time double-booking prevention across teachers and rooms on identical days and period slots.
+  - Comprehensive Copy Timetable workflow (section-to-section or cross-year) with conflict preview (analyzing target curriculum, teachers, rooms, and occupied slots) and atomic execution.
+  - Strict role-based permissions: School Admin full management, Teachers view personal schedule, Students view enrolled section schedule, Parents view linked children schedules.
+  - Print-friendly weekly schedule export.
+  - 138/138 passing backend tests across all apps and clean frontend production build.
+- [x] **Task 012**: Activity Logs — Centralized Audit Trail (`apps/activity_logs`, `frontend`).
+  - Immutable audit trail (`ActivityLog`) capturing actor snapshots, IP address, user agent, actions, affected entity type & display, field-level before/after diffs (`changes`), and metadata.
+  - Immutability safeguards: application-level `.save()`, `.update()`, and `.delete()` raise `PermissionDenied`; no modification/deletion endpoints exist.
+  - Strict RBAC: Accessible exclusively to authenticated users in the `School Admin` Django group; hidden and blocked from Principal, Teachers, Parents, Students, and Super Admin in React ERP.
+  - Automatic sensitive field redaction (passwords, tokens, OTPs, session keys) across all logged dictionaries and JSON objects.
+  - Comprehensive integration across all 10 domain modules (Auth, Students, Parents, Academics, Staff, Attendance, Holidays, Leaves, Timetables, School Settings).
+  - Secure CSV export with formula injection mitigation and non-recursive audit record generation.
+  - Responsive React UI with real-time search, module/action filters, date range selection, formatted table, details diff modal, and CSV export.
+  - 164/164 passing backend tests across all apps and clean frontend production build.
+- [ ] **Task 013**: Examination & Grading Management (`apps/examinations`).
   - Exam creation, schedules, and subject allocations.
   - Marks entry with validation constraints.
   - Configurable grading schemes (KG qualitative/descriptive vs higher classes numerical marks).

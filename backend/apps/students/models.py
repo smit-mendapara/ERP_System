@@ -46,6 +46,14 @@ class Student(models.Model):
         GRADUATED = 'GRADUATED', 'Graduated'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='student_profile',
+        help_text="Optional linked login user account for student portal access."
+    )
     admission_number = models.CharField(
         max_length=64,
         unique=True,

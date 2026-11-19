@@ -4,6 +4,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Holiday, HolidayCategory
+from activity_logs.models import ActionChoices, ModuleChoices
+from activity_logs.services import log_activity, compute_field_changes
 
 
 class AttendanceConflictError(Exception):
@@ -217,6 +219,18 @@ def create_holiday(
                     holiday.save()
                     created_holidays.append(holiday)
 
+    for h in created_holidays:
+        log_activity(
+            actor=user,
+            action=ActionChoices.CREATE,
+            module=ModuleChoices.HOLIDAYS,
+            entity_type='Holiday',
+            entity_id=str(h.id),
+            entity_display=f"{h.name} ({h.start_date} to {h.end_date})",
+            description=f"Created holiday '{h.name}' ({h.start_date} to {h.end_date}).",
+            metadata={'category': h.category.name, 'academic_year': str(h.academic_year)}
+        )
+
     return created_holidays[0] if len(created_holidays) == 1 else created_holidays
 
 
@@ -268,6 +282,9 @@ def update_holiday(
             )
             raise AttendanceConflictError(conflict_info, msg)
 
+    fields_to_track = ['name', 'start_date', 'end_date', 'description', 'is_active']
+    old_state = {f: getattr(holiday, f) for f in fields_to_track}
+
     if name is not None:
         holiday.name = name.strip()
     if description is not None:
@@ -280,6 +297,19 @@ def update_holiday(
     holiday.updated_by = user
     holiday.full_clean()
     holiday.save()
+
+    changes = compute_field_changes(old_state, holiday, fields_to_track)
+    if changes:
+        log_activity(
+            actor=user,
+            action=ActionChoices.UPDATE,
+            module=ModuleChoices.HOLIDAYS,
+            entity_type='Holiday',
+            entity_id=str(holiday.id),
+            entity_display=f"{holiday.name} ({holiday.start_date} to {holiday.end_date})",
+            description=f"Updated holiday '{holiday.name}'.",
+            changes=changes
+        )
 
     return holiday
 
@@ -402,6 +432,16 @@ def copy_holidays_confirm(
             confirm_attendance_conflict=confirm_attendance_conflicts
         )
         created.append(holiday)
+
+    log_activity(
+        actor=user,
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.HOLIDAYS,
+        entity_type='Holiday',
+        entity_display=f"Copied {len(created)} holidays to {dest_year.name}",
+        description=f"Copied {len(created)} holidays to academic year '{dest_year.name}'.",
+        metadata={'destination_year': str(dest_year.id), 'copied_count': len(created)}
+    )
 
     return {
         "destination_year_id": str(dest_year.id),

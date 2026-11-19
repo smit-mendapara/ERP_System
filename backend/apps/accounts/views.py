@@ -7,6 +7,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema
+from activity_logs.models import ActionChoices, ModuleChoices
+from activity_logs.services import log_activity
 from .serializers import LoginSerializer, UserMeSerializer, PasswordChangeSerializer
 from .permissions import IsAuthenticatedApplicationUser
 
@@ -49,11 +51,39 @@ class LoginView(APIView):
             try:
                 candidate = UserModel.objects.get_by_natural_key(username)
                 if candidate.check_password(password) and not candidate.is_active:
+                    try:
+                        log_activity(
+                            actor=candidate,
+                            action=ActionChoices.LOGIN_FAILED,
+                            module=ModuleChoices.AUTH,
+                            entity_type='User',
+                            entity_id=str(candidate.id),
+                            entity_display=username,
+                            description=f"Login attempt on deactivated account '{username}'.",
+                            metadata={'username': username, 'reason': 'Account deactivated'},
+                            request=request
+                        )
+                    except Exception:
+                        pass
                     return Response(
                         {'detail': 'Account has been deactivated. Please contact your school administrator.'},
                         status=status.HTTP_403_FORBIDDEN
                     )
             except UserModel.DoesNotExist:
+                pass
+
+            try:
+                log_activity(
+                    actor=None,
+                    action=ActionChoices.LOGIN_FAILED,
+                    module=ModuleChoices.AUTH,
+                    entity_type='User',
+                    entity_display=username,
+                    description=f"Failed login attempt for username '{username}'.",
+                    metadata={'username': username, 'reason': 'Invalid credentials'},
+                    request=request
+                )
+            except Exception:
                 pass
 
             return Response(
@@ -62,6 +92,20 @@ class LoginView(APIView):
             )
 
         if not user.is_active:
+            try:
+                log_activity(
+                    actor=user,
+                    action=ActionChoices.LOGIN_FAILED,
+                    module=ModuleChoices.AUTH,
+                    entity_type='User',
+                    entity_id=str(user.id),
+                    entity_display=user.username,
+                    description=f"Login attempt on inactive account '{user.username}'.",
+                    metadata={'username': user.username, 'reason': 'Account inactive'},
+                    request=request
+                )
+            except Exception:
+                pass
             return Response(
                 {'detail': 'Account has been deactivated. Please contact your school administrator.'},
                 status=status.HTTP_403_FORBIDDEN
@@ -69,6 +113,20 @@ class LoginView(APIView):
 
         # STRICT SECURITY ENFORCEMENT: Super Admin accounts must NOT log in through the React frontend
         if user.is_superuser:
+            try:
+                log_activity(
+                    actor=user,
+                    action=ActionChoices.LOGIN_FAILED,
+                    module=ModuleChoices.AUTH,
+                    entity_type='User',
+                    entity_id=str(user.id),
+                    entity_display=user.username,
+                    description=f"Superuser login attempt for '{user.username}' rejected from React application.",
+                    metadata={'username': user.username, 'reason': 'Super Admin restricted to Django Admin'},
+                    request=request
+                )
+            except Exception:
+                pass
             return Response(
                 {
                     'detail': 'Super Admin accounts are restricted to the Django Admin panel (/admin/) and cannot access the React frontend application.'
@@ -78,6 +136,17 @@ class LoginView(APIView):
 
         # Establish session for application user
         login(request, user)
+
+        log_activity(
+            actor=user,
+            action=ActionChoices.LOGIN,
+            module=ModuleChoices.AUTH,
+            entity_type='User',
+            entity_id=str(user.id),
+            entity_display=user.username,
+            description=f"User '{user.username}' successfully logged in.",
+            request=request
+        )
 
         user_serializer = UserMeSerializer(user, context={'request': request})
         return Response(user_serializer.data, status=status.HTTP_200_OK)
@@ -111,6 +180,17 @@ class LogoutView(APIView):
 
     @extend_schema(responses={200: dict})
     def post(self, request):
+        user = request.user
+        log_activity(
+            actor=user,
+            action=ActionChoices.LOGOUT,
+            module=ModuleChoices.AUTH,
+            entity_type='User',
+            entity_id=str(user.id) if hasattr(user, 'id') else "",
+            entity_display=getattr(user, 'username', 'user'),
+            description=f"User '{getattr(user, 'username', 'user')}' logged out.",
+            request=request
+        )
         logout(request)
         return Response({'detail': 'Successfully logged out.'}, status=status.HTTP_200_OK)
 
@@ -133,5 +213,17 @@ class PasswordChangeView(APIView):
 
         # Keep the user logged in after password change
         update_session_auth_hash(request, user)
+
+        log_activity(
+            actor=user,
+            action=ActionChoices.UPDATE,
+            module=ModuleChoices.AUTH,
+            entity_type='User',
+            entity_id=str(user.id),
+            entity_display=user.username,
+            description=f"User '{user.username}' changed their password.",
+            changes={'password': {'old': '[REDACTED]', 'new': '[REDACTED]'}},
+            request=request
+        )
 
         return Response({'detail': 'Password changed successfully.'}, status=status.HTTP_200_OK)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/context/AuthContext'
 import Badge from '../ui/Badge'
@@ -6,6 +6,8 @@ import Badge from '../ui/Badge'
 export function AppShell() {
   const { user, roles, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const desktopNavRef = useRef(null)
+  const mobileNavRef = useRef(null)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -13,6 +15,8 @@ export function AppShell() {
     await logout()
     navigate('/login', { replace: true })
   }
+
+  const isSchoolAdmin = roles.some((r) => ['School Admin', 'Admin'].includes(r))
 
   const navItems = [
     {
@@ -106,6 +110,30 @@ export function AppShell() {
         </svg>
       ),
     },
+    {
+      name: 'Timetables',
+      to: '/timetables',
+      exact: false,
+      icon: (
+        <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+    },
+    ...(isSchoolAdmin
+      ? [
+          {
+            name: 'Activity Logs',
+            to: '/activity-logs',
+            exact: false,
+            icon: (
+              <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
   ]
 
   const getPageTitle = () => {
@@ -118,6 +146,8 @@ export function AppShell() {
     if (location.pathname.startsWith('/attendance')) return 'Attendance Management'
     if (location.pathname.startsWith('/holidays')) return 'Holiday Master'
     if (location.pathname.startsWith('/leaves')) return 'Staff Leave Management'
+    if (location.pathname.startsWith('/timetables')) return 'Timetable Management'
+    if (location.pathname.startsWith('/activity-logs')) return 'Activity Logs — Audit Trail'
     return 'Dashboard'
   }
 
@@ -137,32 +167,32 @@ export function AppShell() {
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 transform transition-transform duration-200 ease-in-out lg:hidden flex flex-col justify-between ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 transform transition-transform duration-200 ease-in-out lg:hidden flex flex-col ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div>
-          {/* Mobile Drawer Header */}
-          <div className="h-16 flex items-center justify-between px-6 border-b border-slate-200">
-            <div className="flex items-center space-x-3">
-              <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
-                ERP
-              </div>
-              <span className="font-bold text-slate-900 tracking-tight text-lg">School ERP</span>
+        {/* Mobile Drawer Header */}
+        <div className="h-16 shrink-0 flex items-center justify-between px-6 border-b border-slate-200">
+          <div className="flex items-center space-x-3">
+            <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+              ERP
             </div>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-slate-400 hover:text-slate-600 p-1"
-            >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+            <span className="font-bold text-slate-900 tracking-tight text-lg">School ERP</span>
           </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="text-slate-400 hover:text-slate-600 p-1"
+          >
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
 
-          {/* Navigation Links */}
-          <nav className="p-4 space-y-1">
+        {/* Scrollable Navigation Links in Mobile Drawer */}
+        <div ref={mobileNavRef} className="flex-1 min-h-0 overflow-y-auto p-4 custom-scrollbar">
+          <nav className="space-y-1">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -185,7 +215,7 @@ export function AppShell() {
         </div>
 
         {/* User Card in Mobile Drawer */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50/50">
+        <div className="shrink-0 p-4 border-t border-slate-200 bg-slate-50/50">
           <div className="flex items-center space-x-3 mb-3">
             <div className="h-10 w-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
               {userInitial}
@@ -209,58 +239,69 @@ export function AppShell() {
       </div>
 
       {/* Persistent Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-slate-200 sticky top-0 h-screen justify-between z-30">
-        <div>
-          {/* Sidebar Header */}
-          <div className="h-16 flex items-center px-6 border-b border-slate-200 space-x-3">
-            <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-xs">
-              ERP
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-slate-900 tracking-tight text-base leading-none">School ERP</span>
-              <span className="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-1">Administration</span>
-            </div>
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-slate-200 sticky top-0 h-screen z-30">
+        {/* Sidebar Header */}
+        <div
+          onWheel={(e) => {
+            if (desktopNavRef.current) desktopNavRef.current.scrollTop += e.deltaY
+          }}
+          className="h-16 shrink-0 flex items-center px-6 border-b border-slate-200 space-x-3"
+        >
+          <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-xs">
+            ERP
           </div>
-
-          {/* Desktop Nav Items */}
-          <div className="p-4">
-            <p className="px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase mb-2">
-              Management
-            </p>
-            <nav className="space-y-1">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.exact}
-                  className={({ isActive }) =>
-                    `flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-2xs'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                    }`
-                  }
-                >
-                  {item.icon}
-                  <span>{item.name}</span>
-                </NavLink>
-              ))}
-            </nav>
+          <div className="flex flex-col">
+            <span className="font-bold text-slate-900 tracking-tight text-base leading-none">School ERP</span>
+            <span className="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-1">Administration</span>
           </div>
         </div>
 
-        {/* User Card at bottom of Desktop Sidebar */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50/60 m-3 rounded-2xl border">
+        {/* Desktop Nav Items - Scrollable */}
+        <div
+          ref={desktopNavRef}
+          className="flex-1 min-h-0 overflow-y-auto p-4 custom-scrollbar"
+        >
+          <p className="px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase mb-2">
+            Management
+          </p>
+          <nav className="space-y-1">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.exact}
+                className={({ isActive }) =>
+                  `flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-2xs'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`
+                }
+              >
+                {item.icon}
+                <span>{item.name}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        {/* User Card at bottom of Desktop Sidebar - Pinned & Always Accessible */}
+        <div
+          onWheel={(e) => {
+            if (desktopNavRef.current) desktopNavRef.current.scrollTop += e.deltaY
+          }}
+          className="shrink-0 p-3.5 border border-slate-200 bg-slate-50/70 m-3 rounded-xl shadow-2xs"
+        >
           <div className="flex items-center space-x-3">
-            <div className="h-10 w-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
+            <div className="h-9 w-9 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
               {userInitial}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-900 truncate">{displayName}</p>
-              <p className="text-xs text-slate-500 truncate">@{user?.username}</p>
+              <p className="text-sm font-semibold text-slate-900 truncate leading-snug">{displayName}</p>
+              <p className="text-xs text-slate-500 truncate leading-tight">@{user?.username}</p>
             </div>
           </div>
-          <div className="mt-3 flex items-center justify-between">
+          <div className="mt-2.5 pt-2 border-t border-slate-200/80 flex items-center justify-between">
             <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
               {primaryRole}
             </span>

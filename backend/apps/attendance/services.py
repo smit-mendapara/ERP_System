@@ -9,6 +9,8 @@ from .models import (
     StaffAttendance,
     StaffAttendanceCorrection,
 )
+from activity_logs.models import ActionChoices, ModuleChoices
+from activity_logs.services import log_activity
 
 
 def is_school_working_day(target_date):
@@ -212,7 +214,7 @@ def record_student_attendance_bulk(
     if corrections_to_create:
         StudentAttendanceCorrection.objects.bulk_create(corrections_to_create)
 
-    return {
+    res = {
         "date": attendance_date,
         "section_id": section.id,
         "section_name": section.name,
@@ -221,6 +223,25 @@ def record_student_attendance_bulk(
         "present_count": sum(1 for r in processed_records if r.status == StudentAttendance.StatusChoices.PRESENT),
         "absent_count": sum(1 for r in processed_records if r.status == StudentAttendance.StatusChoices.ABSENT),
     }
+
+    log_activity(
+        actor=user,
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.ATTENDANCE,
+        entity_type='StudentAttendance',
+        entity_display=f"{academic_class.class_grade.name} - {section.name} ({attendance_date})",
+        description=f"Recorded attendance for {len(processed_records)} students in {academic_class.class_grade.name} - {section.name} on {attendance_date}.",
+        metadata={
+            'date': str(attendance_date),
+            'section_id': str(section.id),
+            'present_count': res['present_count'],
+            'absent_count': res['absent_count'],
+            'is_override': is_override,
+            'override_reason': override_reason if is_override else ""
+        }
+    )
+
+    return res
 
 
 @transaction.atomic
@@ -232,14 +253,15 @@ def correct_student_attendance(*, attendance_id, new_status, reason, user):
         raise ValidationError({"new_status": "Status must be PRESENT or ABSENT."})
 
     try:
-        attendance = StudentAttendance.objects.select_for_update().get(id=attendance_id)
+        attendance = StudentAttendance.objects.select_for_update().select_related('student').get(id=attendance_id)
     except StudentAttendance.DoesNotExist:
         raise ValidationError("Attendance record not found.")
 
     if attendance.status != new_status:
+        old_status = attendance.status
         StudentAttendanceCorrection.objects.create(
             attendance=attendance,
-            previous_status=attendance.status,
+            previous_status=old_status,
             new_status=new_status,
             reason=(reason or "").strip(),
             changed_by=user
@@ -248,6 +270,19 @@ def correct_student_attendance(*, attendance_id, new_status, reason, user):
         attendance.updated_by = user
         attendance.full_clean()
         attendance.save()
+
+        student_name = attendance.student.full_name
+        log_activity(
+            actor=user,
+            action=ActionChoices.UPDATE,
+            module=ModuleChoices.ATTENDANCE,
+            entity_type='StudentAttendanceCorrection',
+            entity_id=str(attendance.id),
+            entity_display=f"{student_name} ({attendance.date})",
+            description=f"Corrected attendance for student {student_name} on {attendance.date}: {old_status} -> {new_status}. Reason: {reason}.",
+            changes={'status': {'old': old_status, 'new': new_status}},
+            metadata={'reason': (reason or "").strip(), 'date': str(attendance.date)}
+        )
 
     return attendance
 
@@ -352,7 +387,7 @@ def record_staff_attendance_bulk(
     if corrections_to_create:
         StaffAttendanceCorrection.objects.bulk_create(corrections_to_create)
 
-    return {
+    res = {
         "date": attendance_date,
         "total_submitted": len(processed_records),
         "present_count": sum(1 for r in processed_records if r.status == StaffAttendance.StatusChoices.PRESENT),
@@ -360,6 +395,26 @@ def record_staff_attendance_bulk(
         "half_day_count": sum(1 for r in processed_records if r.status == StaffAttendance.StatusChoices.HALF_DAY),
         "on_leave_count": sum(1 for r in processed_records if r.status == StaffAttendance.StatusChoices.ON_LEAVE),
     }
+
+    log_activity(
+        actor=user,
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.ATTENDANCE,
+        entity_type='StaffAttendance',
+        entity_display=f"Staff Attendance ({attendance_date})",
+        description=f"Recorded attendance for {len(processed_records)} staff members on {attendance_date}.",
+        metadata={
+            'date': str(attendance_date),
+            'present_count': res['present_count'],
+            'absent_count': res['absent_count'],
+            'half_day_count': res['half_day_count'],
+            'on_leave_count': res['on_leave_count'],
+            'is_override': is_override,
+            'override_reason': override_reason if is_override else ""
+        }
+    )
+
+    return res
 
 
 @transaction.atomic
@@ -377,14 +432,15 @@ def correct_staff_attendance(*, attendance_id, new_status, reason, user):
         raise ValidationError({"new_status": f"Invalid status '{new_status}'."})
 
     try:
-        attendance = StaffAttendance.objects.select_for_update().get(id=attendance_id)
+        attendance = StaffAttendance.objects.select_for_update().select_related('staff').get(id=attendance_id)
     except StaffAttendance.DoesNotExist:
         raise ValidationError("Staff attendance record not found.")
 
     if attendance.status != new_status:
+        old_status = attendance.status
         StaffAttendanceCorrection.objects.create(
             attendance=attendance,
-            previous_status=attendance.status,
+            previous_status=old_status,
             new_status=new_status,
             reason=(reason or "").strip(),
             changed_by=user
@@ -393,6 +449,19 @@ def correct_staff_attendance(*, attendance_id, new_status, reason, user):
         attendance.updated_by = user
         attendance.full_clean()
         attendance.save()
+
+        staff_name = attendance.staff.full_name
+        log_activity(
+            actor=user,
+            action=ActionChoices.UPDATE,
+            module=ModuleChoices.ATTENDANCE,
+            entity_type='StaffAttendanceCorrection',
+            entity_id=str(attendance.id),
+            entity_display=f"{staff_name} ({attendance.date})",
+            description=f"Corrected attendance for staff member {staff_name} on {attendance.date}: {old_status} -> {new_status}. Reason: {reason}.",
+            changes={'status': {'old': old_status, 'new': new_status}},
+            metadata={'reason': (reason or "").strip(), 'date': str(attendance.date)}
+        )
 
     return attendance
 

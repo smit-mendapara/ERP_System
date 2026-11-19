@@ -1,0 +1,213 @@
+import React from 'react'
+import Badge from '../../../components/ui/Badge'
+
+function getActionBadgeVariant(action) {
+  switch (action) {
+    case 'CREATE':
+    case 'APPROVE':
+      return 'success'
+    case 'UPDATE':
+    case 'ASSIGN':
+      return 'primary'
+    case 'DELETE':
+    case 'REJECT':
+      return 'danger'
+    case 'LOGIN_FAILED':
+    case 'CANCEL':
+      return 'warning'
+    case 'EXPORT':
+    case 'VIEW':
+    case 'LOGIN':
+    case 'LOGOUT':
+    case 'BULK_ACTION':
+    default:
+      return 'default'
+  }
+}
+
+export function ActivityLogTable({
+  logs = [],
+  loading = false,
+  totalCount = 0,
+  currentPage = 1,
+  pageSize = 25,
+  onPageChange,
+  onSelectLog,
+}) {
+  const formatTimestamp = (ts) => {
+    if (!ts) return '-'
+    const d = new Date(ts)
+    return d.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  }
+
+  const totalPages = Math.ceil(totalCount / pageSize) || 1
+  const startItem = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1
+  const endItem = Math.min(currentPage * pageSize, totalCount)
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden p-8">
+        <div className="flex flex-col items-center justify-center space-y-3">
+          <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-sm text-slate-500">Loading audit trail records...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (logs.length === 0) {
+    return (
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden p-12 text-center">
+        <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h3 className="text-base font-semibold text-slate-900 mb-1">No Activity Logs Found</h3>
+        <p className="text-sm text-slate-500 max-w-sm mx-auto">
+          No audit records match the current filters or search query. Try broadening your criteria or clearing filters.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm text-slate-700">
+          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <tr>
+              <th className="py-3 px-4">Timestamp</th>
+              <th className="py-3 px-4">Actor</th>
+              <th className="py-3 px-4">Action</th>
+              <th className="py-3 px-4">Module</th>
+              <th className="py-3 px-4">Affected Entity</th>
+              <th className="py-3 px-4">Description</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200">
+            {logs.map((log) => (
+              <tr key={log.id} className="hover:bg-slate-50/70 transition">
+                {/* Timestamp */}
+                <td className="py-3 px-4 whitespace-nowrap text-xs text-slate-600 font-mono">
+                  {formatTimestamp(log.timestamp)}
+                </td>
+
+                {/* Actor */}
+                <td className="py-3 px-4 whitespace-nowrap">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs uppercase flex-shrink-0">
+                      {log.actor_name ? log.actor_name.charAt(0) : 'S'}
+                    </div>
+                    <div className="text-xs">
+                      <span className="font-medium text-slate-900 block truncate max-w-[140px]" title={log.actor_name || 'System'}>
+                        {log.actor_name || 'System'}
+                      </span>
+                      {log.actor_username && (
+                        <span className="text-slate-400 block text-[11px]">@{log.actor_username}</span>
+                      )}
+                    </div>
+                  </div>
+                </td>
+
+                {/* Action Badge */}
+                <td className="py-3 px-4 whitespace-nowrap">
+                  <Badge variant={getActionBadgeVariant(log.action)}>
+                    {log.action_display || log.action}
+                  </Badge>
+                </td>
+
+                {/* Module */}
+                <td className="py-3 px-4 whitespace-nowrap">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                    {log.module_display || log.module}
+                  </span>
+                </td>
+
+                {/* Affected Entity */}
+                <td className="py-3 px-4 text-xs">
+                  <div className="max-w-[160px] truncate">
+                    <span className="font-medium text-slate-900">{log.entity_type || '—'}</span>
+                    {log.entity_display && (
+                      <span className="text-slate-500 block truncate text-[11px]" title={log.entity_display}>
+                        {log.entity_display}
+                      </span>
+                    )}
+                  </div>
+                </td>
+
+                {/* Description */}
+                <td className="py-3 px-4 text-xs text-slate-600">
+                  <p className="line-clamp-2 max-w-md" title={log.description}>
+                    {log.description}
+                  </p>
+                </td>
+
+                {/* Actions */}
+                <td className="py-3 px-4 text-right whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => onSelectLog(log)}
+                    className="inline-flex items-center px-2.5 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-md border border-indigo-200 transition cursor-pointer"
+                  >
+                    Details
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination Controls */}
+      <div className="bg-slate-50 px-4 py-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+        <div>
+          Showing <span className="font-semibold text-slate-900">{startItem}</span> to{' '}
+          <span className="font-semibold text-slate-900">{endItem}</span> of{' '}
+          <span className="font-semibold text-slate-900">{totalCount}</span> entries
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onPageChange(currentPage - 1)}
+            disabled={currentPage <= 1}
+            className={`px-3 py-1.5 rounded-md border text-xs font-medium transition ${
+              currentPage <= 1
+                ? 'border-slate-200 bg-white text-slate-400 cursor-not-allowed'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer shadow-2xs'
+            }`}
+          >
+            Previous
+          </button>
+
+          <span className="px-2 text-slate-500">
+            Page {currentPage} of {totalPages}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => onPageChange(currentPage + 1)}
+            disabled={currentPage >= totalPages}
+            className={`px-3 py-1.5 rounded-md border text-xs font-medium transition ${
+              currentPage >= totalPages
+                ? 'border-slate-200 bg-white text-slate-400 cursor-not-allowed'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer shadow-2xs'
+            }`}
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default ActivityLogTable

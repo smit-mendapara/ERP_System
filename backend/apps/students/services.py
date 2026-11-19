@@ -12,6 +12,8 @@ from school_settings.services import (
     get_or_create_school_profile
 )
 from school_settings.selectors import get_active_certificate_template
+from activity_logs.models import ActionChoices, ModuleChoices
+from activity_logs.services import log_activity, compute_field_changes
 
 ALLOWED_DOCUMENT_EXTENSIONS = {'.pdf', '.jpg', '.jpeg', '.png', '.webp', '.doc', '.docx'}
 MAX_DOCUMENT_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
@@ -160,6 +162,21 @@ def create_student_with_enrolment(*, student_data, enrolment_data=None, family_d
         enrolment.full_clean()
         enrolment.save()
 
+    log_activity(
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.STUDENTS,
+        entity_type='Student',
+        entity_id=str(student.id),
+        entity_display=f"{student.first_name} {student.last_name} ({student.admission_number})",
+        description=f"Enrolled new student {student.first_name} {student.last_name} with admission number {student.admission_number}.",
+        metadata={
+            'admission_number': student.admission_number,
+            'academic_year': str(enrolment.academic_year) if enrolment else None,
+            'academic_class': str(enrolment.academic_class) if enrolment else None,
+            'section': str(enrolment.section) if enrolment else None,
+        }
+    )
+
     return student, enrolment
 
 
@@ -177,12 +194,28 @@ def update_student(student_id, **fields):
         'emergency_contact_name', 'emergency_contact_number', 'status'
     }
 
+    # Snapshot old state
+    old_state = {k: getattr(student, k) for k in allowed_fields if hasattr(student, k)}
+
     for key, value in fields.items():
         if key in allowed_fields:
             setattr(student, key, value)
 
     student.full_clean()
     student.save()
+
+    changes = compute_field_changes(old_state, student, allowed_fields)
+    if changes:
+        log_activity(
+            action=ActionChoices.UPDATE,
+            module=ModuleChoices.STUDENTS,
+            entity_type='Student',
+            entity_id=str(student.id),
+            entity_display=f"{student.first_name} {student.last_name} ({student.admission_number})",
+            description=f"Updated profile for student {student.first_name} {student.last_name}.",
+            changes=changes
+        )
+
     return student
 
 
@@ -193,8 +226,22 @@ def change_student_status(student_id, new_status):
         raise ValidationError({"status": f"Invalid status '{new_status}'."})
 
     student = Student.objects.select_for_update().get(id=student_id)
-    student.status = new_status
-    student.save(update_fields=['status', 'updated_at'])
+    old_status = student.status
+
+    if old_status != new_status:
+        student.status = new_status
+        student.save(update_fields=['status', 'updated_at'])
+
+        log_activity(
+            action=ActionChoices.STATUS_CHANGE,
+            module=ModuleChoices.STUDENTS,
+            entity_type='Student',
+            entity_id=str(student.id),
+            entity_display=f"{student.first_name} {student.last_name} ({student.admission_number})",
+            description=f"Changed status of student {student.first_name} {student.last_name} from {old_status} to {new_status}.",
+            changes={'status': {'old': old_status, 'new': new_status}}
+        )
+
     return student
 
 
@@ -311,16 +358,40 @@ def upload_student_document(
     )
     document.full_clean()
     document.save()
+
+    log_activity(
+        actor=user,
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.STUDENTS,
+        entity_type='StudentDocument',
+        entity_id=str(document.id),
+        entity_display=f"{clean_title} ({student.admission_number})",
+        description=f"Uploaded document '{clean_title}' for student {student.first_name} {student.last_name}.",
+        metadata={'document_type': document_type, 'file_size': file.size}
+    )
+
     return document
 
 
 @transaction.atomic
-def delete_student_document(document_id):
+def delete_student_document(document_id, user=None):
     """Delete a document record and remove the file from storage."""
-    document = StudentDocument.objects.select_for_update().get(id=document_id)
+    document = StudentDocument.objects.select_for_update().select_related('student').get(id=document_id)
+    student = document.student
+    doc_title = document.title
     if document.file:
         document.file.delete(save=False)
     document.delete()
+
+    log_activity(
+        actor=user,
+        action=ActionChoices.DELETE,
+        module=ModuleChoices.STUDENTS,
+        entity_type='StudentDocument',
+        entity_id=str(document_id),
+        entity_display=f"{doc_title} ({student.admission_number})",
+        description=f"Deleted document '{doc_title}' of student {student.first_name} {student.last_name}."
+    )
 
 
 @transaction.atomic
@@ -406,6 +477,22 @@ def assign_bulk_roll_numbers(*, academic_year, academic_class, section):
             'admission_number': e.student.admission_number,
             'roll_number': new_roll_str
         })
+
+    if assignments:
+        class_name = academic_class.class_grade.name if hasattr(academic_class, 'class_grade') else str(academic_class)
+        log_activity(
+            action=ActionChoices.ASSIGN,
+            module=ModuleChoices.STUDENTS,
+            entity_type='StudentEnrolment',
+            entity_display=f"{class_name} - {section.name}",
+            description=f"Assigned bulk roll numbers to {len(assignments)} students in {class_name} - {section.name}.",
+            metadata={
+                'academic_year': str(academic_year),
+                'academic_class': str(academic_class),
+                'section': str(section),
+                'assigned_count': len(assignments)
+            }
+        )
 
     return {
         'total_enrolled': len(enrolments),
@@ -502,6 +589,18 @@ def generate_student_certificate(
     document.file.save(cert_filename, ContentFile(pdf_bytes), save=False)
     document.full_clean()
     document.save()
+
+    log_activity(
+        actor=issuer_user,
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.STUDENTS,
+        entity_type='StudentCertificate',
+        entity_id=str(document.id),
+        entity_display=human_title,
+        description=f"Generated {template.title} for student {student.first_name} {student.last_name}.",
+        metadata={'certificate_type': certificate_type, 'document_id': str(document.id)}
+    )
+
     return document
 
 

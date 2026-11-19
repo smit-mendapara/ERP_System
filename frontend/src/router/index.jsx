@@ -19,6 +19,8 @@ import StaffInvitationAcceptPage from '../features/staff/pages/StaffInvitationAc
 import AttendancePage from '../features/attendance/pages/AttendancePage'
 import HolidaysPage from '../features/holidays/pages/HolidaysPage'
 import LeavesPage from '../features/leaves/pages/LeavesPage'
+import TimetablesPage from '../features/timetables/pages/TimetablesPage'
+import ActivityLogsPage from '../features/activityLogs/pages/ActivityLogsPage'
 
 function NotFoundPage() {
   return (
@@ -122,6 +124,18 @@ export const router = createBrowserRouter([
       {
         path: 'leaves',
         element: <LeavesPage />,
+      },
+      {
+        path: 'timetables',
+        element: <TimetablesPage />,
+      },
+      {
+        path: 'activity-logs',
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin']}>
+            <ActivityLogsPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: '*',

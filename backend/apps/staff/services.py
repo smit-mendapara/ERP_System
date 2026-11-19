@@ -9,6 +9,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 from school_settings.services import get_or_create_employee_id_config
+from activity_logs.models import ActionChoices, ModuleChoices
+from activity_logs.services import log_activity, compute_field_changes
 from .models import (
     StaffCategory,
     Department,
@@ -200,6 +202,16 @@ def create_staff_invitation(staff_instance, role_name=None):
         expires_at=expires_at
     )
 
+    log_activity(
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.STAFF,
+        entity_type='StaffInvitation',
+        entity_id=str(invitation.id),
+        entity_display=f"{staff_instance.full_name} ({role_name})",
+        description=f"Generated portal invitation for staff member {staff_instance.full_name} (Role: {role_name}).",
+        metadata={'role': role_name, 'staff_id': str(staff_instance.id)}
+    )
+
     return invitation, raw_token
 
 
@@ -208,7 +220,15 @@ def regenerate_staff_invitation(staff_instance, role_name=None):
     """Regenerate a new 24h invitation token for a staff member."""
     if staff_instance.user is not None:
         raise ValidationError("This staff member already has an active login account.")
-    return create_staff_invitation(staff_instance, role_name=role_name)
+    res = create_staff_invitation(staff_instance, role_name=role_name)
+    log_activity(
+        action=ActionChoices.UPDATE,
+        module=ModuleChoices.STAFF,
+        entity_type='StaffInvitation',
+        entity_display=staff_instance.full_name,
+        description=f"Regenerated portal invitation for staff member {staff_instance.full_name}."
+    )
+    return res
 
 
 @transaction.atomic
@@ -219,6 +239,13 @@ def revoke_staff_invitation(staff_instance):
     ).update(
         status=StaffInvitation.InvitationStatus.REVOKED,
         updated_at=timezone.now()
+    )
+    log_activity(
+        action=ActionChoices.DELETE,
+        module=ModuleChoices.STAFF,
+        entity_type='StaffInvitation',
+        entity_display=staff_instance.full_name,
+        description=f"Revoked portal invitations for staff member {staff_instance.full_name}."
     )
     return updated
 
@@ -292,6 +319,17 @@ def accept_staff_invitation(*, raw_token, username, password):
     invitation.accepted_at = timezone.now()
     invitation.save(update_fields=['status', 'accepted_at', 'updated_at'])
 
+    log_activity(
+        actor=user,
+        action=ActionChoices.ACTIVATE,
+        module=ModuleChoices.STAFF,
+        entity_type='Staff',
+        entity_id=str(staff.id),
+        entity_display=f"{staff.full_name} ({user.username})",
+        description=f"Staff member {staff.full_name} accepted portal invitation and created account '{user.username}'.",
+        metadata={'role': target_role}
+    )
+
     return user, staff
 
 
@@ -322,6 +360,15 @@ def create_staff_member(*, staff_data, photo=None):
     staff.full_clean()
     staff.save()
 
+    log_activity(
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.STAFF,
+        entity_type='Staff',
+        entity_id=str(staff.id),
+        entity_display=f"{staff.full_name} ({staff.employee_id})",
+        description=f"Created staff profile for {staff.full_name} with employee ID {staff.employee_id}."
+    )
+
     invitation, raw_token = create_staff_invitation(staff)
     return staff, invitation, raw_token
 
@@ -336,6 +383,9 @@ def update_staff_member(*, staff_instance, staff_data, photo=None):
     staff_data.pop('employee_id', None)
     staff_data.pop('user', None)
 
+    track_fields = list(staff_data.keys())
+    old_state = {f: getattr(staff_instance, f) for f in track_fields if hasattr(staff_instance, f)}
+
     for field, val in staff_data.items():
         setattr(staff_instance, field, val)
 
@@ -344,6 +394,19 @@ def update_staff_member(*, staff_instance, staff_data, photo=None):
 
     staff_instance.full_clean()
     staff_instance.save()
+
+    changes = compute_field_changes(old_state, staff_instance, track_fields)
+    if changes:
+        log_activity(
+            action=ActionChoices.UPDATE,
+            module=ModuleChoices.STAFF,
+            entity_type='Staff',
+            entity_id=str(staff_instance.id),
+            entity_display=f"{staff_instance.full_name} ({staff_instance.employee_id})",
+            description=f"Updated profile for staff member {staff_instance.full_name}.",
+            changes=changes
+        )
+
     return staff_instance
 
 
@@ -375,6 +438,16 @@ def assign_class_teacher(*, academic_year, section, teacher):
         )
         assignment.full_clean()
         assignment.save()
+
+    ac_name = section.academic_class.class_grade.name if hasattr(section.academic_class, 'class_grade') else str(section.academic_class)
+    log_activity(
+        action=ActionChoices.ASSIGN,
+        module=ModuleChoices.STAFF,
+        entity_type='ClassTeacherAssignment',
+        entity_id=str(assignment.id),
+        entity_display=f"{ac_name} - {section.name}: {teacher.full_name}",
+        description=f"Assigned {teacher.full_name} as Class Teacher for {ac_name} - {section.name} ({academic_year.name})."
+    )
 
     return assignment
 
@@ -413,6 +486,16 @@ def assign_subject_teacher(*, academic_year, academic_class, section, subject, t
         )
         assignment.full_clean()
         assignment.save()
+
+    ac_name = academic_class.class_grade.name if hasattr(academic_class, 'class_grade') else str(academic_class)
+    log_activity(
+        action=ActionChoices.ASSIGN,
+        module=ModuleChoices.STAFF,
+        entity_type='SubjectTeacherAssignment',
+        entity_id=str(assignment.id),
+        entity_display=f"{section.name} - {subject.name}: {teacher.full_name}",
+        description=f"Assigned {teacher.full_name} to teach {subject.name} in {ac_name} - {section.name}."
+    )
 
     return assignment
 

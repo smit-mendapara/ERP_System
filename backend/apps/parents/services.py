@@ -2,6 +2,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from students.models import Student
+from activity_logs.models import ActionChoices, ModuleChoices
+from activity_logs.services import log_activity, compute_field_changes
 from .models import Family, Guardian, FamilyGuardian, StudentGuardian
 
 
@@ -39,6 +41,18 @@ def create_guardian(
     )
     guardian.full_clean()
     guardian.save()
+
+    # Log standalone guardian creations (family creations will log the whole family unit)
+    if not family:
+        log_activity(
+            action=ActionChoices.CREATE,
+            module=ModuleChoices.PARENTS,
+            entity_type='Guardian',
+            entity_id=str(guardian.id),
+            entity_display=f"{guardian.full_name} ({guardian.mobile_number})",
+            description=f"Created guardian profile for {guardian.full_name}."
+        )
+
     return guardian
 
 
@@ -56,6 +70,8 @@ def update_guardian(
     Update an existing Guardian profile.
     """
     guardian = get_object_or_404(Guardian, id=guardian_id)
+    fields_to_track = ['full_name', 'mobile_number', 'email', 'occupation', 'address', 'is_active']
+    old_state = {f: getattr(guardian, f) for f in fields_to_track}
 
     if full_name is not None:
         clean_name = full_name.strip()
@@ -83,6 +99,19 @@ def update_guardian(
 
     guardian.full_clean()
     guardian.save()
+
+    changes = compute_field_changes(old_state, guardian, fields_to_track)
+    if changes:
+        log_activity(
+            action=ActionChoices.UPDATE,
+            module=ModuleChoices.PARENTS,
+            entity_type='Guardian',
+            entity_id=str(guardian.id),
+            entity_display=f"{guardian.full_name} ({guardian.mobile_number})",
+            description=f"Updated profile for guardian {guardian.full_name}.",
+            changes=changes
+        )
+
     return guardian
 
 
@@ -167,6 +196,20 @@ def create_family_with_guardians(
     family.primary_guardian = primary_guardian_obj
     family.save(update_fields=['primary_guardian', 'updated_at'])
     family._created_guardians = created_guardians
+
+    log_activity(
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.PARENTS,
+        entity_type='Family',
+        entity_id=str(family.id),
+        entity_display=family.family_label or f"Family {family.id}",
+        description=f"Created new family unit '{family.family_label or family.id}' with {len(created_guardians)} guardian(s).",
+        metadata={
+            'primary_guardian': str(primary_guardian_obj.full_name) if primary_guardian_obj else None,
+            'guardians_count': len(created_guardians)
+        }
+    )
+
     return family
 
 
@@ -178,6 +221,7 @@ def change_family_primary_guardian(*, family_id, new_primary_guardian_id) -> Fam
     """
     family = get_object_or_404(Family, id=family_id)
     new_primary = get_object_or_404(Guardian, id=new_primary_guardian_id)
+    old_primary = family.primary_guardian
 
     # Ensure guardian belongs to this family
     membership = FamilyGuardian.objects.filter(family=family, guardian=new_primary).first()
@@ -195,6 +239,22 @@ def change_family_primary_guardian(*, family_id, new_primary_guardian_id) -> Fam
 
     family.primary_guardian = new_primary
     family.save(update_fields=['primary_guardian', 'updated_at'])
+
+    log_activity(
+        action=ActionChoices.UPDATE,
+        module=ModuleChoices.PARENTS,
+        entity_type='Family',
+        entity_id=str(family.id),
+        entity_display=family.family_label or f"Family {family.id}",
+        description=f"Changed primary guardian of family '{family.family_label or family.id}' to {new_primary.full_name}.",
+        changes={
+            'primary_guardian': {
+                'old': old_primary.full_name if old_primary else None,
+                'new': new_primary.full_name
+            }
+        }
+    )
+
     return family
 
 
@@ -292,6 +352,16 @@ def link_student_to_family_and_guardians(
             guardian=guardian,
             defaults={'relationship_type': r_type}
         )
+
+    log_activity(
+        action=ActionChoices.ASSIGN,
+        module=ModuleChoices.PARENTS,
+        entity_type='Student',
+        entity_id=str(student.id),
+        entity_display=f"{student.first_name} {student.last_name}",
+        description=f"Linked student {student.first_name} {student.last_name} to family '{family.family_label or family.id}' with {len(guardian_relationships)} guardian relation(s)."
+    )
+
     return student
 
 
@@ -308,8 +378,20 @@ def update_student_guardian_relationship(
         raise ValidationError({'relationship_type': f"Invalid relationship type. Allowed: {', '.join(valid_choices)}"})
 
     rel = get_object_or_404(StudentGuardian, student_id=student_id, guardian_id=guardian_id)
+    old_rel = rel.relationship_type
     rel.relationship_type = relationship_type
     rel.save(update_fields=['relationship_type', 'updated_at'])
+
+    log_activity(
+        action=ActionChoices.UPDATE,
+        module=ModuleChoices.PARENTS,
+        entity_type='StudentGuardian',
+        entity_id=str(rel.id),
+        entity_display=f"{rel.student.full_name} - {rel.guardian.full_name}",
+        description=f"Updated relationship between student {rel.student.full_name} and guardian {rel.guardian.full_name} to {relationship_type}.",
+        changes={'relationship_type': {'old': old_rel, 'new': relationship_type}}
+    )
+
     return rel
 
 
@@ -317,5 +399,18 @@ def update_student_guardian_relationship(
 def delete_student_guardian_relationship(*, student_id, guardian_id):
     """Unlink a specific guardian from a student while retaining both records and family membership."""
     rel = get_object_or_404(StudentGuardian, student_id=student_id, guardian_id=guardian_id)
+    student_name = rel.student.full_name
+    guardian_name = rel.guardian.full_name
+    rel_id = str(rel.id)
     rel.delete()
+
+    log_activity(
+        action=ActionChoices.DELETE,
+        module=ModuleChoices.PARENTS,
+        entity_type='StudentGuardian',
+        entity_id=rel_id,
+        entity_display=f"{student_name} - {guardian_name}",
+        description=f"Removed relationship link between student {student_name} and guardian {guardian_name}."
+    )
+
     return True
