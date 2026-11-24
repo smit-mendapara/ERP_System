@@ -1,0 +1,246 @@
+import React, { useState, useEffect } from 'react'
+import { promotionsApi } from '../api/promotionsApi'
+
+export default function ChangeDecisionModal({
+  isOpen,
+  onClose,
+  decisionRecord,
+  destinationClasses = [],
+  destinationYearId,
+  onSuccess
+}) {
+  const [newDecision, setNewDecision] = useState('')
+  const [destinationClassId, setDestinationClassId] = useState('')
+  const [destinationSectionId, setDestinationSectionId] = useState('')
+  const [sections, setSections] = useState([])
+  const [reason, setReason] = useState('')
+  const [error, setError] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isLoadingSections, setIsLoadingSections] = useState(false)
+
+  useEffect(() => {
+    if (decisionRecord) {
+      setNewDecision(decisionRecord.decision)
+      setDestinationClassId(decisionRecord.destination_class || '')
+      setDestinationSectionId(decisionRecord.destination_section || '')
+      setReason('')
+      setError(null)
+    }
+  }, [decisionRecord])
+
+  // Load sections when destination class changes
+  useEffect(() => {
+    if (destinationClassId) {
+      setIsLoadingSections(true)
+      promotionsApi.getSections(destinationClassId)
+        .then((data) => {
+          setSections(data)
+          if (!data.some((s) => s.id === destinationSectionId)) {
+            setDestinationSectionId(data[0]?.id || '')
+          }
+        })
+        .catch((err) => {
+          console.error('Failed to load sections', err)
+          setSections([])
+        })
+        .finally(() => setIsLoadingSections(false))
+    } else {
+      setSections([])
+      setDestinationSectionId('')
+    }
+  }, [destinationClassId])
+
+  if (!isOpen || !decisionRecord) return null
+
+  const isPlacementRequired = newDecision === 'PROMOTED' || newDecision === 'RETAINED'
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError(null)
+
+    if (!reason.trim()) {
+      setError('A detailed justification reason is mandatory for altering a finalized decision.')
+      return
+    }
+
+    if (isPlacementRequired) {
+      if (!destinationClassId) {
+        setError('Please select a destination class.')
+        return
+      }
+      if (!destinationSectionId) {
+        setError('Please select a destination section.')
+        return
+      }
+    }
+
+    setIsSubmitting(true)
+    try {
+      await onSuccess(decisionRecord.id, {
+        new_decision: newDecision,
+        destination_class_id: isPlacementRequired ? destinationClassId : null,
+        destination_section_id: isPlacementRequired ? destinationSectionId : null,
+        reason: reason.trim(),
+      })
+      onClose()
+    } catch (err) {
+      const msg = err.response?.data?.reason || err.response?.data?.detail || err.response?.data?.non_field_errors || err.message
+      setError(typeof msg === 'object' ? JSON.stringify(msg) : msg)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900">Change Promotion Decision</h3>
+            <p className="text-xs text-slate-500">Post-promotion modification for finalized student placement</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {error && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+              {error}
+            </div>
+          )}
+
+          {/* Student Profile Snapshot */}
+          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+            <div>
+              <p className="font-bold text-slate-900 text-sm">{decisionRecord.student_name}</p>
+              <p className="text-slate-500">Admission No: <span className="font-mono">{decisionRecord.admission_number}</span></p>
+            </div>
+            <div className="text-right">
+              <span className="text-slate-500 block">Current Outcome:</span>
+              <span className="inline-block px-2 py-0.5 rounded-full font-semibold text-[11px] bg-slate-200 text-slate-800">
+                {decisionRecord.decision}
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              New Placement Decision <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={newDecision}
+              onChange={(e) => setNewDecision(e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              required
+            >
+              <option value="PROMOTED">Promoted (Advances to Next Class)</option>
+              <option value="RETAINED">Retained (Repeats Current Class)</option>
+              <option value="TRANSFERRED_OUT">Transferred Out (Leaving School)</option>
+              <option value="WITHDRAWN">Withdrawn (Discontinuing Studies)</option>
+              <option value="GRADUATED">Graduation (Alumni)</option>
+            </select>
+          </div>
+
+          {isPlacementRequired && (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Destination Class <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={destinationClassId}
+                  onChange={(e) => setDestinationClassId(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+                  required
+                >
+                  <option value="">Select Class...</option>
+                  {destinationClasses.map((cls) => (
+                    <option key={cls.id} value={cls.id}>
+                      {cls.class_grade_name || cls.name || `Class ${cls.id.slice(0, 4)}`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Destination Section <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={destinationSectionId}
+                  onChange={(e) => setDestinationSectionId(e.target.value)}
+                  disabled={!destinationClassId || isLoadingSections}
+                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition disabled:opacity-50"
+                  required
+                >
+                  <option value="">{isLoadingSections ? 'Loading...' : 'Select Section...'}</option>
+                  {sections.map((sec) => (
+                    <option key={sec.id} value={sec.id}>
+                      Section {sec.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Mandatory Justification Reason <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              rows={3}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="State the administrative reason for altering this finalized promotion decision (e.g. Parental transfer request, re-examination result, etc.)..."
+              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              required
+            />
+          </div>
+
+          <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-1">
+            <span className="font-semibold">Audit Notice:</span>
+            <p>
+              This change will adjust the student's destination enrolment in the database and append a permanent, immutable record to the Promotion Decision History audit trail.
+            </p>
+          </div>
+
+          <div className="pt-2 flex items-center justify-end space-x-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-xl shadow-xs transition flex items-center"
+            >
+              {isSubmitting ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  Saving Change...
+                </>
+              ) : (
+                'Save & Log Decision Change'
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

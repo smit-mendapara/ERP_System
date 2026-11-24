@@ -64,6 +64,7 @@ function StaffEditForm({ staff, id }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['staff-detail', id])
       queryClient.invalidateQueries(['staff-list'])
+      queryClient.invalidateQueries(['library-librarians'])
       navigate(`/staff/${id}`)
     },
     onError: (err) => {

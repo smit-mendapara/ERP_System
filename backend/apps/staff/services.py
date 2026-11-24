@@ -186,7 +186,22 @@ def create_staff_invitation(staff_instance, role_name=None):
     token_hash = hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
 
     if not role_name:
-        role_name = "Teacher" if staff_instance.is_teaching else "Staff"
+        is_library_dept = bool(
+            staff_instance.department and (
+                staff_instance.department.name.strip().lower() == 'library' or
+                staff_instance.department.code.strip().upper() == 'LIB'
+            )
+        )
+        is_librarian_desig = bool(
+            staff_instance.designation and (
+                staff_instance.designation.name.strip().lower() == 'librarian' or
+                staff_instance.designation.code.strip().upper() in ('LIB', 'LIBRARIAN')
+            )
+        )
+        if is_library_dept and is_librarian_desig:
+            role_name = "Librarian"
+        else:
+            role_name = "Teacher" if staff_instance.is_teaching else "Staff"
 
     # Strictly protect against privilege escalation
     if role_name in ['School Admin', 'Admin', 'Super Admin']:
@@ -269,7 +284,7 @@ def validate_invitation_token(raw_token):
     if not invitation.is_valid():
         raise ValidationError("Invalid or expired invitation link.")
 
-    if invitation.staff.user is not None:
+    if invitation.staff.user is not None and invitation.staff.user.has_usable_password():
         raise ValidationError("An account has already been registered for this staff profile.")
 
     return invitation
@@ -288,32 +303,61 @@ def accept_staff_invitation(*, raw_token, username, password):
         raise ValidationError({"username": "Username is required."})
 
     User = get_user_model()
-    if User.objects.filter(username__iexact=clean_username).exists():
-        raise ValidationError({"username": f"The username '{clean_username}' is already taken."})
-
     # Validate password requirements using Django auth validators
     validate_password(password)
 
     # Ensure role is strictly non-privileged
-    target_role = invitation.role_group_name or ("Teacher" if staff.is_teaching else "Staff")
-    if target_role in ['School Admin', 'Admin', 'Super Admin']:
-        target_role = "Teacher" if staff.is_teaching else "Staff"
-
-    user = User.objects.create_user(
-        username=clean_username,
-        password=password,
-        email=staff.email or "",
-        first_name=staff.full_name.split()[0] if staff.full_name else "",
-        last_name=" ".join(staff.full_name.split()[1:]) if staff.full_name and len(staff.full_name.split()) > 1 else "",
-        is_staff=False,
-        is_superuser=False
+    is_library_dept = bool(
+        staff.department and (
+            staff.department.name.strip().lower() == 'library' or
+            staff.department.code.strip().upper() == 'LIB'
+        )
     )
+    is_librarian_desig = bool(
+        staff.designation and (
+            staff.designation.name.strip().lower() == 'librarian' or
+            staff.designation.code.strip().upper() in ('LIB', 'LIBRARIAN')
+        )
+    )
+
+    if is_library_dept and is_librarian_desig:
+        target_role = "Librarian"
+    else:
+        target_role = invitation.role_group_name or ("Teacher" if staff.is_teaching else "Staff")
+        if target_role in ['School Admin', 'Admin', 'Super Admin']:
+            target_role = "Teacher" if staff.is_teaching else "Staff"
+
+    # Check if staff already has an auto-provisioned user account without usable password
+    if staff.user is not None:
+        user = staff.user
+        if User.objects.filter(username__iexact=clean_username).exclude(pk=user.pk).exists():
+            raise ValidationError({"username": f"The username '{clean_username}' is already taken."})
+        user.username = clean_username
+        user.set_password(password)
+        user.save()
+    else:
+        if User.objects.filter(username__iexact=clean_username).exists():
+            raise ValidationError({"username": f"The username '{clean_username}' is already taken."})
+
+        user = User.objects.create_user(
+            username=clean_username,
+            password=password,
+            email=staff.email or "",
+            first_name=staff.full_name.split()[0] if staff.full_name else "",
+            last_name=" ".join(staff.full_name.split()[1:]) if staff.full_name and len(staff.full_name.split()) > 1 else "",
+            is_staff=False,
+            is_superuser=False
+        )
+
+        staff.user = user
+        staff.save(update_fields=['user', 'updated_at'])
 
     group, _ = Group.objects.get_or_create(name=target_role)
     user.groups.add(group)
 
-    staff.user = user
-    staff.save(update_fields=['user', 'updated_at'])
+    if is_library_dept and is_librarian_desig:
+        lib_group, _ = Group.objects.get_or_create(name='Librarian')
+        user.groups.add(lib_group)
 
     invitation.status = StaffInvitation.InvitationStatus.ACCEPTED
     invitation.accepted_at = timezone.now()

@@ -122,6 +122,7 @@ class SectionSerializer(serializers.ModelSerializer):
 
 class AcademicClassSerializer(serializers.ModelSerializer):
     class_grade_name = serializers.CharField(source='class_grade.name', read_only=True)
+    class_grade_display_order = serializers.IntegerField(source='class_grade.display_order', read_only=True)
     academic_year_name = serializers.CharField(source='academic_year.name', read_only=True)
     sections = SectionSerializer(many=True, read_only=True)
 
@@ -133,11 +134,12 @@ class AcademicClassSerializer(serializers.ModelSerializer):
             'academic_year_name',
             'class_grade',
             'class_grade_name',
+            'class_grade_display_order',
             'sections',
             'created_at',
             'updated_at'
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at', 'class_grade_name', 'academic_year_name', 'sections']
+        read_only_fields = ['id', 'created_at', 'updated_at', 'class_grade_name', 'class_grade_display_order', 'academic_year_name', 'sections']
 
 
 class SubjectSerializer(serializers.ModelSerializer):

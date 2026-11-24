@@ -56,6 +56,12 @@ LOCAL_APPS = [
     'leaves',
     'timetables',
     'activity_logs',
+    'admissions',
+    'promotions',
+    'library',
+    'certificates',
+    'alumni',
+    'notices',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

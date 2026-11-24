@@ -44,39 +44,6 @@ export const schoolSettingsApi = {
     const response = await api.put('/school/roll-number-config/', data)
     return response.data
   },
-
-  // Certificate Templates
-  getCertificateTemplates: async (params = {}) => {
-    const response = await api.get('/school/certificate-templates/', { params })
-    if (Array.isArray(response.data)) return response.data
-    if (Array.isArray(response.data?.results)) return response.data.results
-    return []
-  },
-
-  getCertificatePlaceholders: async () => {
-    const response = await api.get('/school/certificate-templates/placeholders/')
-    return response.data
-  },
-
-  createCertificateTemplate: async (data) => {
-    const response = await api.post('/school/certificate-templates/', data)
-    return response.data
-  },
-
-  updateCertificateTemplate: async (id, data) => {
-    const response = await api.put(`/school/certificate-templates/${id}/`, data)
-    return response.data
-  },
-
-  activateCertificateTemplate: async (id) => {
-    const response = await api.post(`/school/certificate-templates/${id}/activate/`)
-    return response.data
-  },
-
-  previewCertificateTemplate: async (id, sampleData = {}) => {
-    const response = await api.post(`/school/certificate-templates/${id}/preview/`, { sample_data: sampleData })
-    return response.data
-  },
 }
 
 export default schoolSettingsApi

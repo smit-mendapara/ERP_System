@@ -12,6 +12,8 @@ class LoginSerializer(serializers.Serializer):
 class UserMeSerializer(serializers.ModelSerializer):
     roles = serializers.SerializerMethodField()
     full_name = serializers.SerializerMethodField()
+    has_borrower_profile = serializers.SerializerMethodField()
+    is_alumni = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -23,6 +25,8 @@ class UserMeSerializer(serializers.ModelSerializer):
             'last_name',
             'full_name',
             'roles',
+            'has_borrower_profile',
+            'is_alumni',
             'is_active',
             'date_joined'
         ]
@@ -34,6 +38,19 @@ class UserMeSerializer(serializers.ModelSerializer):
     def get_full_name(self, obj):
         name = f"{obj.first_name} {obj.last_name}".strip()
         return name if name else obj.username
+
+    def get_has_borrower_profile(self, obj):
+        try:
+            return hasattr(obj, 'student_profile') or hasattr(obj, 'staff_profile')
+        except Exception:
+            return False
+
+    def get_is_alumni(self, obj):
+        try:
+            student = getattr(obj, 'student_profile', None)
+            return bool(student and hasattr(student, 'alumni_profile') and student.alumni_profile is not None)
+        except Exception:
+            return False
 
 
 class PasswordChangeSerializer(serializers.Serializer):

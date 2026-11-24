@@ -346,12 +346,86 @@ class Staff(models.Model):
             if self.designation.department != self.department:
                 raise ValidationError({"designation": f"Designation '{self.designation.name}' belongs to department '{self.designation.department.name}', which does not match the selected department '{self.department.name}'."})
 
+    def sync_librarian_role(self):
+        """
+        If staff member is assigned to Department = 'Library' and Designation = 'Librarian',
+        automatically activate them as a Librarian by ensuring they have an active User account
+        in the 'Librarian' Group.
+        If reassigned away from Library/Librarian, revoke the 'Librarian' Group.
+        """
+        is_library_dept = bool(
+            self.department and (
+                self.department.name.strip().lower() == 'library' or
+                self.department.code.strip().upper() == 'LIB'
+            )
+        )
+        is_librarian_desig = bool(
+            self.designation and (
+                self.designation.name.strip().lower() == 'librarian' or
+                self.designation.code.strip().upper() in ('LIB', 'LIBRARIAN')
+            )
+        )
+
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Group
+        User = get_user_model()
+        librarian_group, _ = Group.objects.get_or_create(name='Librarian')
+        staff_group, _ = Group.objects.get_or_create(name='Staff')
+
+        user = self.user
+        if not user and self.pk:
+            user_id = Staff.objects.filter(pk=self.pk).values_list('user_id', flat=True).first()
+            if user_id:
+                user = User.objects.filter(pk=user_id).first()
+
+        if is_library_dept and is_librarian_desig:
+            if not user:
+                # Auto-generate a user account for the librarian
+                base_username = (self.employee_id or "").strip().lower()
+                if not base_username and self.email:
+                    base_username = self.email.split('@')[0].lower()
+                if not base_username:
+                    base_username = f"lib_{self.id.hex[:8]}"
+
+                username = base_username
+                counter = 1
+                while User.objects.filter(username__iexact=username).exists():
+                    username = f"{base_username}_{counter}"
+                    counter += 1
+
+                name_parts = (self.full_name or "").strip().split()
+                first_name = name_parts[0] if name_parts else "Librarian"
+                last_name = " ".join(name_parts[1:]) if len(name_parts) > 1 else ""
+
+                user = User.objects.create_user(
+                    username=username,
+                    email=self.email or "",
+                    first_name=first_name,
+                    last_name=last_name,
+                    is_active=True,
+                    is_staff=False,
+                    is_superuser=False
+                )
+                user.set_unusable_password()
+                user.save()
+
+                self.user = user
+                Staff.objects.filter(pk=self.pk).update(user=user)
+
+            user.groups.add(librarian_group)
+            user.groups.add(staff_group)
+        else:
+            if user and not user.is_superuser:
+                if not user.groups.filter(name__in=['School Admin', 'Admin']).exists():
+                    user.groups.remove(librarian_group)
+
     def save(self, *args, **kwargs):
         if self.employee_id:
             self.employee_id = self.employee_id.strip().upper()
         if self.full_name:
             self.full_name = self.full_name.strip()
         super().save(*args, **kwargs)
+        self.sync_librarian_role()
 
     @property
     def is_teaching(self):

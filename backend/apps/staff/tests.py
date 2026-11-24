@@ -337,6 +337,67 @@ class StaffInvitationWorkflowTests(TestCase, StaffSetupMixin):
         valid_inv = validate_invitation_token(raw_token2)
         self.assertEqual(valid_inv.id, inv2.id)
 
+    def test_staff_assigned_library_department_and_librarian_designation_activates_librarian_on_acceptance(self):
+        """Staff with Department=Library and Designation=Librarian automatically gets Librarian group upon user onboarding."""
+        dept_lib = Department.objects.get(code='LIB')
+        desig_lib = Designation.objects.get(code='LIB')
+
+        staff, invitation, raw_token = create_staff_member(
+            staff_data={
+                'full_name': 'Eleanor Vance',
+                'category': self.cat_non_teaching,
+                'department': dept_lib,
+                'designation': desig_lib,
+                'joining_date': datetime.date(2026, 6, 1),
+                'mobile_number': '+91 9876500099',
+                'email': 'eleanor@school.test'
+            }
+        )
+
+        self.assertEqual(invitation.role_group_name, 'Librarian')
+
+        user, updated_staff = accept_staff_invitation(
+            raw_token=raw_token,
+            username='eleanor_librarian',
+            password='ValidPassword987!'
+        )
+
+        self.assertTrue(user.groups.filter(name='Librarian').exists())
+
+    def test_existing_staff_updated_to_library_and_librarian_activates_librarian_role(self):
+        """Updating existing staff to Department=Library and Designation=Librarian automatically assigns Librarian group."""
+        staff, invitation, raw_token = create_staff_member(
+            staff_data={
+                'full_name': 'Henry Higgins',
+                'category': self.cat_non_teaching,
+                'joining_date': datetime.date(2026, 6, 1),
+                'mobile_number': '+91 9876500098',
+                'email': 'henry@school.test'
+            }
+        )
+
+        user, updated_staff = accept_staff_invitation(
+            raw_token=raw_token,
+            username='henry_assistant',
+            password='ValidPassword987!'
+        )
+        self.assertFalse(user.groups.filter(name='Librarian').exists())
+
+        # Now update department to Library and designation to Librarian
+        dept_lib = Department.objects.get(code='LIB')
+        desig_lib = Designation.objects.get(code='LIB')
+
+        update_staff_member(
+            staff_instance=updated_staff,
+            staff_data={
+                'department': dept_lib,
+                'designation': desig_lib
+            }
+        )
+
+        user.refresh_from_db()
+        self.assertTrue(user.groups.filter(name='Librarian').exists())
+
     def test_prevent_privilege_escalation(self):
         """Invitation role cannot be manipulated to grant School Admin or Superuser."""
         staff, inv, raw_token = create_staff_member(

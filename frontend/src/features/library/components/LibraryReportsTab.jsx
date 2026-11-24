@@ -1,0 +1,68 @@
+import React, { useState } from 'react'
+import libraryApi from '../api/libraryApi'
+
+export default function LibraryReportsTab() {
+  const [reportType, setReportType] = useState('catalogue')
+
+  const reportOptions = [
+    { id: 'catalogue', label: '1. Book Catalogue Report' },
+    { id: 'inventory', label: '2. Physical Copy Inventory Report' },
+    { id: 'issued_books', label: '3. Currently Issued Books Report' },
+    { id: 'overdue_books', label: '4. Overdue Books Report' },
+    { id: 'reservations', label: '5. Reservation Queue & History Report' },
+    { id: 'fines', label: '6. Fine Ledger & Outstanding Fines Report' },
+    { id: 'lost_damaged', label: '7. Lost & Damaged Copies Incident Report' },
+    { id: 'acquisitions', label: '8. Book Acquisition History Report' },
+  ]
+
+  const handleExportCsv = () => {
+    libraryApi.exportReportCsv(reportType)
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+        <div>
+          <h3 className="text-base font-bold text-slate-900">Library Reports & CSV Exports</h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Generate and export comprehensive circulation, inventory, financial, and audit data in CSV format.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          {reportOptions.map((opt) => (
+            <button
+              key={opt.id}
+              onClick={() => setReportType(opt.id)}
+              className={`p-3 rounded-xl border text-left transition ${
+                reportType === opt.id
+                  ? 'border-indigo-600 bg-indigo-50/50 shadow-2xs'
+                  : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100/50'
+              }`}
+            >
+              <div className={`text-xs font-bold ${reportType === opt.id ? 'text-indigo-700' : 'text-slate-800'}`}>
+                {opt.label}
+              </div>
+              <p className="text-3xs text-slate-400 mt-1">Exportable data spreadsheet</p>
+            </button>
+          ))}
+        </div>
+
+        <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+          <span className="text-xs text-slate-600 font-medium">
+            Selected: <strong className="text-indigo-600">{reportOptions.find((r) => r.id === reportType)?.label}</strong>
+          </span>
+          <button
+            onClick={handleExportCsv}
+            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center space-x-2 transition"
+          >
+            <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download CSV Spreadsheet</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

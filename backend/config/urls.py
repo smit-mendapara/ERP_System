@@ -31,6 +31,13 @@ api_v1_patterns = [
     path('leaves/', include('leaves.urls')),
     path('timetables/', include('timetables.urls')),
     path('activity-logs/', include('activity_logs.urls')),
+    path('admissions/', include('admissions.urls')),
+    path('promotions/', include('promotions.urls')),
+    path('library/', include('library.urls', namespace='library')),
+    path('certificates/', include('certificates.urls', namespace='certificates')),
+    path('alumni/', include('alumni.urls', namespace='alumni')),
+    path('notices/', include('notices.urls', namespace='notices')),
+    path('portal/notices/', include('notices.portal_urls', namespace='portal-notices')),
 ]
 
 urlpatterns = [

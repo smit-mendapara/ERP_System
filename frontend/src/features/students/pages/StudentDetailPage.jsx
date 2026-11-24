@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import studentsApi from '../api/studentsApi'
 import academicsApi from '../../academics/api/academicsApi'
+import { promotionsApi } from '../../promotions/api/promotionsApi'
 import Button from '../../../components/ui/Button'
 import Input from '../../../components/ui/Input'
 import Badge from '../../../components/ui/Badge'
@@ -77,6 +78,13 @@ export function StudentDetailPage() {
     queryKey: ['sections', modalClassId],
     queryFn: () => academicsApi.getSections(modalClassId),
     enabled: Boolean(modalClassId),
+  })
+
+  // Fetch Promotion Decision History
+  const { data: promotionHistory = [] } = useQuery({
+    queryKey: ['studentPromotionHistory', id],
+    queryFn: () => promotionsApi.getStudentPromotionHistory(id),
+    enabled: activeTab === 'history',
   })
 
   // Status Change Mutation
@@ -602,6 +610,86 @@ export function StudentDetailPage() {
               </table>
             </div>
           )}
+
+          {/* Promotion Decision Audit History */}
+          <div className="pt-6 border-t border-slate-100 space-y-3">
+            <div>
+              <h4 className="font-bold text-slate-900 text-sm">Promotion Decisions & Academic Progression History</h4>
+              <p className="text-xs text-slate-500">
+                Permanent, auditable record of promotions, retentions, transfers, and post-promotion decision changes.
+              </p>
+            </div>
+
+            {promotionHistory.length === 0 ? (
+              <p className="text-xs text-slate-400 italic py-2">
+                No promotion transition history recorded for this student yet.
+              </p>
+            ) : (
+              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                <table className="min-w-full divide-y divide-slate-200 text-xs">
+                  <thead className="bg-slate-50 text-slate-700 font-semibold">
+                    <tr>
+                      <th className="px-3 py-2 text-left">Date</th>
+                      <th className="px-3 py-2 text-left">Action Type</th>
+                      <th className="px-3 py-2 text-left">From Session</th>
+                      <th className="px-3 py-2 text-left">To Session</th>
+                      <th className="px-3 py-2 text-left">Decision & Placement</th>
+                      <th className="px-3 py-2 text-left">Reason</th>
+                      <th className="px-3 py-2 text-left">Recorded By</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 bg-white">
+                    {promotionHistory.map((h) => (
+                      <tr key={h.id} className="hover:bg-slate-50/70">
+                        <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                          {new Date(h.created_at).toLocaleDateString()}
+                        </td>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                              h.action_type === 'POST_PROMOTION_CHANGE'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-indigo-100 text-indigo-800'
+                            }`}
+                          >
+                            {h.action_type === 'POST_PROMOTION_CHANGE' ? 'Post-Promotion Change' : 'Initial Confirmation'}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-slate-700">
+                          {h.source_class_name} - {h.source_section_name} ({h.source_academic_year_name})
+                        </td>
+                        <td className="px-3 py-2 text-slate-700">
+                          {h.destination_academic_year_name}
+                        </td>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                              h.new_decision === 'PROMOTED'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : h.new_decision === 'RETAINED'
+                                ? 'bg-blue-100 text-blue-800'
+                                : h.new_decision === 'TRANSFERRED_OUT'
+                                ? 'bg-purple-100 text-purple-800'
+                                : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {h.new_decision}
+                          </span>
+                          {h.new_destination && <span className="ml-1 text-slate-600 font-medium">({h.new_destination})</span>}
+                        </td>
+                        <td className="px-3 py-2 text-slate-600 max-w-xs truncate" title={h.reason}>
+                          {h.reason || '—'}
+                        </td>
+                        <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                          {h.performed_by_name || 'System / Admin'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

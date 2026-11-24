@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
 import Button from '../../../components/ui/Button'
 import Input from '../../../components/ui/Input'
@@ -9,6 +9,7 @@ import StaffInvitationModal from '../components/StaffInvitationModal'
 
 export default function StaffCreatePage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [errorMessage, setErrorMessage] = useState('')
   const [createdStaffData, setCreatedStaffData] = useState(null)
   const [invitationModalOpen, setInvitationModalOpen] = useState(false)
@@ -66,6 +67,7 @@ export default function StaffCreatePage() {
   const createMutation = useMutation({
     mutationFn: (formData) => staffApi.createStaffMember(formData),
     onSuccess: (data) => {
+      queryClient.invalidateQueries(['library-librarians'])
       setCreatedStaffData(data)
       setInvitationModalOpen(true)
     },

@@ -3,7 +3,6 @@ import SchoolProfileForm from '../components/SchoolProfileForm'
 import WorkingDaysManager from '../components/WorkingDaysManager'
 import AdmissionNumberConfigForm from '../components/AdmissionNumberConfigForm'
 import RollNumberConfigForm from '../components/RollNumberConfigForm'
-import CertificateTemplatesTab from '../components/CertificateTemplatesTab'
 
 export function SchoolSettingsPage() {
   const [activeTab, setActiveTab] = useState('profile')
@@ -13,7 +12,6 @@ export function SchoolSettingsPage() {
     { id: 'working-days', label: 'Weekly Working Days' },
     { id: 'admission-numbers', label: 'Admission Numbers' },
     { id: 'roll-numbers', label: 'Roll Numbers' },
-    { id: 'certificate-templates', label: 'Certificate Templates' },
   ]
 
   return (
@@ -21,7 +19,7 @@ export function SchoolSettingsPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">School Settings</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Manage core institutional profile, working days, automated numbering, and certificate templates.
+          Manage core institutional profile, working days, and automated numbering configurations.
         </p>
       </div>
 
@@ -48,12 +46,12 @@ export function SchoolSettingsPage() {
         {activeTab === 'working-days' && <WorkingDaysManager />}
         {activeTab === 'admission-numbers' && <AdmissionNumberConfigForm />}
         {activeTab === 'roll-numbers' && <RollNumberConfigForm />}
-        {activeTab === 'certificate-templates' && <CertificateTemplatesTab />}
       </div>
     </div>
   )
 }
 
 export default SchoolSettingsPage
+
 
 

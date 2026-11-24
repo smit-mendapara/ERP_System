@@ -21,6 +21,13 @@ class ActionChoices(models.TextChoices):
     LOGIN_FAILED = 'LOGIN_FAILED', 'Login Failed'
     EXPORT = 'EXPORT', 'Export'
     OTHER = 'OTHER', 'Other'
+    NOTICE_CREATED = 'notice.created', 'Notice Created'
+    NOTICE_PUBLISHED = 'notice.published', 'Notice Published'
+    NOTICE_SCHEDULED = 'notice.scheduled', 'Notice Scheduled'
+    NOTICE_EDITED = 'notice.edited', 'Notice Edited'
+    NOTICE_DELETED = 'notice.deleted', 'Notice Deleted'
+    NOTICE_ATTACHMENT_ADDED = 'notice.attachment.added', 'Notice Attachment Added'
+    NOTICE_ATTACHMENT_REMOVED = 'notice.attachment.removed', 'Notice Attachment Removed'
 
 
 class ModuleChoices(models.TextChoices):
@@ -35,6 +42,12 @@ class ModuleChoices(models.TextChoices):
     SETTINGS = 'SETTINGS', 'School Settings'
     AUTH = 'AUTH', 'Authentication & Security'
     ACTIVITY_LOGS = 'ACTIVITY_LOGS', 'Activity Logs'
+    ADMISSIONS = 'ADMISSIONS', 'Admission Management'
+    PROMOTIONS = 'PROMOTIONS', 'Promotion Management'
+    LIBRARY = 'LIBRARY', 'Library Management'
+    CERTIFICATES = 'CERTIFICATES', 'Certificate Management'
+    ALUMNI = 'ALUMNI', 'Alumni Management'
+    NOTICES = 'NOTICES', 'Notice Board'
 
 
 class ActivityLogQuerySet(models.QuerySet):

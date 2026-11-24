@@ -1,0 +1,309 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { alumniApi } from '../api/alumniApi'
+import Badge from '../../../components/ui/Badge'
+import PromoteStudentsModal from './PromoteStudentsModal'
+import AlumniDetailModal from './AlumniDetailModal'
+
+export default function AlumniRegisterTab({ batches = [], isPrincipal = false, onBatchesChanged }) {
+  const [batchFilter, setBatchFilter] = useState('')
+  const [cityFilter, setCityFilter] = useState('')
+  const [countryFilter, setCountryFilter] = useState('')
+  const [occupationFilter, setOccupationFilter] = useState('')
+  const [search, setSearch] = useState('')
+
+  const [selectedAlumniId, setSelectedAlumniId] = useState(null)
+  const [promoteModalOpen, setPromoteModalOpen] = useState(false)
+  const [unpromotingId, setUnpromotingId] = useState(null)
+  const [unpromoteConfirmId, setUnpromoteConfirmId] = useState(null)
+
+  const { data: alumniList = [], isLoading, refetch } = useQuery({
+    queryKey: ['alumni-register', batchFilter, cityFilter, countryFilter, occupationFilter, search],
+    queryFn: () =>
+      alumniApi.getAlumniList({
+        batch: batchFilter || undefined,
+        city: cityFilter || undefined,
+        country: countryFilter || undefined,
+        occupation: occupationFilter || undefined,
+        search: search || undefined,
+      }),
+  })
+
+  const handleExportCSV = () => {
+    const params = new URLSearchParams()
+    if (batchFilter) params.append('batch', batchFilter)
+    if (cityFilter) params.append('city', cityFilter)
+    if (countryFilter) params.append('country', countryFilter)
+    if (occupationFilter) params.append('occupation', occupationFilter)
+    if (search) params.append('search', search)
+
+    const url = `${alumniApi.exportCsvUrl()}?${params.toString()}`
+    window.open(url, '_blank')
+  }
+
+  const handleUnpromote = async (profileId) => {
+    try {
+      setUnpromotingId(profileId)
+      await alumniApi.unpromoteAlumni(profileId)
+      setUnpromoteConfirmId(null)
+      refetch()
+      if (onBatchesChanged) onBatchesChanged()
+    } catch (err) {
+      alert(err.response?.data?.detail || err.message || 'Failed to un-promote alumni.')
+    } finally {
+      setUnpromotingId(null)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Action Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-slate-900">Alumni Directory & Register</h3>
+          <p className="text-xs text-slate-500">Official registry of graduated students and cohorts.</p>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            className="inline-flex items-center px-3.5 py-2 border border-slate-300 text-slate-700 bg-white font-semibold text-xs rounded-xl hover:bg-slate-50 shadow-xs transition"
+          >
+            <svg className="w-4 h-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export CSV
+          </button>
+
+          {!isPrincipal && (
+            <button
+              type="button"
+              onClick={() => setPromoteModalOpen(true)}
+              className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-semibold text-xs rounded-xl hover:bg-indigo-700 shadow-xs transition"
+            >
+              <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Promote Left Students
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
+        <div>
+          <label className="block font-semibold text-slate-600 mb-1">Batch Cohort</label>
+          <select
+            value={batchFilter}
+            onChange={(e) => setBatchFilter(e.target.value)}
+            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+          >
+            <option value="">All Batches</option>
+            {batches.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block font-semibold text-slate-600 mb-1">Current City</label>
+          <input
+            type="text"
+            placeholder="e.g. Mumbai"
+            value={cityFilter}
+            onChange={(e) => setCityFilter(e.target.value)}
+            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label className="block font-semibold text-slate-600 mb-1">Current Country</label>
+          <input
+            type="text"
+            placeholder="e.g. India"
+            value={countryFilter}
+            onChange={(e) => setCountryFilter(e.target.value)}
+            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label className="block font-semibold text-slate-600 mb-1">Occupation / Employer</label>
+          <input
+            type="text"
+            placeholder="e.g. Google"
+            value={occupationFilter}
+            onChange={(e) => setOccupationFilter(e.target.value)}
+            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label className="block font-semibold text-slate-600 mb-1">Search Keyword</label>
+          <input
+            type="text"
+            placeholder="Name or Admission..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+          />
+        </div>
+      </div>
+
+      {/* Table Listing */}
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        {isLoading ? (
+          <div className="p-12 text-center text-slate-400 text-sm">Loading alumni register...</div>
+        ) : alumniList.length === 0 ? (
+          <div className="p-12 text-center text-slate-400 text-sm">
+            No alumni records match the selected filters.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-xs">
+              <thead className="bg-slate-50 text-slate-700">
+                <tr>
+                  <th className="px-4 py-3 text-left font-semibold">Alumnus</th>
+                  <th className="px-4 py-3 text-left font-semibold">Admission No</th>
+                  <th className="px-4 py-3 text-left font-semibold">Cohort Batch</th>
+                  <th className="px-4 py-3 text-left font-semibold">Location</th>
+                  <th className="px-4 py-3 text-left font-semibold">Current Career</th>
+                  <th className="px-4 py-3 text-left font-semibold">Higher Education</th>
+                  <th className="px-4 py-3 text-left font-semibold">Status / Privacy</th>
+                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {alumniList.map((a) => (
+                  <tr key={a.id} className="hover:bg-slate-50/60 transition">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-xs overflow-hidden border border-indigo-100 shrink-0">
+                          {a.photo_url ? (
+                            <img src={a.photo_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            a.student_name?.charAt(0) || 'A'
+                          )}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-slate-900">{a.student_name}</div>
+                          <div className="text-[11px] text-slate-400">{a.contact_email || 'No email'}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-slate-600">{a.admission_number}</td>
+                    <td className="px-4 py-3 font-medium text-slate-800">{a.batch_name}</td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {[a.current_city, a.current_country].filter(Boolean).join(', ') || 'N/A'}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {a.occupation_title || a.occupation_organisation ? (
+                        <div>
+                          <span className="font-medium text-slate-800">{a.occupation_title}</span>
+                          {a.occupation_organisation && (
+                            <span className="text-[11px] text-slate-400 block">{a.occupation_organisation}</span>
+                          )}
+                        </div>
+                      ) : (
+                        'N/A'
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {a.higher_education_institution ? (
+                        <div>
+                          <span className="font-medium text-slate-800">{a.higher_education_institution}</span>
+                          {a.higher_education_degree && (
+                            <span className="text-[11px] text-slate-400 block">{a.higher_education_degree}</span>
+                          )}
+                        </div>
+                      ) : (
+                        'N/A'
+                      )}
+                    </td>
+                    <td className="px-4 py-3 space-y-1">
+                      {a.do_not_contact ? (
+                        <Badge variant="danger">Do Not Contact</Badge>
+                      ) : (
+                        <Badge variant="success">Active</Badge>
+                      )}
+                      {a.hide_from_directory && (
+                        <div><Badge variant="warning">Hidden</Badge></div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAlumniId(a.id)}
+                        className="px-2.5 py-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition"
+                      >
+                        {isPrincipal ? 'View Profile' : 'View / Edit'}
+                      </button>
+
+                      {!isPrincipal && (
+                        <>
+                          {unpromoteConfirmId === a.id ? (
+                            <span className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={unpromotingId === a.id}
+                                onClick={() => handleUnpromote(a.id)}
+                                className="px-2 py-0.5 text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-700 rounded transition"
+                              >
+                                {unpromotingId === a.id ? '...' : 'Confirm'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setUnpromoteConfirmId(null)}
+                                className="px-2 py-0.5 text-[11px] text-slate-600 hover:bg-slate-100 rounded transition"
+                              >
+                                Cancel
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setUnpromoteConfirmId(a.id)}
+                              className="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 rounded-lg transition"
+                              title="Delete alumni profile; student record stays Left"
+                            >
+                              Un-promote
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      <PromoteStudentsModal
+        isOpen={promoteModalOpen}
+        onClose={() => setPromoteModalOpen(false)}
+        batches={batches}
+        onSuccess={() => {
+          refetch()
+          if (onBatchesChanged) onBatchesChanged()
+        }}
+      />
+
+      <AlumniDetailModal
+        alumniId={selectedAlumniId}
+        isOpen={Boolean(selectedAlumniId)}
+        onClose={() => setSelectedAlumniId(null)}
+        batches={batches}
+        isPrincipal={isPrincipal}
+        onUpdated={() => {
+          refetch()
+          if (onBatchesChanged) onBatchesChanged()
+        }}
+      />
+    </div>
+  )
+}

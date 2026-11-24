@@ -44,6 +44,7 @@ class Student(models.Model):
         ACTIVE = 'ACTIVE', 'Active'
         INACTIVE = 'INACTIVE', 'Inactive'
         GRADUATED = 'GRADUATED', 'Graduated'
+        LEFT = 'LEFT', 'Left'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.OneToOneField(

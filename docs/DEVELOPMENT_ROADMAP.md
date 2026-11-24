@@ -125,6 +125,28 @@ This roadmap outlines the phased development sequence for the K–12 School ERP.
   - Secure CSV export with formula injection mitigation and non-recursive audit record generation.
   - Responsive React UI with real-time search, module/action filters, date range selection, formatted table, details diff modal, and CSV export.
   - 164/164 passing backend tests across all apps and clean frontend production build.
+- [x] **Task 013**: Admission Management (`apps/admissions`, `frontend`).
+  - End-to-end admission lifecycle: Enquiry Management, Direct & Converted Applications, Configurable Document Verification, Assessments/Interviews, Review Workflow, Decisions, Class Capacity Validation & Override, and Enrolment Conversion.
+  - Concurrency-safe automatic sequential Enquiry (`ENQ20260001`) and Application (`APP20260001`) numbering with sequence counter per academic year.
+  - Duplicate active application prevention per applicant and academic year.
+  - Mandatory rejection reason recording when rejecting applications.
+  - Sanctioned class capacity tracking per grade and academic year with full capacity warnings and mandatory authorized override justification.
+  - Single-transaction atomic admission confirmation: re-validates status and capacity, creates or links family & guardians (supporting existing sibling links), executes `create_student_with_enrolment`, generates secure student portal invitation, and records composite `ActivityLog`.
+  - Cryptographically secure single-use 24-hour student portal invitation workflow with SHA-256 token storage, status lifecycle (Pending, Accepted, Expired, Revoked), re-generation, and public activation endpoint (`/student-invite/:token`).
+  - Defensive CSV exports for enquiries and applications mitigating formula injection attacks (`=`, `+`, `-`, `@`, `\t`, `\r`).
+  - Comprehensive admission dashboard with KPI metrics, pipeline funnel breakdown, and class capacity utilization table.
+  - Strict RBAC restricting admission management exclusively to `School Admin` (denying unauthenticated users, teachers, parents, students, and Super Admin in React ERP).
+  - 177/177 passing backend tests across all apps and clean frontend production build.
+- [x] **Task 014**: Promotion Management (`apps/promotions`, `frontend`).
+  - Complete end-of-year academic transition management: source to destination academic years, manual placement decisions for every student, class-wise and whole-school processing modes.
+  - Safe destination academic year creation adhering to chronological sequence and strictly created as `is_active=False` (never auto-activated).
+  - Four distinct placement outcomes: Promoted (creates active destination enrolment in next class, marks source enrolment as `PROMOTED`), Retained (creates active destination enrolment in same class with mandatory reason, marks source enrolment as `DETAINED`), Transferred Out (marks source enrolment as `WITHDRAWN`, sets student status to `INACTIVE` with mandatory reason), and Withdrawn (marks source enrolment as `WITHDRAWN`, sets student status to `INACTIVE` with mandatory reason).
+  - Atomic confirmation with pre-validation: validates all required decisions, verifies destination class and section belong to the destination academic year, prevents duplicate enrolments, and records auditable snapshots.
+  - Post-promotion decision alteration workflow: allows modifying finalized records with mandatory justification reason, updating or canceling destination enrolments transactionally, and logging append-only audit entries.
+  - Permanent append-only `PromotionDecisionHistory` audit trail: immutable model overriding `save()` and `delete()` to prevent modification or deletion, accessible via School Admin Promotion Management and integrated into the Student Dossier.
+  - Optional manual Roll-Number Reshuffling for destination cohorts: calculates sequential 1..N order based on School Settings (`RollNumberConfig` by Last Name or First Name), provides side-by-side preview with changed indicators before manual confirmation, and never runs automatically.
+  - Strict RBAC: exclusively accessible to the `School Admin` Django group; denies Principal, Teachers, Staff, Parents, Students, and Super Admin in React ERP.
+  - Comprehensive unit and integration test suite (10/10 passing tests in `apps/promotions/tests.py`) and clean React frontend build.
 - [ ] **Task 013**: Examination & Grading Management (`apps/examinations`).
   - Exam creation, schedules, and subject allocations.
   - Marks entry with validation constraints.
