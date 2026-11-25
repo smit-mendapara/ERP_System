@@ -28,6 +28,10 @@ class ActionChoices(models.TextChoices):
     NOTICE_DELETED = 'notice.deleted', 'Notice Deleted'
     NOTICE_ATTACHMENT_ADDED = 'notice.attachment.added', 'Notice Attachment Added'
     NOTICE_ATTACHMENT_REMOVED = 'notice.attachment.removed', 'Notice Attachment Removed'
+    EVENT_PUBLISHED = 'event.published', 'Event Published'
+    EVENT_EDITED = 'event.edited', 'Event Edited'
+    EVENT_CANCELLED = 'event.cancelled', 'Event Cancelled'
+    EVENT_DELETED = 'event.deleted', 'Event Deleted'
 
 
 class ModuleChoices(models.TextChoices):
@@ -48,6 +52,7 @@ class ModuleChoices(models.TextChoices):
     CERTIFICATES = 'CERTIFICATES', 'Certificate Management'
     ALUMNI = 'ALUMNI', 'Alumni Management'
     NOTICES = 'NOTICES', 'Notice Board'
+    EVENTS = 'EVENTS', 'Events and Calendar'
 
 
 class ActivityLogQuerySet(models.QuerySet):

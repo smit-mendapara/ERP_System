@@ -22,6 +22,7 @@ export function AppShell() {
   const canManageAlumni = isSchoolAdmin || isPrincipal
   const isTeacher = roles.includes('Teacher')
   const canManageNotices = isSchoolAdmin || isPrincipal || isTeacher
+  const canManageEvents = isSchoolAdmin || isPrincipal || isTeacher
   const isAlumni = Boolean(user?.is_alumni)
   const isLibrarian = roles.includes('Librarian') || isSchoolAdmin
   const isBorrower = Boolean(user?.has_borrower_profile) || roles.some((r) => ['Student', 'Teacher', 'Staff'].includes(r))
@@ -221,6 +222,34 @@ export function AppShell() {
           },
         ]
       : []),
+    ...(canManageEvents
+      ? [
+          {
+            name: 'Events & Calendar',
+            to: '/events',
+            exact: false,
+            icon: (
+              <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
+    ...(isPortalReader && !canManageEvents
+      ? [
+          {
+            name: 'Events & Calendar',
+            to: '/portal/events',
+            exact: false,
+            icon: (
+              <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
     ...(isStudentOrParent
       ? [
           {
@@ -323,6 +352,9 @@ export function AppShell() {
     if (location.pathname.startsWith('/notices')) return 'Notice Board Management'
     if (location.pathname.startsWith('/portal/notices')) return 'Notice Board'
     if (location.pathname.startsWith('/school-news')) return 'School News & Announcements'
+    if (location.pathname.startsWith('/events')) return 'Events Management'
+    if (location.pathname.startsWith('/calendar')) return 'School Calendar'
+    if (location.pathname.startsWith('/portal/events')) return 'Upcoming Events'
     return 'Dashboard'
   }
 
@@ -520,8 +552,25 @@ export function AppShell() {
             </div>
           </div>
 
-          {/* Right Header: Role indicator & quick action */}
-          <div className="flex items-center space-x-4">
+          {/* Right Header: Calendar icon button, role indicator & quick action */}
+          <div className="flex items-center space-x-3">
+            <NavLink
+              to="/calendar"
+              title="Open School Calendar"
+              className={({ isActive }) =>
+                `p-2 rounded-xl border transition-all flex items-center gap-1.5 text-xs font-semibold ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 hover:border-indigo-200'
+                }`
+              }
+            >
+              <svg className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span className="hidden sm:inline">Calendar</span>
+            </NavLink>
+
             <div className="hidden sm:flex items-center space-x-2 text-xs text-slate-500">
               <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
               <span>Session Active</span>

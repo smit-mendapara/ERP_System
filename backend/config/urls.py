@@ -38,6 +38,9 @@ api_v1_patterns = [
     path('alumni/', include('alumni.urls', namespace='alumni')),
     path('notices/', include('notices.urls', namespace='notices')),
     path('portal/notices/', include('notices.portal_urls', namespace='portal-notices')),
+    path('events/', include('events.urls', namespace='events')),
+    path('calendar/', include('events.calendar_urls', namespace='calendar')),
+    path('portal/events/', include('events.portal_urls', namespace='portal-events')),
 ]
 
 urlpatterns = [

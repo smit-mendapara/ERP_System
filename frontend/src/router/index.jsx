@@ -42,6 +42,9 @@ import MyBatchmatesPage from '../features/alumni/pages/MyBatchmatesPage'
 import SchoolNewsPlaceholderPage from '../features/alumni/pages/SchoolNewsPlaceholderPage'
 import NoticeManagementPage from '../features/notices/pages/NoticeManagementPage'
 import PortalNoticesPage from '../features/notices/pages/PortalNoticesPage'
+import EventManagementPage from '../features/events/pages/EventManagementPage'
+import CalendarPage from '../features/events/pages/CalendarPage'
+import PortalEventsPage from '../features/events/pages/PortalEventsPage'
 
 function NotFoundPage() {
   return (
@@ -285,6 +288,22 @@ export const router = createBrowserRouter([
       {
         path: 'portal/notices',
         element: <PortalNoticesPage />,
+      },
+      {
+        path: 'events',
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher']}>
+            <EventManagementPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'calendar',
+        element: <CalendarPage />,
+      },
+      {
+        path: 'portal/events',
+        element: <PortalEventsPage />,
       },
       {
         path: '*',
