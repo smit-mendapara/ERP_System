@@ -64,7 +64,17 @@ LOCAL_APPS = [
     'notices',
     'events',
     'fees',
+    'exams',
+    'reports',
 ]
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'erp-dashboard-cache',
+        'TIMEOUT': 60,
+    }
+}
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 

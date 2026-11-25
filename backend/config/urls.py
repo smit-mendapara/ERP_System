@@ -43,6 +43,9 @@ api_v1_patterns = [
     path('calendar/', include('events.calendar_urls', namespace='calendar')),
     path('portal/events/', include('events.portal_urls', namespace='portal-events')),
     path('portal/fees/', include('fees.portal_urls', namespace='portal-fees')),
+    path('portal/results/', include('exams.portal_urls', namespace='portal-results')),
+    path('', include('reports.urls', namespace='reports')),
+    path('', include('exams.urls', namespace='exams')),
     path('', include('fees.urls', namespace='fees')),
 ]
 

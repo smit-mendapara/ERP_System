@@ -1,261 +1,306 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { useAuth } from '../../auth/context/AuthContext'
 import { useChild } from '../../auth/context/ChildContext'
-import Badge from '../../../components/ui/Badge'
+import dashboardApi from '../api/dashboardApi'
+
+const formatPaise = (paise) => {
+  const num = Number(paise || 0) / 100
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(num)
+}
+
+function WidgetCard({ title, value, trend, link }) {
+  return (
+    <Link
+      to={link || '/'}
+      className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-300 transition-all flex flex-col justify-between gap-3"
+    >
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{title}</span>
+        <span className="text-xs font-semibold text-indigo-600">Open →</span>
+      </div>
+      <div className="text-2xl font-extrabold text-slate-900">{value ?? '—'}</div>
+      <div className="text-xs text-slate-500">{trend || 'No data'}</div>
+    </Link>
+  )
+}
 
 export function OverviewPage() {
   const { user, roles } = useAuth()
-  const { portalChildren, selectedChild, selectedChildId, setSelectedChildId } = useChild()
-  const displayName = user?.full_name || user?.username || 'Administrator'
-  const primaryRole = roles[0] || 'School Admin'
-  const isPortalUser =
-    Boolean(user?.is_guardian || user?.is_student) ||
-    roles.some((r) => ['Student', 'Guardian', 'Parent'].includes(r))
+  const { portalChildren, selectedChildId, setSelectedChildId } = useChild()
+  const displayName = user?.full_name || user?.username || 'User'
+  const primaryRole = roles[0] || 'User'
 
-  if (isPortalUser) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['dashboard', user?.id, primaryRole],
+    queryFn: dashboardApi.getDashboard,
+  })
+
+  if (isLoading) {
+    return <div className="p-8 text-xs text-slate-500">Loading dashboard aggregates...</div>
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="p-6 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+        Unable to load dashboard widgets. Please refresh or try again later.
+      </div>
+    )
+  }
+
+  const role = data.role
+  const w = data.widgets || {}
+
+  if (role === 'alumni_portal') {
     return (
       <div className="space-y-6">
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                {primaryRole}
-              </span>
-              <span className="text-xs text-slate-400">Family &amp; Student Portal</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Welcome, {displayName}
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 max-w-2xl">
-              {user?.is_guardian
-                ? 'Switch between your children below to view their academic records, certificates, notices, and school events.'
-                : 'Access your certificates, notices, library borrowings, and school events from your student portal.'}
-            </p>
-          </div>
-
-          {portalChildren.length > 0 && (
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 min-w-[240px]">
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                {portalChildren.length > 1 ? 'Select Child' : 'Student Profile'}
-              </label>
-              {portalChildren.length > 1 ? (
-                <select
-                  value={selectedChildId}
-                  onChange={(e) => setSelectedChildId(e.target.value)}
-                  className="w-full text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2"
-                >
-                  {portalChildren.map((child) => (
-                    <option key={child.id} value={child.id}>
-                      {child.full_name} ({child.admission_number})
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <div className="text-sm font-semibold text-slate-900">
-                  {selectedChild?.full_name}{' '}
-                  <span className="text-xs font-mono text-slate-500">({selectedChild?.admission_number})</span>
-                </div>
-              )}
-              {selectedChild?.current_class_name && (
-                <p className="text-xs text-slate-500 mt-1">Class: {selectedChild.current_class_name}</p>
-              )}
-            </div>
-          )}
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <h1 className="text-2xl font-extrabold text-slate-900">Welcome, {displayName}</h1>
+          <p className="text-xs text-slate-500 mt-1">Alumni Portal — Notices, Events &amp; Certificate Requests</p>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Link
-            to="/my-certificates"
-            className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-indigo-300 transition-all"
-          >
-            <h3 className="font-bold text-slate-900 text-lg">My Certificates</h3>
-            <p className="text-sm text-slate-600 mt-1">
-              View, request, and download official school certificates for {selectedChild?.full_name || 'your student'}.
-            </p>
-          </Link>
-          <Link
-            to="/portal/notices"
-            className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-indigo-300 transition-all"
-          >
-            <h3 className="font-bold text-slate-900 text-lg">Notice Board</h3>
-            <p className="text-sm text-slate-600 mt-1">
-              Read school announcements and class-specific circulars.
-            </p>
-          </Link>
-          <Link
-            to="/portal/events"
-            className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-indigo-300 transition-all"
-          >
-            <h3 className="font-bold text-slate-900 text-lg">Events &amp; Calendar</h3>
-            <p className="text-sm text-slate-600 mt-1">
-              Stay updated on upcoming school events, PTMs, and holidays.
-            </p>
-          </Link>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <WidgetCard title="Certificates" value="Request Certificate" trend={w['certificates.shortcut']?.trend} link="/my-certificates" />
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-semibold text-slate-500 uppercase">Latest Notices</span>
+              <Link to="/portal/notices" className="text-xs font-semibold text-indigo-600">Open →</Link>
+            </div>
+            {(w['notices.latest_3']?.value || []).length === 0 ? (
+              <p className="text-xs text-slate-400">No published notices.</p>
+            ) : (
+              w['notices.latest_3'].value.map((n) => <div key={n.id} className="text-xs text-slate-700 truncate">• {n.title}</div>)
+            )}
+          </div>
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-semibold text-slate-500 uppercase">Upcoming Events</span>
+              <Link to="/portal/events" className="text-xs font-semibold text-indigo-600">Open →</Link>
+            </div>
+            {(w['events.upcoming_3']?.value || []).length === 0 ? (
+              <p className="text-xs text-slate-400">No upcoming events.</p>
+            ) : (
+              w['events.upcoming_3'].value.map((ev) => <div key={ev.id} className="text-xs text-slate-700 truncate">• {ev.title}</div>)
+            )}
+          </div>
         </div>
       </div>
     )
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-              {primaryRole}
-            </span>
-            <span className="text-xs text-slate-400">Institutional Workspace</span>
+  if (role === 'parent_portal') {
+    const children = data.children || []
+    const visibleChildren = selectedChildId && children.length > 1
+      ? children.filter((c) => c.student_id === selectedChildId)
+      : children
+
+    return (
+      <div className="space-y-6">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Welcome, {displayName}</h1>
+            <p className="text-xs text-slate-500 mt-1">Parent Portal — Child Academic, Attendance &amp; Fee Summary</p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Welcome back, {displayName}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
-            Manage your school profile, operating schedule, and K–12 academic hierarchy from the centralized administrative console.
+          {portalChildren.length > 1 && (
+            <select
+              value={selectedChildId}
+              onChange={(e) => setSelectedChildId(e.target.value)}
+              className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white"
+            >
+              <option value="">All Children ({children.length})</option>
+              {portalChildren.map((c) => (
+                <option key={c.id} value={c.id}>{c.full_name} ({c.admission_number})</option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {visibleChildren.map((child) => {
+          const cw = child.widgets || {}
+          return (
+            <div key={child.student_id} className="bg-slate-50/70 p-5 rounded-2xl border border-slate-200 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">{child.student_name}</h2>
+                  <p className="text-xs text-slate-500">{child.admission_number} • {child.class_name}</p>
+                </div>
+                <Link to={`/reports/student-360?student_id=${child.student_id}`} className="text-xs font-semibold text-indigo-600 hover:underline">
+                  Student 360° →
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <WidgetCard title="Month Attendance" value={cw['attendance.this_month_pct']?.value != null ? `${cw['attendance.this_month_pct'].value}%` : 'N/A'} trend={cw['attendance.this_month_pct']?.trend} link="/attendance" />
+                <WidgetCard title="Fees Due" value={formatPaise(cw['fees.due']?.value)} trend={cw['fees.due']?.trend} link="/portal/fees" />
+                <WidgetCard title="Fees Overdue" value={formatPaise(cw['fees.overdue']?.value)} trend={cw['fees.overdue']?.trend} link="/portal/fees" />
+                <WidgetCard title="Last Exam" value={cw['exams.last_result']?.value || 'None'} trend={cw['exams.last_result']?.trend} link="/portal/results" />
+                <WidgetCard title="Library Loans" value={cw['library.active_loans']?.value ?? 0} trend={cw['library.active_loans']?.trend} link="/my-library" />
+              </div>
+            </div>
+          )
+        })}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-semibold text-slate-500 uppercase">Latest Notices</span>
+              <Link to="/portal/notices" className="text-xs font-semibold text-indigo-600">Open →</Link>
+            </div>
+            {(w['notices.latest_3']?.value || []).length === 0 ? (
+              <p className="text-xs text-slate-400">No published notices.</p>
+            ) : (
+              w['notices.latest_3'].value.map((n) => <div key={n.id} className="text-xs text-slate-700">• {n.title}</div>)
+            )}
+          </div>
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-semibold text-slate-500 uppercase">Upcoming Events</span>
+              <Link to="/portal/events" className="text-xs font-semibold text-indigo-600">Open →</Link>
+            </div>
+            {(w['events.upcoming_3']?.value || []).length === 0 ? (
+              <p className="text-xs text-slate-400">No upcoming events.</p>
+            ) : (
+              w['events.upcoming_3'].value.map((ev) => <div key={ev.id} className="text-xs text-slate-700">• {ev.title}</div>)
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (role === 'student_portal') {
+    return (
+      <div className="space-y-6">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <h1 className="text-2xl font-extrabold text-slate-900">Welcome, {displayName}</h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Student Portal {data.student ? `• ${data.student.admission_number} • ${data.student.class_name}` : ''}
           </p>
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <WidgetCard title="Month Attendance" value={w['attendance.this_month_pct']?.value != null ? `${w['attendance.this_month_pct'].value}%` : 'N/A'} trend={w['attendance.this_month_pct']?.trend} link="/attendance" />
+          <WidgetCard title="Fee Status (Read-Only)" value={formatPaise(w['fees.status_readonly']?.value)} trend="Contact parent portal for payment" link="/portal/notices" />
+          <WidgetCard title="Last Exam Result" value={w['exams.last_result']?.value || 'None'} trend={w['exams.last_result']?.trend} link="/portal/results" />
+          <WidgetCard title="Active Library Loans" value={w['library.active_loans']?.value ?? 0} trend={w['library.active_loans']?.trend} link="/my-library" />
+        </div>
+      </div>
+    )
+  }
 
-        <div className="flex items-center gap-3">
-          <Link
-            to="/settings"
-            className="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
-          >
-            School Profile
+  // Staff / Admin / Principal / Accountant / Librarian / Teacher Dashboards
+  const cards = []
+  if (role === 'admin' || role === 'principal') {
+    cards.push({ key: 'students.active', title: 'Active Students', val: w['students.active']?.value })
+    if (role === 'admin') cards.push({ key: 'students.admissions_month', title: 'New Admissions (Month)', val: w['students.admissions_month']?.value })
+    cards.push({ key: 'attendance.today_pct', title: "Today's Attendance", val: w['attendance.today_pct']?.value != null ? `${w['attendance.today_pct'].value}%` : 'N/A' })
+    cards.push({ key: 'fees.collection_month', title: 'Collection This Month', val: formatPaise(w['fees.collection_month']?.value) })
+    if (role === 'admin') {
+      cards.push({ key: 'fees.outstanding_total', title: 'Outstanding Fees', val: formatPaise(w['fees.outstanding_total']?.value) })
+      cards.push({ key: 'fees.overdue_count', title: 'Overdue Invoices', val: w['fees.overdue_count']?.value })
+    }
+    cards.push({ key: 'exams.pending_publish', title: 'Pending Exam Publishes', val: w['exams.pending_publish']?.value })
+    if (role === 'admin') {
+      cards.push({ key: 'exams.upcoming', title: 'Active Exams', val: w['exams.upcoming']?.value })
+      cards.push({ key: 'library.issued_today', title: 'Books Issued Today', val: w['library.issued_today']?.value })
+      cards.push({ key: 'certificates.issued_month', title: 'Certificates (Month)', val: w['certificates.issued_month']?.value })
+    } else {
+      cards.push({ key: 'exams.recently_published', title: 'Published Class Results', val: w['exams.recently_published']?.value })
+    }
+    cards.push({ key: 'library.overdue', title: 'Overdue Library Loans', val: w['library.overdue']?.value })
+  } else if (role === 'accountant') {
+    cards.push({ key: 'fees.collection_today', title: 'Collection Today', val: formatPaise(w['fees.collection_today']?.value) })
+    cards.push({ key: 'fees.collection_month', title: 'Collection This Month', val: formatPaise(w['fees.collection_month']?.value) })
+    cards.push({ key: 'fees.outstanding_total', title: 'Outstanding Fees', val: formatPaise(w['fees.outstanding_total']?.value) })
+    cards.push({ key: 'fees.overdue_count', title: 'Overdue Invoices', val: w['fees.overdue_count']?.value })
+    cards.push({ key: 'fees.receipts_today', title: 'Receipts Today', val: w['fees.receipts_today']?.value })
+  } else if (role === 'librarian') {
+    cards.push({ key: 'library.issued_today', title: 'Books Issued Today', val: w['library.issued_today']?.value })
+    cards.push({ key: 'library.overdue', title: 'Overdue Loans', val: w['library.overdue']?.value })
+    cards.push({ key: 'library.reservations_pending', title: 'Pending Reservations', val: w['library.reservations_pending']?.value })
+    cards.push({ key: 'library.fines_outstanding', title: 'Outstanding Fines', val: w['library.fines_outstanding']?.value })
+  } else if (role === 'teacher') {
+    cards.push({ key: 'my_classes.today_attendance', title: "My Classes' Attendance", val: w['my_classes.today_attendance']?.value != null ? `${w['my_classes.today_attendance'].value}%` : 'N/A' })
+    cards.push({ key: 'my_marks.pending_entry', title: 'Sections Awaiting Done', val: w['my_marks.pending_entry']?.value })
+    cards.push({ key: 'my_sections.publish_status', title: 'Sections Marked Ready', val: w['my_sections.publish_status']?.value })
+    cards.push({ key: 'my_classes.student_count', title: 'Students in My Classes', val: w['my_classes.student_count']?.value })
+  }
+
+  const trendData = w['attendance.7day_trend']?.value || []
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+            {primaryRole}
+          </span>
+          <h1 className="text-2xl font-extrabold text-slate-900 mt-2">Welcome back, {displayName}</h1>
+          <p className="text-xs text-slate-500 mt-1">Read-only overview (cached up to 60s). Click any card to open its module.</p>
+        </div>
+        {role !== 'librarian' && (
+          <Link to="/reports" className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700">
+            Open Centralised Reports →
           </Link>
-          <Link
-            to="/academics"
-            className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition"
-          >
-            Academic Sessions
-          </Link>
-        </div>
+        )}
       </div>
 
-      {/* Quick Action & Status Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Module Card 1: School Settings */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-indigo-200 transition-all flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="h-12 w-12 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
-              <Badge variant="primary">Module Ready</Badge>
-            </div>
-            <h3 className="font-bold text-slate-900 text-lg">School Settings & Profile</h3>
-            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-              Maintain school identity, official campus location, institutional logo, primary contacts, and the 7-day weekly schedule.
-            </p>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-            <span className="text-xs text-slate-400 font-medium">Single-School Scope</span>
-            <Link
-              to="/settings"
-              className="inline-flex items-center text-sm font-semibold text-indigo-600 hover:text-indigo-700 group"
-            >
-              <span>Manage Settings</span>
-              <svg className="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
-        </div>
-
-        {/* Module Card 2: Academic Hierarchy */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-emerald-200 transition-all flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="h-12 w-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-              </div>
-              <Badge variant="success">Module Ready</Badge>
-            </div>
-            <h3 className="font-bold text-slate-900 text-lg">Academic Hierarchy</h3>
-            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-              Configure academic year sessions, non-overlapping terms, K–12 grade levels (Nursery to 12th), section cohorts, and curriculum.
-            </p>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-            <span className="text-xs text-slate-400 font-medium">K–12 Structure</span>
-            <Link
-              to="/academics"
-              className="inline-flex items-center text-sm font-semibold text-emerald-600 hover:text-emerald-700 group"
-            >
-              <span>Manage Academics</span>
-              <svg className="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
-        </div>
-
-        {/* Module Card 3: Student Information Management */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-violet-200 transition-all flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="h-12 w-12 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-600">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 14l9-5-9-5-9 5 9 5z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                </svg>
-              </div>
-              <Badge variant="primary">Module Ready</Badge>
-            </div>
-            <h3 className="font-bold text-slate-900 text-lg">Student Directory</h3>
-            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-              Register students, manage academic year placements, track enrollment history, upload documents, and control account lifecycles.
-            </p>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-            <span className="text-xs text-slate-400 font-medium">Students</span>
-            <Link
-              to="/students"
-              className="inline-flex items-center text-sm font-semibold text-violet-600 hover:text-violet-700 group"
-            >
-              <span>View Directory</span>
-              <svg className="w-4 h-4 ml-1 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {cards.map((c) => (
+          <WidgetCard key={c.key} title={c.title} value={c.val} trend={w[c.key]?.trend} link={w[c.key]?.link} />
+        ))}
       </div>
 
-      {/* Institutional Architecture Note */}
-      <div className="p-6 rounded-2xl bg-slate-900 text-white shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                Security Architecture
-              </span>
-              <span className="text-xs text-slate-400">Strict Role Separation</span>
-            </div>
-            <p className="text-sm font-medium text-slate-200">
-              School Admins operate through this SaaS interface with session-backed security.
-            </p>
-            <p className="text-xs text-slate-400">
-              Super Administrator infrastructure accounts remain isolated in Django Admin (/admin/) and cannot access application views.
-            </p>
+      {trendData.length > 0 && (
+        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold text-slate-800">7-Day Attendance Trend (%)</h2>
+            <Link to="/attendance" className="text-xs font-semibold text-indigo-600">Open Attendance →</Link>
           </div>
-          <div className="shrink-0">
-            <span className="inline-flex items-center text-xs font-medium text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-              Logged in as: {user?.username}
-            </span>
+          <div className="h-48 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={trendData}>
+                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="pct" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
-      </div>
+      )}
+
+      {(w['notices.latest'] || w['events.upcoming'] || w['activity.latest']) && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {w['notices.latest'] && (
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-slate-700 uppercase">Latest Notices</span>
+                <Link to={w['notices.latest'].link} className="text-xs font-semibold text-indigo-600">Open →</Link>
+              </div>
+              {w['notices.latest'].value.length === 0 ? <p className="text-xs text-slate-400">No notices.</p> : w['notices.latest'].value.map((n) => <div key={n.id} className="text-xs text-slate-700 truncate">• {n.title}</div>)}
+            </div>
+          )}
+          {w['events.upcoming'] && (
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-slate-700 uppercase">Upcoming Events</span>
+                <Link to={w['events.upcoming'].link} className="text-xs font-semibold text-indigo-600">Open →</Link>
+              </div>
+              {w['events.upcoming'].value.length === 0 ? <p className="text-xs text-slate-400">No upcoming events.</p> : w['events.upcoming'].value.map((ev) => <div key={ev.id} className="text-xs text-slate-700 truncate">• {ev.title}</div>)}
+            </div>
+          )}
+          {w['activity.latest'] && (
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-slate-700 uppercase">Latest Activity</span>
+                <Link to={w['activity.latest'].link} className="text-xs font-semibold text-indigo-600">Open →</Link>
+              </div>
+              {w['activity.latest'].value.length === 0 ? <p className="text-xs text-slate-400">No recent activity.</p> : w['activity.latest'].value.map((a) => <div key={a.id} className="text-xs text-slate-600 truncate">• {a.description}</div>)}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
 
 export default OverviewPage
-

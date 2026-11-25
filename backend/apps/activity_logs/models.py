@@ -53,6 +53,28 @@ class ActionChoices(models.TextChoices):
     WEBHOOK_RECEIVED = 'webhook.received', 'Payment Webhook Received'
     WEBHOOK_PROCESSED = 'webhook.processed', 'Payment Webhook Processed'
     RECEIPT_ISSUED = 'receipt.issued', 'Receipt Issued'
+    EXAM_TYPE_CREATED = 'exam_type.created', 'Exam Type Created'
+    EXAM_TYPE_EDITED = 'exam_type.edited', 'Exam Type Edited'
+    EXAM_TYPE_DEACTIVATED = 'exam_type.deactivated', 'Exam Type Deactivated'
+    EXAM_CREATED = 'exam.created', 'Exam Created'
+    EXAM_EDITED = 'exam.edited', 'Exam Edited'
+    EXAM_CANCELLED = 'exam.cancelled', 'Exam Cancelled'
+    EXAM_SCHEDULE_UPDATED = 'exam_schedule.updated', 'Exam Schedule Updated'
+    GRADE_SCHEME_CREATED = 'grade_scheme.created', 'Grade Scheme Created'
+    GRADE_SCHEME_NEW_VERSION = 'grade_scheme.new_version', 'Grade Scheme New Version'
+    GRADE_SCHEME_ACTIVATED = 'grade_scheme.activated', 'Grade Scheme Activated'
+    MARKS_ENTERED = 'marks.entered', 'Marks Entered'
+    MARKS_IMPORTED = 'marks.imported', 'Marks Imported'
+    MARKS_CORRECTED_BY_ADMIN = 'marks.corrected_by_admin', 'Marks Corrected By Admin'
+    MARKS_CLASS_TEACHER_CROSS_SUBJECT_EDIT = 'marks.class_teacher_cross_subject_edit', 'Class Teacher Cross-Subject Edit'
+    SECTION_MARKED_DONE = 'section.marked_done', 'Section Marked Done'
+    SECTION_REVERTED_DONE = 'section.reverted_done', 'Section Reverted Done'
+    SECTION_MARKED_DONE_ON_BEHALF = 'section.marked_done_on_behalf', 'Section Marked Done On Behalf'
+    SECTION_REVERTED_DONE_ON_BEHALF = 'section.reverted_done_on_behalf', 'Section Reverted Done On Behalf'
+    CLASS_PUBLISHED = 'class.published', 'Class Exam Results Published'
+    CLASS_UNPUBLISHED = 'class.unpublished', 'Class Exam Results Unpublished'
+    REPORT_CARD_GENERATED = 'report_card.generated', 'Report Cards Generated'
+    REPORT_EXPORTED = 'report.exported', 'Report Exported'
 
 
 class ModuleChoices(models.TextChoices):
@@ -75,6 +97,8 @@ class ModuleChoices(models.TextChoices):
     NOTICES = 'NOTICES', 'Notice Board'
     EVENTS = 'EVENTS', 'Events and Calendar'
     FEES = 'FEES', 'Fee Management'
+    EXAMS = 'EXAMS', 'Examination Management'
+    REPORTS = 'REPORTS', 'Dashboard & Reports'
 
 
 class ActivityLogQuerySet(models.QuerySet):
@@ -118,7 +142,7 @@ class ActivityLog(models.Model):
         help_text="Immutable snapshot of actor's username at the time of the event."
     )
     action = models.CharField(
-        max_length=30,
+        max_length=64,
         choices=ActionChoices.choices,
         db_index=True,
         help_text='Type of operation performed.'

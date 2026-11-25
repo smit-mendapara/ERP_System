@@ -48,6 +48,11 @@ import PortalEventsPage from '../features/events/pages/PortalEventsPage'
 import GuardianInviteAcceptPage from '../features/guardians/pages/GuardianInviteAcceptPage'
 import FeeManagementPage from '../features/fees/pages/FeeManagementPage'
 import MyFeesPage from '../features/fees/pages/MyFeesPage'
+import ExamManagementPage from '../features/exams/pages/ExamManagementPage'
+import TeacherExamsPage from '../features/exams/pages/TeacherExamsPage'
+import PortalResultsPage from '../features/exams/pages/PortalResultsPage'
+import ReportsIndexPage from '../features/reports/pages/ReportsIndexPage'
+import CrossModuleReportPage from '../features/reports/pages/CrossModuleReportPage'
 
 function NotFoundPage() {
   return (
@@ -325,6 +330,46 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['Guardian', 'Parent']}>
             <MyFeesPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'exams',
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal']}>
+            <ExamManagementPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'teacher/exams',
+        element: (
+          <ProtectedRoute allowedRoles={['Teacher']}>
+            <TeacherExamsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'portal/results',
+        element: (
+          <ProtectedRoute allowedRoles={['Student', 'Guardian', 'Parent']}>
+            <PortalResultsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'reports',
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Accountant', 'Teacher', 'Student', 'Guardian', 'Parent']}>
+            <ReportsIndexPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'reports/:reportSlug',
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Accountant', 'Teacher', 'Student', 'Guardian', 'Parent']}>
+            <CrossModuleReportPage />
           </ProtectedRoute>
         ),
       },
