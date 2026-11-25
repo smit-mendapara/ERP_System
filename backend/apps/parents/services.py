@@ -1,10 +1,17 @@
+import datetime
+import hashlib
+import secrets
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from students.models import Student
 from activity_logs.models import ActionChoices, ModuleChoices
 from activity_logs.services import log_activity, compute_field_changes
-from .models import Family, Guardian, FamilyGuardian, StudentGuardian
+from .models import Family, Guardian, FamilyGuardian, StudentGuardian, GuardianInvitation
 
 
 def create_guardian(
@@ -414,3 +421,172 @@ def delete_student_guardian_relationship(*, student_id, guardian_id):
     )
 
     return True
+
+
+# ==============================================================================
+# Guardian Account Invitation Services
+# ==============================================================================
+
+@transaction.atomic
+def create_guardian_invitation(guardian: Guardian, user=None):
+    """
+    Generate cryptographically secure single-use invitation token with 24h expiry for a guardian.
+    Revokes any prior pending invitations for this guardian.
+    Stores only the SHA-256 hash.
+    Returns (invitation_instance, raw_token).
+    """
+    if guardian.user_id is not None:
+        raise ValidationError("This guardian already has an active portal user account.")
+
+    guardian.invitations.filter(
+        status=GuardianInvitation.InvitationStatus.PENDING
+    ).update(
+        status=GuardianInvitation.InvitationStatus.REVOKED,
+        updated_at=timezone.now()
+    )
+
+    raw_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
+    expires_at = timezone.now() + datetime.timedelta(hours=24)
+
+    invitation = GuardianInvitation.objects.create(
+        guardian=guardian,
+        token_hash=token_hash,
+        status=GuardianInvitation.InvitationStatus.PENDING,
+        expires_at=expires_at,
+        created_by=user,
+    )
+
+    log_activity(
+        actor=user,
+        action=ActionChoices.CREATE,
+        module=ModuleChoices.PARENTS,
+        entity_type='GuardianInvitation',
+        entity_id=str(invitation.id),
+        entity_display=f"{guardian.full_name} ({guardian.mobile_number})",
+        description=f"Generated portal invitation for guardian {guardian.full_name}.",
+        metadata={'guardian_id': str(guardian.id)}
+    )
+
+    return invitation, raw_token
+
+
+@transaction.atomic
+def regenerate_guardian_invitation(guardian_id, *, user=None):
+    """Regenerate a new 24h invitation token for a guardian profile."""
+    guardian = get_object_or_404(Guardian, id=guardian_id)
+    if guardian.user_id is not None:
+        raise ValidationError("This guardian already has an active portal user account.")
+
+    invitation, raw_token = create_guardian_invitation(guardian=guardian, user=user)
+    return invitation, raw_token
+
+
+@transaction.atomic
+def revoke_guardian_invitation(guardian_id, *, user=None) -> int:
+    """Revoke all pending invitations for a guardian."""
+    guardian = get_object_or_404(Guardian, id=guardian_id)
+    count = guardian.invitations.filter(
+        status=GuardianInvitation.InvitationStatus.PENDING
+    ).update(
+        status=GuardianInvitation.InvitationStatus.REVOKED,
+        updated_at=timezone.now()
+    )
+
+    log_activity(
+        actor=user,
+        action=ActionChoices.DELETE,
+        module=ModuleChoices.PARENTS,
+        entity_type='GuardianInvitation',
+        entity_display=f"{guardian.full_name} ({guardian.mobile_number})",
+        description=f"Revoked pending portal invitations for guardian {guardian.full_name}."
+    )
+    return count
+
+
+def get_guardian_latest_invitation(guardian_id):
+    return GuardianInvitation.objects.filter(guardian_id=guardian_id).first()
+
+
+def validate_guardian_invitation_token(raw_token: str) -> GuardianInvitation:
+    """
+    Verify raw invitation token against hashed database record.
+    Checks validity, expiry, and ensures guardian does not already have an account.
+    """
+    clean_token = (raw_token or "").strip()
+    if not clean_token:
+        raise ValidationError("An invitation token is required.")
+
+    token_hash = hashlib.sha256(clean_token.encode('utf-8')).hexdigest()
+    invitation = (
+        GuardianInvitation.objects
+        .filter(token_hash=token_hash)
+        .select_related('guardian', 'guardian__family')
+        .first()
+    )
+
+    if not invitation or not invitation.is_valid():
+        raise ValidationError("Invalid or expired guardian invitation link.")
+
+    if invitation.guardian.user_id is not None:
+        raise ValidationError("An active account has already been registered for this guardian.")
+
+    return invitation
+
+
+@transaction.atomic
+def accept_guardian_invitation(*, raw_token: str, username: str, password: str):
+    """
+    Public onboarding endpoint:
+    Validates token hash, validates username and password, creates User under 'Guardian' group,
+    links user to guardian.user, and marks invitation ACCEPTED.
+    """
+    invitation = validate_guardian_invitation_token(raw_token)
+    guardian = invitation.guardian
+
+    clean_username = (username or "").strip()
+    if not clean_username:
+        raise ValidationError({"username": "Username is required."})
+
+    User = get_user_model()
+    if User.objects.filter(username__iexact=clean_username).exists():
+        raise ValidationError({"username": f"The username '{clean_username}' is already taken."})
+
+    validate_password(password)
+
+    name_parts = (guardian.full_name or "").strip().split(None, 1)
+    first_name = name_parts[0] if name_parts else ""
+    last_name = name_parts[1] if len(name_parts) > 1 else ""
+
+    user = User.objects.create_user(
+        username=clean_username,
+        password=password,
+        email=guardian.email or "",
+        first_name=first_name,
+        last_name=last_name,
+        is_staff=False,
+        is_superuser=False,
+    )
+
+    group, _ = Group.objects.get_or_create(name='Guardian')
+    user.groups.add(group)
+
+    guardian.user = user
+    guardian.save(update_fields=['user', 'updated_at'])
+
+    invitation.status = GuardianInvitation.InvitationStatus.ACCEPTED
+    invitation.accepted_at = timezone.now()
+    invitation.save(update_fields=['status', 'accepted_at', 'updated_at'])
+
+    log_activity(
+        actor=user,
+        action=ActionChoices.ACTIVATE,
+        module=ModuleChoices.AUTH,
+        entity_type='User',
+        entity_id=str(user.id),
+        entity_display=clean_username,
+        description=f"Guardian account '{clean_username}' registered and activated via portal invitation.",
+        metadata={'guardian_id': str(guardian.id), 'family_id': str(guardian.family_id) if guardian.family_id else None}
+    )
+
+    return user

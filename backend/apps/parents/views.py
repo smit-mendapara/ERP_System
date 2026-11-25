@@ -1,7 +1,10 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import ValidationError as DRFValidationError
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from accounts.permissions import IsSchoolAdmin, IsSchoolAdminOrSuperAdmin
@@ -18,6 +21,8 @@ from .serializers import (
     FamilyDetailSerializer,
     FamilySearchAdmissionSerializer,
     GuardianSerializer,
+    GuardianInvitationSerializer,
+    GuardianInvitationAcceptSerializer,
     ChangePrimaryGuardianSerializer,
     UpdateRelationshipSerializer,
     StudentGuardianRelationshipItemSerializer
@@ -31,7 +36,13 @@ from .services import (
     toggle_guardian_status,
     toggle_family_status,
     update_student_guardian_relationship,
-    delete_student_guardian_relationship
+    delete_student_guardian_relationship,
+    create_guardian_invitation,
+    regenerate_guardian_invitation,
+    revoke_guardian_invitation,
+    get_guardian_latest_invitation,
+    validate_guardian_invitation_token,
+    accept_guardian_invitation,
 )
 
 
@@ -203,3 +214,97 @@ class RelationshipDirectView(APIView):
         rel = StudentGuardian.objects.get(id=relationship_id)
         delete_student_guardian_relationship(student_id=rel.student_id, guardian_id=rel.guardian_id)
         return Response({"detail": "Relationship removed."}, status=status.HTTP_204_NO_CONTENT)
+
+
+# ==============================================================================
+# Guardian Account Invitations (Management & Public Acceptance)
+# ==============================================================================
+
+class GuardianInvitationManagementView(APIView):
+    permission_classes = [IsAuthenticated, IsSchoolAdminOrSuperAdmin]
+
+    def get(self, request, guardian_id):
+        invitation = get_guardian_latest_invitation(guardian_id)
+        if not invitation:
+            return Response({'invitation': None}, status=status.HTTP_200_OK)
+        return Response(GuardianInvitationSerializer(invitation).data, status=status.HTTP_200_OK)
+
+    def post(self, request, guardian_id):
+        """Action handler: generate, regenerate, or revoke."""
+        action_type = request.data.get('action', 'generate')
+        try:
+            if action_type == 'generate':
+                guardian = get_object_or_404(Guardian, id=guardian_id)
+                invitation, raw_token = create_guardian_invitation(guardian=guardian, user=request.user)
+                return Response({
+                    'invitation': GuardianInvitationSerializer(invitation).data,
+                    'raw_token': raw_token,
+                    'invite_link': f"/guardian-invite/{raw_token}",
+                }, status=status.HTTP_201_CREATED)
+            elif action_type == 'regenerate':
+                invitation, raw_token = regenerate_guardian_invitation(guardian_id, user=request.user)
+                return Response({
+                    'invitation': GuardianInvitationSerializer(invitation).data,
+                    'raw_token': raw_token,
+                    'invite_link': f"/guardian-invite/{raw_token}",
+                }, status=status.HTTP_200_OK)
+            elif action_type == 'revoke':
+                count = revoke_guardian_invitation(guardian_id, user=request.user)
+                return Response({'revoked_count': count}, status=status.HTTP_200_OK)
+            else:
+                raise DRFValidationError({"detail": f"Invalid invitation action '{action_type}'."})
+        except DjangoValidationError as e:
+            if hasattr(e, 'message_dict'):
+                raise DRFValidationError(e.message_dict)
+            raise DRFValidationError({'detail': e.messages[0] if hasattr(e, 'messages') else str(e)})
+
+
+class GuardianInvitationValidateView(APIView):
+    """Public token verification endpoint (checks expiry and status without logging in)."""
+    permission_classes = [AllowAny]
+
+    def get(self, request, token):
+        try:
+            invitation = validate_guardian_invitation_token(token)
+            guardian = invitation.guardian
+            children = []
+            if guardian.family:
+                children = [
+                    {'id': str(s.id), 'full_name': s.full_name, 'admission_number': s.admission_number}
+                    for s in guardian.family.students.all()
+                ]
+            return Response({
+                'valid': True,
+                'guardian_name': guardian.full_name,
+                'email': guardian.email,
+                'mobile_number': guardian.mobile_number,
+                'children': children,
+                'expires_at': invitation.expires_at,
+            }, status=status.HTTP_200_OK)
+        except DjangoValidationError as e:
+            msg = e.messages[0] if hasattr(e, 'messages') else str(e)
+            return Response({'valid': False, 'message': msg}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class GuardianInvitationAcceptView(APIView):
+    """Public account registration endpoint using one-time cryptographically secure token."""
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = GuardianInvitationAcceptSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            user = accept_guardian_invitation(
+                raw_token=serializer.validated_data['token'],
+                username=serializer.validated_data['username'],
+                password=serializer.validated_data['password'],
+            )
+            return Response({
+                'message': 'Guardian account created successfully. You can now log in.',
+                'username': user.username,
+            }, status=status.HTTP_201_CREATED)
+        except DjangoValidationError as e:
+            if hasattr(e, 'message_dict'):
+                raise DRFValidationError(e.message_dict)
+            raise DRFValidationError({'detail': e.messages[0] if hasattr(e, 'messages') else str(e)})

@@ -1,10 +1,12 @@
 import { useState, useRef } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/context/AuthContext'
+import { useChild } from '../../features/auth/context/ChildContext'
 import Badge from '../ui/Badge'
 
 export function AppShell() {
   const { user, roles, logout } = useAuth()
+  const { portalChildren, selectedChildId, setSelectedChildId } = useChild()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const desktopNavRef = useRef(null)
   const mobileNavRef = useRef(null)
@@ -18,6 +20,9 @@ export function AppShell() {
 
   const isSchoolAdmin = roles.some((r) => ['School Admin', 'Admin'].includes(r))
   const isPrincipal = roles.includes('Principal')
+  const isAccountant = roles.includes('Accountant')
+  const canManageFees = isSchoolAdmin || isPrincipal || isAccountant
+  const isParentOnly = (Boolean(user?.is_guardian) || roles.some((r) => ['Guardian', 'Parent'].includes(r))) && !user?.is_student && !roles.includes('Student')
   const canManageCertificates = isSchoolAdmin || isPrincipal
   const canManageAlumni = isSchoolAdmin || isPrincipal
   const isTeacher = roles.includes('Teacher')
@@ -250,6 +255,34 @@ export function AppShell() {
           },
         ]
       : []),
+    ...(canManageFees
+      ? [
+          {
+            name: 'Fee Management',
+            to: '/fees',
+            exact: false,
+            icon: (
+              <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
+    ...(isParentOnly
+      ? [
+          {
+            name: 'My Fees',
+            to: '/portal/fees',
+            exact: false,
+            icon: (
+              <svg className="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
     ...(isStudentOrParent
       ? [
           {
@@ -355,6 +388,8 @@ export function AppShell() {
     if (location.pathname.startsWith('/events')) return 'Events Management'
     if (location.pathname.startsWith('/calendar')) return 'School Calendar'
     if (location.pathname.startsWith('/portal/events')) return 'Upcoming Events'
+    if (location.pathname.startsWith('/fees')) return 'Fee Management'
+    if (location.pathname.startsWith('/portal/fees')) return 'My Fees & Receipts'
     return 'Dashboard'
   }
 
@@ -552,8 +587,34 @@ export function AppShell() {
             </div>
           </div>
 
-          {/* Right Header: Calendar icon button, role indicator & quick action */}
+          {/* Right Header: Child selector (parents), Calendar icon button, role indicator */}
           <div className="flex items-center space-x-3">
+            {user?.is_guardian && portalChildren.length > 0 && (
+              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                <span className="text-[11px] font-semibold text-slate-400 uppercase hidden md:inline">
+                  Child:
+                </span>
+                {portalChildren.length > 1 ? (
+                  <select
+                    value={selectedChildId}
+                    onChange={(e) => setSelectedChildId(e.target.value)}
+                    aria-label="Select Child"
+                    className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-hidden cursor-pointer"
+                  >
+                    {portalChildren.map((child) => (
+                      <option key={child.id} value={child.id}>
+                        {child.full_name} ({child.admission_number})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="text-xs font-semibold text-slate-800">
+                    {portalChildren[0].full_name}
+                  </span>
+                )}
+              </div>
+            )}
+
             <NavLink
               to="/calendar"
               title="Open School Calendar"

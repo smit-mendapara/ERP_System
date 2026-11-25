@@ -1,13 +1,21 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
+import { useChild } from '../../auth/context/ChildContext'
 import Badge from '../../../components/ui/Badge'
 import CertificateDetailModal from '../components/CertificateDetailModal'
 
 export default function MyCertificatesPage() {
   const queryClient = useQueryClient()
+  const { selectedChildId: globalChildId, setSelectedChildId: setGlobalChildId } = useChild()
   const [activeTab, setActiveTab] = useState('certificates')
-  const [selectedStudentId, setSelectedStudentId] = useState('')
+  const [selectedStudentId, setSelectedStudentId] = useState(globalChildId || '')
+
+  useEffect(() => {
+    if (globalChildId && globalChildId !== selectedStudentId) {
+      setSelectedStudentId(globalChildId)
+    }
+  }, [globalChildId])
   const [selectedCertId, setSelectedCertId] = useState(null)
   const [requestModalOpen, setRequestModalOpen] = useState(false)
   const [selectedTypeCode, setSelectedTypeCode] = useState('')

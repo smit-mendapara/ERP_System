@@ -87,7 +87,7 @@ def get_user_roles(user) -> Set[str]:
             roles.add('STUDENT')
 
     guardian = getattr(user, 'guardian_profile', None)
-    if guardian or user.groups.filter(name='Parent').exists():
+    if guardian or user.groups.filter(name__in=['Parent', 'Guardian']).exists():
         roles.add('PARENT')
 
     staff = getattr(user, 'staff_profile', None)
@@ -174,7 +174,7 @@ def visible_to_user(
 
     # 2. Parent / Guardian
     guardian = getattr(user, 'guardian_profile', None)
-    if guardian or user.groups.filter(name='Parent').exists():
+    if guardian or user.groups.filter(name__in=['Parent', 'Guardian']).exists():
         child_class_ids = set()
         if guardian and guardian.family and current_year:
             children = guardian.family.students.all()

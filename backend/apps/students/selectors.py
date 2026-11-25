@@ -53,7 +53,12 @@ def list_students(
 
 def get_student_detail(student_id):
     """Retrieve full student record with enrolment history and uploaded documents."""
-    return Student.objects.prefetch_related(
+    return Student.objects.select_related(
+        'user',
+        'family',
+        'family__primary_guardian',
+        'family__primary_guardian__user',
+    ).prefetch_related(
         Prefetch(
             'enrolments',
             queryset=StudentEnrolment.objects.select_related(
@@ -63,7 +68,8 @@ def get_student_detail(student_id):
                 'section'
             ).order_by('-academic_year__start_date')
         ),
-        'documents'
+        'documents',
+        'admission_invitations',
     ).get(id=student_id)
 
 

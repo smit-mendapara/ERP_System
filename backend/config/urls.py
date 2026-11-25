@@ -11,6 +11,7 @@ from drf_spectacular.views import (
     SpectacularRedocView,
     SpectacularSwaggerView,
 )
+from fees.views import MockGatewayPageView
 
 # Version 1 API URLs
 api_v1_patterns = [
@@ -41,10 +42,14 @@ api_v1_patterns = [
     path('events/', include('events.urls', namespace='events')),
     path('calendar/', include('events.calendar_urls', namespace='calendar')),
     path('portal/events/', include('events.portal_urls', namespace='portal-events')),
+    path('portal/fees/', include('fees.portal_urls', namespace='portal-fees')),
+    path('', include('fees.urls', namespace='fees')),
 ]
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('mock-gateway/<str:order_id>/', MockGatewayPageView.as_view(), name='mock-gateway-page'),
+    path('mock-gateway/<str:order_id>', MockGatewayPageView.as_view(), name='mock-gateway-page-noslash'),
     path('api/v1/', include(api_v1_patterns)),
 ]
 

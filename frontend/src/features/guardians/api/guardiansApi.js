@@ -71,6 +71,27 @@ export const guardiansApi = {
     return response.data
   },
 
+  // Guardian Portal Invitations
+  getGuardianInvitation: async (guardianId) => {
+    const response = await api.get(`/guardians/invitations/guardian/${guardianId}/`)
+    return response.data
+  },
+
+  manageGuardianInvitation: async (guardianId, action = 'generate') => {
+    const response = await api.post(`/guardians/invitations/guardian/${guardianId}/`, { action })
+    return response.data
+  },
+
+  validateGuardianInviteToken: async (token) => {
+    const response = await api.get(`/guardians/invitations/validate/${token}/`)
+    return response.data
+  },
+
+  acceptGuardianInvite: async (payload) => {
+    const response = await api.post('/guardians/invitations/accept/', payload)
+    return response.data
+  },
+
   // Backward compatibility aliases
   getGuardians: async (params = {}) => {
     return guardiansApi.getFamilies(params)

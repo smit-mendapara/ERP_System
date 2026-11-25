@@ -14,6 +14,9 @@ class UserMeSerializer(serializers.ModelSerializer):
     full_name = serializers.SerializerMethodField()
     has_borrower_profile = serializers.SerializerMethodField()
     is_alumni = serializers.SerializerMethodField()
+    is_guardian = serializers.SerializerMethodField()
+    is_student = serializers.SerializerMethodField()
+    portal_children = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -27,6 +30,9 @@ class UserMeSerializer(serializers.ModelSerializer):
             'roles',
             'has_borrower_profile',
             'is_alumni',
+            'is_guardian',
+            'is_student',
+            'portal_children',
             'is_active',
             'date_joined'
         ]
@@ -51,6 +57,56 @@ class UserMeSerializer(serializers.ModelSerializer):
             return bool(student and hasattr(student, 'alumni_profile') and student.alumni_profile is not None)
         except Exception:
             return False
+
+    def get_is_guardian(self, obj):
+        try:
+            return hasattr(obj, 'guardian_profile') and obj.guardian_profile is not None
+        except Exception:
+            return False
+
+    def get_is_student(self, obj):
+        try:
+            return hasattr(obj, 'student_profile') and obj.student_profile is not None
+        except Exception:
+            return False
+
+    def get_portal_children(self, obj):
+        try:
+            from students.models import StudentEnrolment
+            students = []
+            student_profile = getattr(obj, 'student_profile', None)
+            guardian_profile = getattr(obj, 'guardian_profile', None)
+
+            if student_profile:
+                students = [student_profile]
+            elif guardian_profile and guardian_profile.family:
+                students = list(
+                    guardian_profile.family.students.order_by('first_name', 'last_name')
+                )
+
+            results = []
+            for s in students:
+                enr = (
+                    StudentEnrolment.objects.filter(student=s)
+                    .select_related('academic_class__class_grade', 'section', 'academic_year')
+                    .order_by('-academic_year__start_date')
+                    .first()
+                )
+                class_label = ""
+                if enr and enr.academic_class:
+                    class_label = enr.academic_class.class_grade.name
+                    if enr.section:
+                        class_label = f"{class_label} - {enr.section.name}"
+                results.append({
+                    'id': str(s.id),
+                    'full_name': s.full_name,
+                    'admission_number': s.admission_number,
+                    'status': s.status,
+                    'current_class_name': class_label,
+                })
+            return results
+        except Exception:
+            return []
 
 
 class PasswordChangeSerializer(serializers.Serializer):

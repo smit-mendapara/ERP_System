@@ -95,6 +95,17 @@ export const studentsApi = {
     const response = await api.post(`/students/${studentId}/certificates/generate/`, data)
     return response.data
   },
+
+  // Student Portal Invitations
+  getStudentInvitation: async (studentId) => {
+    const response = await api.get(`/admissions/invitations/student/${studentId}/`)
+    return response.data
+  },
+
+  manageStudentInvitation: async (studentId, action = 'generate') => {
+    const response = await api.post(`/admissions/invitations/student/${studentId}/`, { action })
+    return response.data
+  },
 }
 
 export default studentsApi

@@ -1,12 +1,101 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/context/AuthContext'
+import { useChild } from '../../auth/context/ChildContext'
 import Badge from '../../../components/ui/Badge'
 
 export function OverviewPage() {
   const { user, roles } = useAuth()
+  const { portalChildren, selectedChild, selectedChildId, setSelectedChildId } = useChild()
   const displayName = user?.full_name || user?.username || 'Administrator'
   const primaryRole = roles[0] || 'School Admin'
+  const isPortalUser =
+    Boolean(user?.is_guardian || user?.is_student) ||
+    roles.some((r) => ['Student', 'Guardian', 'Parent'].includes(r))
+
+  if (isPortalUser) {
+    return (
+      <div className="space-y-6">
+        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                {primaryRole}
+              </span>
+              <span className="text-xs text-slate-400">Family &amp; Student Portal</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Welcome, {displayName}
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+              {user?.is_guardian
+                ? 'Switch between your children below to view their academic records, certificates, notices, and school events.'
+                : 'Access your certificates, notices, library borrowings, and school events from your student portal.'}
+            </p>
+          </div>
+
+          {portalChildren.length > 0 && (
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 min-w-[240px]">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                {portalChildren.length > 1 ? 'Select Child' : 'Student Profile'}
+              </label>
+              {portalChildren.length > 1 ? (
+                <select
+                  value={selectedChildId}
+                  onChange={(e) => setSelectedChildId(e.target.value)}
+                  className="w-full text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2"
+                >
+                  {portalChildren.map((child) => (
+                    <option key={child.id} value={child.id}>
+                      {child.full_name} ({child.admission_number})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="text-sm font-semibold text-slate-900">
+                  {selectedChild?.full_name}{' '}
+                  <span className="text-xs font-mono text-slate-500">({selectedChild?.admission_number})</span>
+                </div>
+              )}
+              {selectedChild?.current_class_name && (
+                <p className="text-xs text-slate-500 mt-1">Class: {selectedChild.current_class_name}</p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Link
+            to="/my-certificates"
+            className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-indigo-300 transition-all"
+          >
+            <h3 className="font-bold text-slate-900 text-lg">My Certificates</h3>
+            <p className="text-sm text-slate-600 mt-1">
+              View, request, and download official school certificates for {selectedChild?.full_name || 'your student'}.
+            </p>
+          </Link>
+          <Link
+            to="/portal/notices"
+            className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-indigo-300 transition-all"
+          >
+            <h3 className="font-bold text-slate-900 text-lg">Notice Board</h3>
+            <p className="text-sm text-slate-600 mt-1">
+              Read school announcements and class-specific circulars.
+            </p>
+          </Link>
+          <Link
+            to="/portal/events"
+            className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-indigo-300 transition-all"
+          >
+            <h3 className="font-bold text-slate-900 text-lg">Events &amp; Calendar</h3>
+            <p className="text-sm text-slate-600 mt-1">
+              Stay updated on upcoming school events, PTMs, and holidays.
+            </p>
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">

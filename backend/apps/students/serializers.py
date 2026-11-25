@@ -258,6 +258,9 @@ class StudentDetailSerializer(serializers.ModelSerializer):
     family_id = serializers.UUIDField(source='family.id', read_only=True, allow_null=True)
     family_label = serializers.CharField(source='family.family_label', read_only=True, allow_null=True)
     family_display_name = serializers.CharField(source='family.display_name', read_only=True, allow_null=True)
+    has_login = serializers.SerializerMethodField()
+    username = serializers.SerializerMethodField()
+    latest_invitation = serializers.SerializerMethodField()
 
     class Meta:
         model = Student
@@ -285,6 +288,9 @@ class StudentDetailSerializer(serializers.ModelSerializer):
             'emergency_contact_number',
             'status',
             'status_display',
+            'has_login',
+            'username',
+            'latest_invitation',
             'family_id',
             'family_label',
             'family_display_name',
@@ -296,6 +302,24 @@ class StudentDetailSerializer(serializers.ModelSerializer):
             'updated_at'
         ]
         read_only_fields = fields
+
+    def get_has_login(self, obj):
+        return bool(obj.user_id)
+
+    def get_username(self, obj):
+        return obj.user.username if obj.user_id and obj.user else None
+
+    def get_latest_invitation(self, obj):
+        inv = obj.admission_invitations.first()
+        if not inv:
+            return None
+        return {
+            'id': str(inv.id),
+            'status': inv.effective_status,
+            'expires_at': inv.expires_at,
+            'accepted_at': inv.accepted_at,
+            'created_at': inv.created_at,
+        }
 
     def get_guardians(self, obj):
         from parents.selectors import list_guardians_for_student

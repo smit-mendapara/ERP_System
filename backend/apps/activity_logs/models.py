@@ -32,6 +32,27 @@ class ActionChoices(models.TextChoices):
     EVENT_EDITED = 'event.edited', 'Event Edited'
     EVENT_CANCELLED = 'event.cancelled', 'Event Cancelled'
     EVENT_DELETED = 'event.deleted', 'Event Deleted'
+    FEE_HEAD_CREATED = 'fee_head.created', 'Fee Head Created'
+    FEE_HEAD_EDITED = 'fee_head.edited', 'Fee Head Edited'
+    FEE_HEAD_DEACTIVATED = 'fee_head.deactivated', 'Fee Head Deactivated'
+    FEE_STRUCTURE_CREATED = 'fee_structure.created', 'Fee Structure Created'
+    FEE_STRUCTURE_NEW_VERSION = 'fee_structure.new_version', 'Fee Structure New Version'
+    FEE_STRUCTURE_ACTIVATED = 'fee_structure.activated', 'Fee Structure Activated'
+    STUDENT_OVERRIDE_CREATED = 'student_override.created', 'Student Fee Override Created'
+    STUDENT_OVERRIDE_EDITED = 'student_override.edited', 'Student Fee Override Edited'
+    LEDGER_GENERATED = 'ledger.generated', 'Fee Ledger Generated'
+    INVOICE_CANCELLED = 'invoice.cancelled', 'Invoice Cancelled'
+    INVOICE_LATE_FEE_ADDED = 'invoice.late_fee_added', 'Invoice Late Fee Added'
+    CONCESSION_APPLIED = 'concession.applied', 'Concession Applied'
+    CONCESSION_REVOKED = 'concession.revoked', 'Concession Revoked'
+    WAIVER_APPLIED = 'waiver.applied', 'Waiver Applied'
+    PAYMENT_MANUAL_RECORDED = 'payment.manual_recorded', 'Manual Payment Recorded'
+    PAYMENT_ATTEMPT_INITIATED = 'payment_attempt.initiated', 'Payment Attempt Initiated'
+    PAYMENT_ATTEMPT_COMPLETED = 'payment_attempt.completed', 'Payment Attempt Completed'
+    PAYMENT_ATTEMPT_FAILED = 'payment_attempt.failed', 'Payment Attempt Failed'
+    WEBHOOK_RECEIVED = 'webhook.received', 'Payment Webhook Received'
+    WEBHOOK_PROCESSED = 'webhook.processed', 'Payment Webhook Processed'
+    RECEIPT_ISSUED = 'receipt.issued', 'Receipt Issued'
 
 
 class ModuleChoices(models.TextChoices):
@@ -53,6 +74,7 @@ class ModuleChoices(models.TextChoices):
     ALUMNI = 'ALUMNI', 'Alumni Management'
     NOTICES = 'NOTICES', 'Notice Board'
     EVENTS = 'EVENTS', 'Events and Calendar'
+    FEES = 'FEES', 'Fee Management'
 
 
 class ActivityLogQuerySet(models.QuerySet):

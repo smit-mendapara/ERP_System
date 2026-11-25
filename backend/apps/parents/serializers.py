@@ -1,5 +1,27 @@
 from rest_framework import serializers
-from .models import Family, Guardian, FamilyGuardian, StudentGuardian
+from .models import Family, Guardian, FamilyGuardian, StudentGuardian, GuardianInvitation
+
+
+class GuardianInvitationSerializer(serializers.ModelSerializer):
+    effective_status = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = GuardianInvitation
+        fields = [
+            'id',
+            'status',
+            'effective_status',
+            'expires_at',
+            'accepted_at',
+            'created_at',
+        ]
+        read_only_fields = fields
+
+
+class GuardianInvitationAcceptSerializer(serializers.Serializer):
+    token = serializers.CharField(required=True)
+    username = serializers.CharField(required=True, max_length=150)
+    password = serializers.CharField(required=True, write_only=True, min_length=8)
 
 
 class GuardianSerializer(serializers.ModelSerializer):
@@ -7,6 +29,9 @@ class GuardianSerializer(serializers.ModelSerializer):
     Standard serializer for Guardian profiles.
     """
     is_primary = serializers.SerializerMethodField()
+    has_login = serializers.SerializerMethodField()
+    username = serializers.SerializerMethodField()
+    latest_invitation = serializers.SerializerMethodField()
 
     class Meta:
         model = Guardian
@@ -20,10 +45,34 @@ class GuardianSerializer(serializers.ModelSerializer):
             'address',
             'is_primary',
             'is_active',
+            'has_login',
+            'username',
+            'latest_invitation',
             'created_at',
             'updated_at',
         ]
-        read_only_fields = ['id', 'family_id', 'is_primary', 'created_at', 'updated_at']
+        read_only_fields = [
+            'id', 'family_id', 'is_primary', 'has_login', 'username',
+            'latest_invitation', 'created_at', 'updated_at',
+        ]
+
+    def get_has_login(self, obj):
+        return bool(obj.user_id)
+
+    def get_username(self, obj):
+        return obj.user.username if obj.user_id and obj.user else None
+
+    def get_latest_invitation(self, obj):
+        inv = obj.invitations.first()
+        if not inv:
+            return None
+        return {
+            'id': str(inv.id),
+            'status': inv.effective_status,
+            'expires_at': inv.expires_at,
+            'accepted_at': inv.accepted_at,
+            'created_at': inv.created_at,
+        }
 
     def get_is_primary(self, obj):
         if not obj.family_id:

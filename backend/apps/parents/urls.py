@@ -5,7 +5,10 @@ from .views import (
     GuardianViewSet,
     RelationshipDirectView,
     StudentGuardiansView,
-    StudentGuardianRelationshipDetailView
+    StudentGuardianRelationshipDetailView,
+    GuardianInvitationManagementView,
+    GuardianInvitationValidateView,
+    GuardianInvitationAcceptView,
 )
 
 app_name = 'parents'
@@ -16,6 +19,11 @@ router.register('members', GuardianViewSet, basename='guardian-member')
 router.register('', FamilyViewSet, basename='family-root')
 
 urlpatterns = [
+    # Guardian portal invitations
+    path('invitations/guardian/<uuid:guardian_id>/', GuardianInvitationManagementView.as_view(), name='guardian-invitation-manage'),
+    path('invitations/validate/<str:token>/', GuardianInvitationValidateView.as_view(), name='guardian-invitation-validate'),
+    path('invitations/accept/', GuardianInvitationAcceptView.as_view(), name='guardian-invitation-accept'),
+
     # Direct relationship access
     path('relationships/<uuid:relationship_id>/', RelationshipDirectView.as_view(), name='relationship-direct'),
 

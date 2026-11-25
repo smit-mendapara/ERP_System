@@ -242,3 +242,67 @@ class StudentGuardian(models.Model):
                 raise ValidationError({
                     'guardian': f"Guardian '{self.guardian.full_name}' belongs to family '{self.guardian.family}', not student '{self.student.full_name}'s family."
                 })
+
+
+class GuardianInvitation(models.Model):
+    """
+    Single-use, cryptographically secure invitation token for guardian/parent portal onboarding.
+    Stores only the SHA-256 hash of the token. Expires in 24 hours.
+    """
+    class InvitationStatus(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        ACCEPTED = 'ACCEPTED', 'Accepted'
+        EXPIRED = 'EXPIRED', 'Expired'
+        REVOKED = 'REVOKED', 'Revoked'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    guardian = models.ForeignKey(
+        Guardian,
+        on_delete=models.CASCADE,
+        related_name='invitations',
+        help_text="Guardian for whom this invitation was issued."
+    )
+    token_hash = models.CharField(
+        max_length=128,
+        unique=True,
+        db_index=True,
+        help_text="SHA-256 hash of the secure invitation token."
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=InvitationStatus.choices,
+        default=InvitationStatus.PENDING,
+        help_text="Current invitation status."
+    )
+    expires_at = models.DateTimeField(help_text="Expiry time (24 hours from generation).")
+    accepted_at = models.DateTimeField(null=True, blank=True, help_text="Timestamp of acceptance.")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='issued_guardian_invitations'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        app_label = 'parents'
+        verbose_name = "Guardian Invitation"
+        verbose_name_plural = "Guardian Invitations"
+        ordering = ['-created_at']
+
+    @property
+    def effective_status(self):
+        """Dynamic resolution of status accounting for wall-clock expiry."""
+        from django.utils import timezone
+        if self.status == self.InvitationStatus.PENDING and timezone.now() > self.expires_at:
+            return self.InvitationStatus.EXPIRED
+        return self.status
+
+    def is_valid(self):
+        from django.utils import timezone
+        return self.status == self.InvitationStatus.PENDING and timezone.now() <= self.expires_at
+
+    def __str__(self):
+        return f"Guardian Invitation for {self.guardian.full_name} [{self.effective_status}]"

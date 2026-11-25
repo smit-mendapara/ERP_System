@@ -80,11 +80,61 @@ class StudentViewSet(viewsets.ModelViewSet):
             raise Http404(f"No student found with ID '{student_id}'.")
 
     def create(self, request, *args, **kwargs):
+        from admissions.services import create_student_invitation
+        from parents.services import create_guardian_invitation
+
         serializer = StudentCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         student = serializer.save()
+
+        # 1. Automatically generate Student portal invitation link
+        student_inv, student_raw_token = create_student_invitation(
+            student=student,
+            user=request.user
+        )
+
+        # 2. Automatically generate Guardian portal invitation link if primary guardian has no login yet
+        guardian_inv_payload = None
+        primary_guardian = None
+        if student.family:
+            primary_guardian = student.family.primary_guardian or student.family.guardians.first()
+
+        if primary_guardian and primary_guardian.user_id is None:
+            guardian_inv, guardian_raw_token = create_guardian_invitation(
+                guardian=primary_guardian,
+                user=request.user
+            )
+            guardian_inv_payload = {
+                'id': str(guardian_inv.id),
+                'guardian_id': str(primary_guardian.id),
+                'guardian_name': primary_guardian.full_name,
+                'status': guardian_inv.effective_status,
+                'expires_at': guardian_inv.expires_at,
+                'token': guardian_raw_token,
+                'link': f"/guardian-invite/{guardian_raw_token}",
+            }
+
         detail_serializer = StudentDetailSerializer(student)
-        return Response(detail_serializer.data, status=status.HTTP_201_CREATED)
+        response_data = dict(detail_serializer.data)
+        response_data['student_invitation'] = {
+            'id': str(student_inv.id),
+            'status': student_inv.effective_status,
+            'expires_at': student_inv.expires_at,
+            'token': student_raw_token,
+            'link': f"/student-invite/{student_raw_token}",
+        }
+        response_data['guardian_invitation'] = guardian_inv_payload
+        response_data['guardian_account_status'] = {
+            'guardian_id': str(primary_guardian.id) if primary_guardian else None,
+            'guardian_name': primary_guardian.full_name if primary_guardian else None,
+            'has_account': bool(primary_guardian and primary_guardian.user_id is not None),
+            'username': (
+                primary_guardian.user.username
+                if (primary_guardian and primary_guardian.user_id and primary_guardian.user)
+                else None
+            ),
+        }
+        return Response(response_data, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, *args, **kwargs):
         try:

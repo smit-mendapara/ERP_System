@@ -63,6 +63,7 @@ LOCAL_APPS = [
     'alumni',
     'notices',
     'events',
+    'fees',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -197,4 +198,8 @@ CSRF_TRUSTED_ORIGINS = [
     ).split(',')
     if origin.strip()
 ]
+
+# Payment Provider Configuration ('mock' | 'razorpay')
+PAYMENT_PROVIDER = os.getenv('PAYMENT_PROVIDER', 'mock')
+MOCK_PAYMENT_SECRET = os.getenv('MOCK_PAYMENT_SECRET', 'dev-mock-payment-secret-key')
 

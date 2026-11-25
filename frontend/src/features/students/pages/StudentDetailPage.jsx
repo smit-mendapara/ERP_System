@@ -12,6 +12,7 @@ import Input from '../../../components/ui/Input'
 import Badge from '../../../components/ui/Badge'
 import Alert from '../../../components/ui/Alert'
 import Modal from '../../../components/ui/Modal'
+import SingleInvitationModal from '../../../components/ui/SingleInvitationModal'
 import StudentGuardiansSection from '../../guardians/components/StudentGuardiansSection'
 
 const enrolmentSchema = z.object({
@@ -53,6 +54,10 @@ export function StudentDetailPage() {
   const [certPreview, setCertPreview] = useState(null)
   const [certError, setCertError] = useState(null)
 
+  // Portal Invitation Modal State
+  const [invitationModalOpen, setInvitationModalOpen] = useState(false)
+  const [activeInvitationData, setActiveInvitationData] = useState(null)
+
 
   // Fetch Student Detail
   const { data: student, isLoading, isError } = useQuery({
@@ -85,6 +90,36 @@ export function StudentDetailPage() {
     queryKey: ['studentPromotionHistory', id],
     queryFn: () => promotionsApi.getStudentPromotionHistory(id),
     enabled: activeTab === 'history',
+  })
+
+  // Student Portal Invitation Mutations
+  const generateInviteMutation = useMutation({
+    mutationFn: (action = 'generate') => studentsApi.manageStudentInvitation(id, action),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['student', id] })
+      setActiveInvitationData(data)
+      setInvitationModalOpen(true)
+    },
+    onError: (err) => {
+      setFeedback({
+        type: 'danger',
+        message: err.response?.data?.detail || 'Failed to generate student portal invitation.',
+      })
+    },
+  })
+
+  const revokeInviteMutation = useMutation({
+    mutationFn: () => studentsApi.manageStudentInvitation(id, 'revoke'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['student', id] })
+      setFeedback({ type: 'success', message: 'Pending student portal invitation revoked.' })
+    },
+    onError: (err) => {
+      setFeedback({
+        type: 'danger',
+        message: err.response?.data?.detail || 'Failed to revoke invitation.',
+      })
+    },
   })
 
   // Status Change Mutation
@@ -546,7 +581,89 @@ export function StudentDetailPage() {
               </div>
             </div>
           </div>
+
+          {/* Portal Login & Invitation Status */}
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 className="font-bold text-slate-900 text-base">Student Portal Login &amp; Invitation</h3>
+              {student.has_login ? (
+                <Badge variant="success">Active</Badge>
+              ) : (
+                <Badge variant="neutral">Not Linked</Badge>
+              )}
+            </div>
+
+            {student.has_login ? (
+              <div className="space-y-2 text-sm">
+                <div>
+                  <span className="text-xs text-slate-400 block font-medium">Portal Username</span>
+                  <span className="font-mono font-semibold text-slate-900">@{student.username}</span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  This student has an active portal account and can log in to view certificates, library borrowings, notices, and events.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500 font-medium">Latest Invitation:</span>
+                  <span className="font-semibold text-slate-800">
+                    {student.latest_invitation?.status || 'No invitation issued'}
+                  </span>
+                </div>
+                {student.latest_invitation?.expires_at && (
+                  <p className="text-xs text-slate-500">
+                    Expires: {new Date(student.latest_invitation.expires_at).toLocaleString()}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    onClick={() =>
+                      generateInviteMutation.mutate(
+                        student.latest_invitation?.status === 'PENDING' ? 'regenerate' : 'generate'
+                      )
+                    }
+                    disabled={generateInviteMutation.isPending}
+                    className="text-xs py-1.5 px-3"
+                  >
+                    {generateInviteMutation.isPending
+                      ? 'Generating...'
+                      : student.latest_invitation?.status === 'PENDING'
+                      ? 'Regenerate Invite Link'
+                      : 'Generate Invite Link'}
+                  </Button>
+                  {student.latest_invitation?.status === 'PENDING' && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => revokeInviteMutation.mutate()}
+                      disabled={revokeInviteMutation.isPending}
+                      className="text-xs py-1.5 px-3 text-rose-700 border-rose-200 hover:bg-rose-50"
+                    >
+                      {revokeInviteMutation.isPending ? 'Revoking...' : 'Revoke'}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
+      )}
+
+      {activeInvitationData && (
+        <SingleInvitationModal
+          isOpen={invitationModalOpen}
+          onClose={() => setInvitationModalOpen(false)}
+          title="Student Portal Invitation Link"
+          personLabel="Student"
+          personName={student.full_name}
+          identifier={student.admission_number}
+          invitation={activeInvitationData}
+          invitePathPrefix="/student-invite"
+          onRegenerate={() => generateInviteMutation.mutate('regenerate')}
+        />
       )}
 
       {/* =================================================================== */}

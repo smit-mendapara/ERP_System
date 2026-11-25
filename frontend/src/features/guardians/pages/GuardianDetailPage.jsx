@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import guardiansApi from '../api/guardiansApi'
 import Alert from '../../../components/ui/Alert'
 import Modal from '../../../components/ui/Modal'
+import SingleInvitationModal from '../../../components/ui/SingleInvitationModal'
 
 const RELATIONSHIP_OPTIONS = [
   { value: 'FATHER', label: 'Father' },
@@ -45,6 +46,11 @@ export function GuardianDetailPage() {
   const [editingRelationship, setEditingRelationship] = useState(null)
   const [editRelType, setEditRelType] = useState('FATHER')
   const [relError, setRelError] = useState(null)
+
+  // Guardian Portal Invitation Modal State
+  const [invitationModalOpen, setInvitationModalOpen] = useState(false)
+  const [activeInvitationData, setActiveInvitationData] = useState(null)
+  const [activeInviteGuardian, setActiveInviteGuardian] = useState(null)
 
   // Fetch Family details
   const { data: family, isLoading, isError, error } = useQuery({
@@ -102,6 +108,38 @@ export function GuardianDetailPage() {
       setFeedback({
         type: 'danger',
         message: err.response?.data?.detail || 'Cannot remove guardian.',
+      })
+    },
+  })
+
+  // Guardian Portal Invitation Mutations
+  const generateGuardianInviteMutation = useMutation({
+    mutationFn: ({ guardian, action }) => guardiansApi.manageGuardianInvitation(guardian.id, action),
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['family', id] })
+      setActiveInviteGuardian(variables.guardian)
+      setActiveInvitationData(data)
+      setInvitationModalOpen(true)
+    },
+    onError: (err) => {
+      setFeedback({
+        type: 'danger',
+        message: err.response?.data?.detail || 'Failed to generate guardian invitation link.',
+      })
+    },
+  })
+
+  const revokeGuardianInviteMutation = useMutation({
+    mutationFn: (guardianId) => guardiansApi.manageGuardianInvitation(guardianId, 'revoke'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['family', id] })
+      setFeedback({ type: 'success', message: 'Pending guardian portal invitation revoked.' })
+      setTimeout(() => setFeedback(null), 4000)
+    },
+    onError: (err) => {
+      setFeedback({
+        type: 'danger',
+        message: err.response?.data?.detail || 'Failed to revoke guardian invitation.',
       })
     },
   })
@@ -361,6 +399,42 @@ export function GuardianDetailPage() {
                             <span className="text-slate-400">Occupation:</span> {g.occupation}
                           </div>
                         )}
+                        <div className="pt-1.5 flex items-center flex-wrap gap-2">
+                          {g.has_login ? (
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              Portal Login: <span className="font-mono font-semibold">@{g.username}</span>
+                            </span>
+                          ) : (
+                            <>
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                                Portal: {g.latest_invitation?.status || 'No Account'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  generateGuardianInviteMutation.mutate({
+                                    guardian: g,
+                                    action: g.latest_invitation?.status === 'PENDING' ? 'regenerate' : 'generate',
+                                  })
+                                }
+                                disabled={generateGuardianInviteMutation.isPending}
+                                className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
+                              >
+                                {g.latest_invitation?.status === 'PENDING' ? 'Regenerate Invite' : 'Send Portal Invite'}
+                              </button>
+                              {g.latest_invitation?.status === 'PENDING' && (
+                                <button
+                                  type="button"
+                                  onClick={() => revokeGuardianInviteMutation.mutate(g.id)}
+                                  disabled={revokeGuardianInviteMutation.isPending}
+                                  className="text-[11px] font-medium text-rose-600 hover:text-rose-800 cursor-pointer"
+                                >
+                                  Revoke
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -760,6 +834,26 @@ export function GuardianDetailPage() {
           </div>
         </form>
       </Modal>
+
+      {/* Guardian Invitation Link Modal */}
+      {activeInvitationData && activeInviteGuardian && (
+        <SingleInvitationModal
+          isOpen={invitationModalOpen}
+          onClose={() => setInvitationModalOpen(false)}
+          title="Guardian Portal Invitation Link"
+          personLabel="Guardian"
+          personName={activeInviteGuardian.full_name}
+          identifier={activeInviteGuardian.mobile_number}
+          invitation={activeInvitationData}
+          invitePathPrefix="/guardian-invite"
+          onRegenerate={() =>
+            generateGuardianInviteMutation.mutate({
+              guardian: activeInviteGuardian,
+              action: 'regenerate',
+            })
+          }
+        />
+      )}
     </div>
   )
 }

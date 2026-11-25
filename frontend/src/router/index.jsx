@@ -45,6 +45,9 @@ import PortalNoticesPage from '../features/notices/pages/PortalNoticesPage'
 import EventManagementPage from '../features/events/pages/EventManagementPage'
 import CalendarPage from '../features/events/pages/CalendarPage'
 import PortalEventsPage from '../features/events/pages/PortalEventsPage'
+import GuardianInviteAcceptPage from '../features/guardians/pages/GuardianInviteAcceptPage'
+import FeeManagementPage from '../features/fees/pages/FeeManagementPage'
+import MyFeesPage from '../features/fees/pages/MyFeesPage'
 
 function NotFoundPage() {
   return (
@@ -82,6 +85,10 @@ export const router = createBrowserRouter([
     element: <StudentInviteAcceptPage />,
   },
   {
+    path: '/guardian-invite/:token',
+    element: <GuardianInviteAcceptPage />,
+  },
+  {
     path: '/admissions/enquiry',
     element: <PublicEnquiryPage />,
   },
@@ -96,7 +103,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: (
-      <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher', 'Librarian', 'Student', 'Guardian']}>
+      <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher', 'Librarian', 'Accountant', 'Student', 'Guardian', 'Parent']}>
         <AppShell />
       </ProtectedRoute>
     ),
@@ -304,6 +311,22 @@ export const router = createBrowserRouter([
       {
         path: 'portal/events',
         element: <PortalEventsPage />,
+      },
+      {
+        path: 'fees',
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Accountant']}>
+            <FeeManagementPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'portal/fees',
+        element: (
+          <ProtectedRoute allowedRoles={['Guardian', 'Parent']}>
+            <MyFeesPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: '*',

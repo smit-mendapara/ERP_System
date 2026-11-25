@@ -10,6 +10,7 @@ import guardiansApi from '../../guardians/api/guardiansApi'
 import Button from '../../../components/ui/Button'
 import Input from '../../../components/ui/Input'
 import Alert from '../../../components/ui/Alert'
+import StudentOnboardingLinksModal from '../components/StudentOnboardingLinksModal'
 
 const studentCreateSchema = z.object({
   first_name: z.string().min(1, 'First name is required'),
@@ -35,6 +36,8 @@ const studentCreateSchema = z.object({
 export function StudentCreatePage() {
   const navigate = useNavigate()
   const [errorMessage, setErrorMessage] = useState(null)
+  const [createdStudentData, setCreatedStudentData] = useState(null)
+  const [onboardingModalOpen, setOnboardingModalOpen] = useState(false)
 
   // Family & Guardian Workflow State ('NEW' | 'EXISTING')
   const [familyWorkflow, setFamilyWorkflow] = useState('NEW')
@@ -185,9 +188,8 @@ export function StudentCreatePage() {
   const createStudentMutation = useMutation({
     mutationFn: (payload) => studentsApi.createStudent(payload),
     onSuccess: (data) => {
-      navigate(`/students/${data.id}`, {
-        state: { message: `Student '${data.full_name}' successfully registered!` },
-      })
+      setCreatedStudentData(data)
+      setOnboardingModalOpen(true)
     },
     onError: (err) => {
       const resp = err.response?.data
@@ -914,6 +916,20 @@ export function StudentCreatePage() {
           </Button>
         </div>
       </form>
+
+      {/* Auto-generated Student + Guardian Onboarding Links Modal */}
+      {createdStudentData && (
+        <StudentOnboardingLinksModal
+          isOpen={onboardingModalOpen}
+          onClose={() => {
+            setOnboardingModalOpen(false)
+            navigate(`/students/${createdStudentData.id}`, {
+              state: { message: `Student '${createdStudentData.full_name}' successfully registered!` },
+            })
+          }}
+          studentData={createdStudentData}
+        />
+      )}
     </div>
   )
 }
