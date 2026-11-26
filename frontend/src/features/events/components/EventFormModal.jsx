@@ -9,6 +9,7 @@ import {
 } from '../constants'
 import MarkdownRenderer from '../../notices/components/MarkdownRenderer'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function EventFormModal({ eventId, isTeacher = false, onClose, onSuccess }) {
   const queryClient = useQueryClient()
   const isEditing = !!eventId
@@ -203,9 +204,9 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
 
   if (isLoadingEvent) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-        <div className="bg-white rounded-2xl p-8 text-center text-slate-500">
-          <div className="inline-block animate-spin h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full mb-2" />
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div className="bg-background rounded-2xl p-8 text-center text-muted-foreground">
+          <div className="inline-block animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mb-2" />
           <p className="text-xs">Loading event form...</p>
         </div>
       </div>
@@ -213,15 +214,15 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div className="bg-background rounded-2xl shadow-2xl border border-border max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className="p-5 border-b border-border flex items-center justify-between bg-muted/50">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-foreground">
               {isEditing ? 'Edit Event' : 'Create New Event'}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               {isTeacher
                 ? 'Publish class-specific event to your assigned classes.'
                 : 'Schedule or publish schoolwide or targeted events.'}
@@ -229,7 +230,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 rounded-full h-8 w-8 flex items-center justify-center hover:bg-slate-100 transition-colors"
+            className="text-muted-foreground hover:text-muted-foreground rounded-full h-8 w-8 flex items-center justify-center hover:bg-muted transition-colors"
           >
             ✕
           </button>
@@ -245,7 +246,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
 
           {/* Title */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Event Title <span className="text-rose-500">*</span>
             </label>
             <input
@@ -253,31 +254,31 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Annual Sports Meet 2026"
-              className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+              className="w-full text-xs p-2.5 rounded-lg border border-border focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none"
             />
           </div>
 
           {/* Category & Location */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Category <span className="text-rose-500">*</span>
               </label>
-              <select
+              <AppSelect
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                className="w-full text-xs p-2.5 rounded-lg border border-border bg-background focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none"
               >
                 {categoryOptions.map((c) => (
                   <option key={c.value} value={c.value}>
                     {c.label}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Location / Venue
               </label>
               <input
@@ -285,7 +286,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g. School Auditorium or Ground"
-                className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                className="w-full text-xs p-2.5 rounded-lg border border-border focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none"
               >
               </input>
             </div>
@@ -294,36 +295,36 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
           {/* Date, Time & All Day */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Start Date & Time <span className="text-rose-500">*</span>
               </label>
               <input
                 type="datetime-local"
                 value={startAt}
                 onChange={(e) => setStartAt(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                className="w-full text-xs p-2.5 rounded-lg border border-border focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 End Date & Time <span className="text-rose-500">*</span>
               </label>
               <input
                 type="datetime-local"
                 value={endAt}
                 onChange={(e) => setEndAt(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                className="w-full text-xs p-2.5 rounded-lg border border-border focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none"
               />
             </div>
 
             <div className="flex items-center h-10">
-              <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-700">
+              <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-foreground">
                 <input
                   type="checkbox"
                   checked={isAllDay}
                   onChange={(e) => setIsAllDay(e.target.checked)}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                  className="rounded text-primary focus:ring-ring h-4 w-4"
                 />
                 <span>All Day Event</span>
               </label>
@@ -332,7 +333,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
 
           {/* Audience Roles */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-foreground mb-1.5">
               Target Audience Roles <span className="text-rose-500">*</span>
             </label>
             <div className="flex items-center gap-2 flex-wrap">
@@ -345,8 +346,8 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                     onClick={() => toggleRole(r.value)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                       isSelected
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                        ? 'bg-primary text-white border-primary shadow-xs'
+                        : 'bg-background text-muted-foreground border-border hover:border-border'
                     }`}
                   >
                     {r.label}
@@ -359,23 +360,23 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
           {/* Audience Classes */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-slate-700">
+              <label className="text-xs font-semibold text-foreground">
                 Target Classes {isTeacher && <span className="text-rose-500">*</span>}
               </label>
               {!canTargetClasses && (
-                <span className="text-[11px] text-slate-400 italic">
+                <span className="text-[11px] text-muted-foreground italic">
                   Not applicable for current role selection (Schoolwide)
                 </span>
               )}
             </div>
 
             <div
-              className={`p-3 rounded-lg border border-slate-200 max-h-36 overflow-y-auto ${
-                !canTargetClasses ? 'bg-slate-50 opacity-60 pointer-events-none' : 'bg-white'
+              className={`p-3 rounded-lg border border-border max-h-36 overflow-y-auto ${
+                !canTargetClasses ? 'bg-muted/50 opacity-60 pointer-events-none' : 'bg-background'
               }`}
             >
               {classes.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">No classes available.</p>
+                <p className="text-xs text-muted-foreground italic">No classes available.</p>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {classes.map((c) => {
@@ -387,8 +388,8 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                         onClick={() => toggleClass(c.id)}
                         className={`text-left px-2.5 py-1.5 rounded border text-xs truncate transition-all ${
                           isSelected
-                            ? 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold'
-                            : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                            ? 'bg-primary/10 border-primary/30 text-primary font-semibold'
+                            : 'bg-background border-border text-muted-foreground hover:border-border'
                         }`}
                       >
                         {c.name || c.class_grade_name}
@@ -403,13 +404,13 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
           {/* Description (Markdown with live preview) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-slate-700">Description (Markdown)</label>
-              <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 text-xs">
+              <label className="text-xs font-semibold text-foreground">Description (Markdown)</label>
+              <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted text-xs">
                 <button
                   type="button"
                   onClick={() => setPreviewTab('write')}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-                    previewTab === 'write' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
+                    previewTab === 'write' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
                   }`}
                 >
                   Write
@@ -418,7 +419,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                   type="button"
                   onClick={() => setPreviewTab('preview')}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-                    previewTab === 'preview' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
+                    previewTab === 'preview' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
                   }`}
                 >
                   Preview
@@ -432,14 +433,14 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                 value={descriptionMarkdown}
                 onChange={(e) => setDescriptionMarkdown(e.target.value)}
                 placeholder="Markdown formatted description, schedules, guidelines, contact details..."
-                className="w-full text-xs font-mono p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
+                className="w-full text-xs font-mono p-3 rounded-lg border border-border focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none"
               />
             ) : (
-              <div className="p-4 rounded-lg border border-slate-200 min-h-[120px] bg-slate-50/50 prose prose-sm max-w-none">
+              <div className="p-4 rounded-lg border border-border min-h-[120px] bg-muted/50 prose prose-sm max-w-none">
                 {descriptionMarkdown ? (
                   <MarkdownRenderer content={descriptionMarkdown} />
                 ) : (
-                  <p className="text-xs text-slate-400 italic">No description written yet.</p>
+                  <p className="text-xs text-muted-foreground italic">No description written yet.</p>
                 )}
               </div>
             )}
@@ -447,7 +448,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
 
           {/* Attachments Section */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-foreground mb-1.5">
               Attachments (Images & PDFs, max 5, up to 5 MB each)
             </label>
 
@@ -457,7 +458,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                 {existingAttachments.map((att) => (
                   <div
                     key={att.id}
-                    className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                    className="flex items-center justify-between p-2 rounded-lg bg-muted/50 border border-border text-xs"
                   >
                     <span className="truncate">{att.original_filename}</span>
                     <button
@@ -478,7 +479,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                 {pendingFiles.map((file, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between p-2 rounded-lg bg-indigo-50/50 border border-indigo-200 text-xs text-indigo-900"
+                    className="flex items-center justify-between p-2 rounded-lg bg-primary/10/50 border border-primary/30 text-xs text-primary"
                   >
                     <span className="truncate">{file.name}</span>
                     <button
@@ -499,19 +500,19 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                 multiple
                 accept=".jpg,.jpeg,.png,.webp,.pdf"
                 onChange={handleFileChange}
-                className="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                className="block w-full text-xs text-muted-foreground file:mr-4 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15 cursor-pointer"
               />
             )}
           </div>
         </div>
 
         {/* Footer Buttons */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2">
+        <div className="p-4 border-t border-border bg-muted/50 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={onClose}
             disabled={mutation.isPending}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors"
+            className="px-4 py-2 rounded-lg text-xs font-semibold text-foreground bg-background border border-border hover:bg-muted/50 transition-colors"
           >
             Cancel
           </button>
@@ -522,7 +523,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
                 type="button"
                 onClick={() => mutation.mutate(true)}
                 disabled={mutation.isPending}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors disabled:opacity-50"
+                className="px-4 py-2 rounded-lg text-xs font-semibold text-foreground bg-muted hover:bg-muted border border-border transition-colors disabled:opacity-50"
               >
                 Save as Draft
               </button>
@@ -532,7 +533,7 @@ export default function EventFormModal({ eventId, isTeacher = false, onClose, on
               type="button"
               onClick={() => mutation.mutate(false)}
               disabled={mutation.isPending}
-              className="px-5 py-2 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition-colors disabled:opacity-50"
+              className="px-5 py-2 rounded-lg text-xs font-semibold text-white bg-primary hover:bg-primary/90 shadow-xs transition-colors disabled:opacity-50"
             >
               {mutation.isPending
                 ? 'Saving...'

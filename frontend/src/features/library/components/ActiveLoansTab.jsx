@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function ActiveLoansTab({
   loans = [],
   onRenewLoan,
@@ -12,7 +13,7 @@ export default function ActiveLoansTab({
   return (
     <div className="space-y-6">
       {/* Top Filter Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="bg-background p-4 rounded-xl border border-border shadow-xs flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="flex-1 flex flex-wrap gap-3 items-center w-full">
           <div className="relative min-w-[240px] flex-1">
             <input
@@ -20,30 +21,30 @@ export default function ActiveLoansTab({
               placeholder="Search by book title, accession number, borrower..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+              className="w-full pl-9 pr-4 py-2 bg-muted/50 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:bg-background transition"
             />
-            <svg className="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 text-muted-foreground absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
 
-          <select
+          <AppSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="px-3 py-2 bg-muted/50 border border-border rounded-xl text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
           >
             <option value="">All Loans</option>
             <option value="ACTIVE">Active Loans</option>
             <option value="RETURNED">Returned Loans</option>
-          </select>
+          </AppSelect>
         </div>
       </div>
 
       {/* Loans Table */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-background border border-border rounded-xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider font-semibold border-b border-slate-200">
+            <thead className="bg-muted/50 text-muted-foreground uppercase tracking-wider font-semibold border-b border-border">
               <tr>
                 <th className="py-3 px-4">Accession</th>
                 <th className="py-3 px-4">Book Title</th>
@@ -55,32 +56,32 @@ export default function ActiveLoansTab({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-800">
+            <tbody className="divide-y divide-slate-100 text-foreground">
               {loans.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="py-8 text-center text-slate-400">
+                  <td colSpan="8" className="py-8 text-center text-muted-foreground">
                     No circulation loans found.
                   </td>
                 </tr>
               ) : (
                 loans.map((loan) => {
                   const isOverdue = loan.is_overdue
-                  let badge = 'bg-slate-100 text-slate-600'
-                  if (loan.status === 'RETURNED') badge = 'bg-emerald-50 text-emerald-700'
+                  let badge = 'bg-muted text-muted-foreground'
+                  if (loan.status === 'RETURNED') badge = 'bg-primary/10 text-primary'
                   else if (isOverdue) badge = 'bg-rose-50 text-rose-700 font-bold'
-                  else if (loan.status === 'ACTIVE') badge = 'bg-indigo-50 text-indigo-700'
+                  else if (loan.status === 'ACTIVE') badge = 'bg-primary/10 text-primary'
 
                   return (
-                    <tr key={loan.id} className="hover:bg-slate-50/50 transition">
-                      <td className="py-3 px-4 font-mono font-bold text-indigo-700">{loan.accession_number}</td>
-                      <td className="py-3 px-4 font-medium text-slate-900 max-w-xs truncate">{loan.book_title}</td>
+                    <tr key={loan.id} className="hover:bg-muted/50 transition">
+                      <td className="py-3 px-4 font-mono font-bold text-primary">{loan.accession_number}</td>
+                      <td className="py-3 px-4 font-medium text-foreground max-w-xs truncate">{loan.book_title}</td>
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-900">{loan.borrower_name}</div>
-                        <div className="text-3xs text-slate-400 font-mono">{loan.borrower_identifier}</div>
+                        <div className="font-semibold text-foreground">{loan.borrower_name}</div>
+                        <div className="text-3xs text-muted-foreground font-mono">{loan.borrower_identifier}</div>
                       </td>
-                      <td className="py-3 px-4 text-slate-600 uppercase text-3xs font-semibold">{loan.borrower_type}</td>
-                      <td className="py-3 px-4 text-slate-600">{new Date(loan.issue_date).toLocaleDateString()}</td>
-                      <td className={`py-3 px-4 font-medium ${isOverdue ? 'text-red-600 font-bold' : 'text-slate-800'}`}>
+                      <td className="py-3 px-4 text-muted-foreground uppercase text-3xs font-semibold">{loan.borrower_type}</td>
+                      <td className="py-3 px-4 text-muted-foreground">{new Date(loan.issue_date).toLocaleDateString()}</td>
+                      <td className={`py-3 px-4 font-medium ${isOverdue ? 'text-destructive font-bold' : 'text-foreground'}`}>
                         {new Date(loan.due_date).toLocaleDateString()}
                       </td>
                       <td className="py-3 px-4">
@@ -88,7 +89,7 @@ export default function ActiveLoansTab({
                           {loan.status === 'ACTIVE' && isOverdue ? 'Overdue' : loan.status}
                         </span>
                         {loan.renewal_count > 0 && (
-                          <span className="ml-1 text-3xs text-slate-400">({loan.renewal_count} ren)</span>
+                          <span className="ml-1 text-3xs text-muted-foreground">({loan.renewal_count} ren)</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right space-x-2">
@@ -96,13 +97,13 @@ export default function ActiveLoansTab({
                           <>
                             <button
                               onClick={() => onRenewLoan(loan)}
-                              className="px-2 py-1 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 rounded-lg text-2xs font-semibold transition"
+                              className="px-2 py-1 bg-muted/50 hover:bg-primary/10 hover:text-primary border border-border rounded-lg text-2xs font-semibold transition"
                             >
                               Renew
                             </button>
                             <button
                               onClick={() => onReturnLoan(loan)}
-                              className="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-2xs font-semibold transition"
+                              className="px-2 py-1 bg-primary/10 hover:bg-primary/15 text-primary rounded-lg text-2xs font-semibold transition"
                             >
                               Return
                             </button>

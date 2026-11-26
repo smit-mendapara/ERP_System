@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
 
 export default function StaffInvitationModal({
   isOpen,
@@ -66,13 +66,13 @@ export default function StaffInvitationModal({
     >
       <div className="space-y-4">
         {staffName && (
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex items-center justify-between">
+          <div className="bg-muted/50 p-3 rounded-lg border border-border flex items-center justify-between">
             <div>
-              <p className="text-xs text-slate-500 uppercase font-semibold">Staff Member</p>
-              <p className="text-sm font-medium text-slate-900">{staffName}</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold">Staff Member</p>
+              <p className="text-sm font-medium text-foreground">{staffName}</p>
             </div>
             {employeeId && (
-              <span className="font-mono text-xs px-2 py-1 bg-white border border-slate-200 rounded text-slate-700">
+              <span className="font-mono text-xs px-2 py-1 bg-background border border-border rounded text-foreground">
                 {employeeId}
               </span>
             )}
@@ -80,12 +80,12 @@ export default function StaffInvitationModal({
         )}
 
         <div className="flex items-center justify-between">
-          <span className="text-sm text-slate-600 font-medium">Status:</span>
+          <span className="text-sm text-muted-foreground font-medium">Status:</span>
           {getStatusBadge(invitation.status)}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">
             Single-Use Registration Link
           </label>
           <div className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export default function StaffInvitationModal({
               type="text"
               readOnly
               value={linkPath}
-              className="w-full text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 select-all focus:outline-hidden"
+              className="w-full text-xs font-mono bg-muted/50 border border-border rounded-lg p-2.5 text-foreground select-all focus:outline-hidden"
               onClick={(e) => e.target.select()}
             />
             <Button
@@ -125,7 +125,7 @@ export default function StaffInvitationModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between pt-2 border-t border-border">
           {onRegenerate ? (
             <Button
               type="button"

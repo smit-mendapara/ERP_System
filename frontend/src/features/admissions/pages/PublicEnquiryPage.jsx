@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import admissionsApi from '../api/admissionsApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function PublicEnquiryPage() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -128,22 +129,22 @@ export default function PublicEnquiryPage() {
       <div className="max-w-2xl mx-auto">
         {/* School Branding Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-lg shadow-indigo-200 mb-4">
+          <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-primary text-white font-bold text-2xl shadow-lg shadow-indigo-200 mb-4">
             {school.name ? school.name.charAt(0) : 'S'}
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-3xl font-extrabold text-foreground tracking-tight">
             {school.name || 'School ERP Admissions'}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted-foreground">
             {school.address ? `${school.address} • Tel: ${school.contact_number}` : 'Official Admission Enquiry Portal'}
           </p>
           <div className="mt-3 flex justify-center items-center space-x-3 text-xs">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-indigo-100 text-indigo-800">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-primary/15 text-primary">
               Admission Enquiries Open
             </span>
             <Link
               to="/admissions/apply"
-              className="text-indigo-600 hover:text-indigo-800 font-semibold underline underline-offset-2"
+              className="text-primary hover:text-primary font-semibold underline underline-offset-2"
             >
               Ready to Apply? Full Application Form &rarr;
             </Link>
@@ -152,44 +153,44 @@ export default function PublicEnquiryPage() {
 
         {/* Success Confirmation Card */}
         {submittedData ? (
-          <div className="bg-white rounded-3xl shadow-xl border border-emerald-100 p-8 text-center space-y-6 animate-fade-in">
-            <div className="h-16 w-16 bg-emerald-100 text-emerald-600 rounded-2xl mx-auto flex items-center justify-center">
+          <div className="bg-background rounded-3xl shadow-xl border border-emerald-100 p-8 text-center space-y-6 animate-fade-in">
+            <div className="h-16 w-16 bg-primary/15 text-primary rounded-2xl mx-auto flex items-center justify-center">
               <svg className="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
               </svg>
             </div>
 
             <div>
-              <span className="text-xs uppercase tracking-widest font-bold text-emerald-600">
+              <span className="text-xs uppercase tracking-widest font-bold text-primary">
                 {submittedData.duplicate ? 'Enquiry Already Received' : 'Submission Successful'}
               </span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+              <h2 className="text-2xl font-bold text-foreground mt-1">
                 {submittedData.duplicate ? 'We Have Your Record' : 'Enquiry Received!'}
               </h2>
-              <p className="text-sm text-slate-600 mt-2 max-w-md mx-auto">
+              <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">
                 {submittedData.message ||
                   'Thank you for your interest! Our admissions office will review your enquiry and get back to you shortly.'}
               </p>
             </div>
 
             {/* Reference Number Box */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 max-w-md mx-auto text-center">
-              <span className="text-xs font-semibold uppercase text-slate-500 tracking-wider">
+            <div className="bg-muted/50 border border-border rounded-2xl p-5 max-w-md mx-auto text-center">
+              <span className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">
                 Your Enquiry Reference Number
               </span>
-              <div className="text-3xl font-extrabold text-indigo-600 tracking-tight mt-1 font-mono">
+              <div className="text-3xl font-extrabold text-primary tracking-tight mt-1 font-mono">
                 {submittedData.enquiry_number}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Please quote this reference number during all follow-ups with the admissions office.
               </p>
               <div className="mt-3">
                 <button
                   type="button"
                   onClick={copyReference}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg shadow-2xs transition"
+                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-background border border-border hover:bg-muted/50 text-foreground text-xs font-semibold rounded-lg shadow-2xs transition"
                 >
-                  <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -202,17 +203,17 @@ export default function PublicEnquiryPage() {
               </div>
             </div>
 
-            <div className="border-t border-slate-100 pt-6 flex flex-col sm:flex-row justify-center items-center gap-3">
+            <div className="border-t border-border pt-6 flex flex-col sm:flex-row justify-center items-center gap-3">
               <button
                 type="button"
                 onClick={resetForm}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-border text-foreground text-sm font-semibold hover:bg-muted/50 transition"
               >
                 Submit Another Enquiry
               </button>
               <Link
                 to="/admissions/apply"
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold shadow-xs transition"
               >
                 Proceed to Online Application &rarr;
               </Link>
@@ -220,10 +221,10 @@ export default function PublicEnquiryPage() {
           </div>
         ) : (
           /* Enquiry Form */
-          <div className="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-8 sm:p-10">
-            <div className="mb-6 pb-6 border-b border-slate-100">
-              <h2 className="text-xl font-bold text-slate-900">Prospective Student Enquiry</h2>
-              <p className="text-xs text-slate-500 mt-1">
+          <div className="bg-background rounded-3xl shadow-xl border border-border/80 p-8 sm:p-10">
+            <div className="mb-6 pb-6 border-b border-border">
+              <h2 className="text-xl font-bold text-foreground">Prospective Student Enquiry</h2>
+              <p className="text-xs text-muted-foreground mt-1">
                 Fields marked with <span className="text-rose-500">*</span> are required.
               </p>
             </div>
@@ -238,8 +239,8 @@ export default function PublicEnquiryPage() {
             )}
 
             {loading ? (
-              <div className="py-16 text-center text-slate-500 space-y-3">
-                <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="py-16 text-center text-muted-foreground space-y-3">
+                <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
                 <p className="text-sm">Loading admission configuration...</p>
               </div>
             ) : (
@@ -258,7 +259,7 @@ export default function PublicEnquiryPage() {
 
                 {/* Student Name */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                     Student Full Name <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -268,13 +269,13 @@ export default function PublicEnquiryPage() {
                     value={formData.student_name}
                     onChange={handleChange}
                     placeholder="e.g. Aarav Mehta"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary transition"
                   />
                 </div>
 
                 {/* Parent / Guardian Name */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                     Parent / Guardian Full Name <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -284,14 +285,14 @@ export default function PublicEnquiryPage() {
                     value={formData.parent_name}
                     onChange={handleChange}
                     placeholder="e.g. Ramesh Mehta"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary transition"
                   />
                 </div>
 
                 {/* Contact Phone & Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                       Contact Telephone <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -301,12 +302,12 @@ export default function PublicEnquiryPage() {
                       value={formData.contact_number}
                       onChange={handleChange}
                       placeholder="e.g. 9876543210"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary transition"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                       Email Address (Optional)
                     </label>
                     <input
@@ -315,7 +316,7 @@ export default function PublicEnquiryPage() {
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="e.g. ramesh@example.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary transition"
                     />
                   </div>
                 </div>
@@ -323,47 +324,47 @@ export default function PublicEnquiryPage() {
                 {/* Academic Year & Requested Grade */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                       Target Academic Year <span className="text-rose-500">*</span>
                     </label>
-                    <select
+                    <AppSelect
                       name="academic_year"
                       required
                       value={formData.academic_year}
                       onChange={handleChange}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm text-foreground bg-background focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary transition"
                     >
                       {options?.academic_years?.map((y) => (
                         <option key={y.id} value={y.id}>
                           {y.name} {y.is_active ? '(Current Session)' : ''}
                         </option>
                       ))}
-                    </select>
+                    </AppSelect>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                       Requested Class / Grade <span className="text-rose-500">*</span>
                     </label>
-                    <select
+                    <AppSelect
                       name="requested_class"
                       required
                       value={formData.requested_class}
                       onChange={handleChange}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm text-foreground bg-background focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary transition"
                     >
                       {options?.classes?.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
                         </option>
                       ))}
-                    </select>
+                    </AppSelect>
                   </div>
                 </div>
 
                 {/* Remarks & Inquiries */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                     Questions / Additional Notes (Optional)
                   </label>
                   <textarea
@@ -372,7 +373,7 @@ export default function PublicEnquiryPage() {
                     value={formData.remarks}
                     onChange={handleChange}
                     placeholder="Mention any queries regarding curriculum, transport, timings, or previous schooling..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary transition"
                   />
                 </div>
 
@@ -381,7 +382,7 @@ export default function PublicEnquiryPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center space-x-2 disabled:opacity-50"
+                    className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary/90 active:bg-indigo-800 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center space-x-2 disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -404,11 +405,11 @@ export default function PublicEnquiryPage() {
         )}
 
         {/* Footer */}
-        <div className="mt-8 text-center text-xs text-slate-500">
+        <div className="mt-8 text-center text-xs text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} {school.name || 'School ERP'}. All rights reserved.</p>
           <p className="mt-1">
             Need urgent assistance? Contact Admissions Office at{' '}
-            <span className="font-semibold text-slate-700">{school.contact_number || school.email || 'the school'}</span>
+            <span className="font-semibold text-foreground">{school.contact_number || school.email || 'the school'}</span>
           </p>
         </div>
       </div>

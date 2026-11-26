@@ -41,9 +41,9 @@ export const CATEGORY_COLORS = {
     dot: 'bg-purple-600',
   },
   SPORTS: {
-    bg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-    dot: 'bg-emerald-600',
+    bg: 'bg-primary/10 text-primary border-primary/30',
+    badge: 'bg-primary/15 text-primary border-emerald-300',
+    dot: 'bg-primary',
   },
   MEETING: {
     bg: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -61,8 +61,8 @@ export const CATEGORY_COLORS = {
     dot: 'bg-teal-600',
   },
   OTHER: {
-    bg: 'bg-slate-50 text-slate-800 border-slate-200',
-    badge: 'bg-slate-100 text-slate-800 border-slate-300',
+    bg: 'bg-muted/50 text-foreground border-border',
+    badge: 'bg-muted text-foreground border-border',
     dot: 'bg-slate-600',
   },
 }

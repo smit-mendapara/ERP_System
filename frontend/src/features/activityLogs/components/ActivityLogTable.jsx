@@ -1,5 +1,5 @@
 import React from 'react'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 
 function getActionBadgeVariant(action) {
   switch (action) {
@@ -52,10 +52,10 @@ export function ActivityLogTable({
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden p-8">
+      <div className="bg-background rounded-xl border border-border overflow-hidden p-8">
         <div className="flex flex-col items-center justify-center space-y-3">
-          <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm text-slate-500">Loading audit trail records...</p>
+          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-sm text-muted-foreground">Loading audit trail records...</p>
         </div>
       </div>
     )
@@ -63,14 +63,14 @@ export function ActivityLogTable({
 
   if (logs.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden p-12 text-center">
-        <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+      <div className="bg-background rounded-xl border border-border overflow-hidden p-12 text-center">
+        <div className="mx-auto w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-4">
           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
-        <h3 className="text-base font-semibold text-slate-900 mb-1">No Activity Logs Found</h3>
-        <p className="text-sm text-slate-500 max-w-sm mx-auto">
+        <h3 className="text-base font-semibold text-foreground mb-1">No Activity Logs Found</h3>
+        <p className="text-sm text-muted-foreground max-w-sm mx-auto">
           No audit records match the current filters or search query. Try broadening your criteria or clearing filters.
         </p>
       </div>
@@ -78,10 +78,10 @@ export function ActivityLogTable({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+    <div className="bg-background rounded-xl border border-border overflow-hidden shadow-xs">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm text-slate-700">
-          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+        <table className="w-full text-left text-sm text-foreground">
+          <thead className="bg-muted/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border">
             <tr>
               <th className="py-3 px-4">Timestamp</th>
               <th className="py-3 px-4">Actor</th>
@@ -94,24 +94,24 @@ export function ActivityLogTable({
           </thead>
           <tbody className="divide-y divide-slate-200">
             {logs.map((log) => (
-              <tr key={log.id} className="hover:bg-slate-50/70 transition">
+              <tr key={log.id} className="hover:bg-muted/50 transition">
                 {/* Timestamp */}
-                <td className="py-3 px-4 whitespace-nowrap text-xs text-slate-600 font-mono">
+                <td className="py-3 px-4 whitespace-nowrap text-xs text-muted-foreground font-mono">
                   {formatTimestamp(log.timestamp)}
                 </td>
 
                 {/* Actor */}
                 <td className="py-3 px-4 whitespace-nowrap">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs uppercase flex-shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-muted text-foreground flex items-center justify-center font-bold text-xs uppercase flex-shrink-0">
                       {log.actor_name ? log.actor_name.charAt(0) : 'S'}
                     </div>
                     <div className="text-xs">
-                      <span className="font-medium text-slate-900 block truncate max-w-[140px]" title={log.actor_name || 'System'}>
+                      <span className="font-medium text-foreground block truncate max-w-[140px]" title={log.actor_name || 'System'}>
                         {log.actor_name || 'System'}
                       </span>
                       {log.actor_username && (
-                        <span className="text-slate-400 block text-[11px]">@{log.actor_username}</span>
+                        <span className="text-muted-foreground block text-[11px]">@{log.actor_username}</span>
                       )}
                     </div>
                   </div>
@@ -126,7 +126,7 @@ export function ActivityLogTable({
 
                 {/* Module */}
                 <td className="py-3 px-4 whitespace-nowrap">
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-muted text-foreground border border-border">
                     {log.module_display || log.module}
                   </span>
                 </td>
@@ -134,9 +134,9 @@ export function ActivityLogTable({
                 {/* Affected Entity */}
                 <td className="py-3 px-4 text-xs">
                   <div className="max-w-[160px] truncate">
-                    <span className="font-medium text-slate-900">{log.entity_type || '—'}</span>
+                    <span className="font-medium text-foreground">{log.entity_type || '—'}</span>
                     {log.entity_display && (
-                      <span className="text-slate-500 block truncate text-[11px]" title={log.entity_display}>
+                      <span className="text-muted-foreground block truncate text-[11px]" title={log.entity_display}>
                         {log.entity_display}
                       </span>
                     )}
@@ -144,7 +144,7 @@ export function ActivityLogTable({
                 </td>
 
                 {/* Description */}
-                <td className="py-3 px-4 text-xs text-slate-600">
+                <td className="py-3 px-4 text-xs text-muted-foreground">
                   <p className="line-clamp-2 max-w-md" title={log.description}>
                     {log.description}
                   </p>
@@ -155,7 +155,7 @@ export function ActivityLogTable({
                   <button
                     type="button"
                     onClick={() => onSelectLog(log)}
-                    className="inline-flex items-center px-2.5 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-md border border-indigo-200 transition cursor-pointer"
+                    className="inline-flex items-center px-2.5 py-1 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 rounded-md border border-primary/30 transition cursor-pointer"
                   >
                     Details
                   </button>
@@ -167,11 +167,11 @@ export function ActivityLogTable({
       </div>
 
       {/* Pagination Controls */}
-      <div className="bg-slate-50 px-4 py-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <div className="bg-muted/50 px-4 py-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
         <div>
-          Showing <span className="font-semibold text-slate-900">{startItem}</span> to{' '}
-          <span className="font-semibold text-slate-900">{endItem}</span> of{' '}
-          <span className="font-semibold text-slate-900">{totalCount}</span> entries
+          Showing <span className="font-semibold text-foreground">{startItem}</span> to{' '}
+          <span className="font-semibold text-foreground">{endItem}</span> of{' '}
+          <span className="font-semibold text-foreground">{totalCount}</span> entries
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -181,14 +181,14 @@ export function ActivityLogTable({
             disabled={currentPage <= 1}
             className={`px-3 py-1.5 rounded-md border text-xs font-medium transition ${
               currentPage <= 1
-                ? 'border-slate-200 bg-white text-slate-400 cursor-not-allowed'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer shadow-2xs'
+                ? 'border-border bg-background text-muted-foreground cursor-not-allowed'
+                : 'border-border bg-background text-foreground hover:bg-muted cursor-pointer shadow-2xs'
             }`}
           >
             Previous
           </button>
 
-          <span className="px-2 text-slate-500">
+          <span className="px-2 text-muted-foreground">
             Page {currentPage} of {totalPages}
           </span>
 
@@ -198,8 +198,8 @@ export function ActivityLogTable({
             disabled={currentPage >= totalPages}
             className={`px-3 py-1.5 rounded-md border text-xs font-medium transition ${
               currentPage >= totalPages
-                ? 'border-slate-200 bg-white text-slate-400 cursor-not-allowed'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer shadow-2xs'
+                ? 'border-border bg-background text-muted-foreground cursor-not-allowed'
+                : 'border-border bg-background text-foreground hover:bg-muted cursor-pointer shadow-2xs'
             }`}
           >
             Next

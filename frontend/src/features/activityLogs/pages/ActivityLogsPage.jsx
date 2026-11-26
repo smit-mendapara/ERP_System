@@ -118,12 +118,12 @@ export function ActivityLogsPage() {
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Activity Logs
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Centralized, immutable audit trail of system events, administrative changes, and user activities.
           </p>
         </div>
@@ -135,18 +135,18 @@ export function ActivityLogsPage() {
             disabled={exporting || loading}
             className={`inline-flex items-center px-4 py-2 border rounded-lg text-sm font-medium transition shadow-2xs ${
               exporting || loading
-                ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer'
+                ? 'border-border bg-muted text-muted-foreground cursor-not-allowed'
+                : 'border-border bg-background text-foreground hover:bg-muted/50 cursor-pointer'
             }`}
           >
             {exporting ? (
               <>
-                <div className="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mr-2"></div>
+                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin mr-2"></div>
                 Exporting...
               </>
             ) : (
               <>
-                <svg className="w-4 h-4 mr-2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-4 h-4 mr-2 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
                 Export CSV

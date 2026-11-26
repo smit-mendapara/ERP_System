@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
-import Modal from '../../../components/ui/Modal'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
+import Modal from '@/components/ui/AppModal'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
 
 export default function StaffCategoryTab() {
   const queryClient = useQueryClient()
@@ -95,8 +95,8 @@ export default function StaffCategoryTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Staff Categories</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-bold text-foreground">Staff Categories</h2>
+          <p className="text-sm text-muted-foreground">
             Define roles and configure whether category members are classified as Teaching or Non-Teaching staff.
           </p>
         </div>
@@ -107,10 +107,10 @@ export default function StaffCategoryTab() {
 
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+      <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-700">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+          <table className="w-full text-left text-sm text-foreground">
+            <thead className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               <tr>
                 <th className="px-5 py-3">Category Name</th>
                 <th className="px-5 py-3">Code</th>
@@ -123,26 +123,26 @@ export default function StaffCategoryTab() {
             <tbody className="divide-y divide-slate-100">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-slate-400">
+                  <td colSpan={6} className="text-center py-8 text-muted-foreground">
                     Loading categories...
                   </td>
                 </tr>
               ) : categories.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-slate-400">
+                  <td colSpan={6} className="text-center py-8 text-muted-foreground">
                     No staff categories found.
                   </td>
                 </tr>
               ) : (
                 categories.map((cat) => (
-                  <tr key={cat.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
+                  <tr key={cat.id} className="hover:bg-muted/50 transition-colors">
+                    <td className="px-5 py-3.5 font-medium text-foreground">
                       <div>{cat.name}</div>
                       {cat.description && (
-                        <div className="text-xs text-slate-400 font-normal truncate max-w-xs">{cat.description}</div>
+                        <div className="text-xs text-muted-foreground font-normal truncate max-w-xs">{cat.description}</div>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600">{cat.code}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">{cat.code}</td>
                     <td className="px-5 py-3.5">
                       {cat.is_teaching ? (
                         <Badge variant="primary">Teaching Staff</Badge>
@@ -161,7 +161,7 @@ export default function StaffCategoryTab() {
                     <td className="px-5 py-3.5 text-right space-x-2">
                       <button
                         onClick={() => handleOpenEdit(cat)}
-                        className="text-indigo-600 hover:text-indigo-800 text-xs font-semibold cursor-pointer"
+                        className="text-primary hover:text-primary text-xs font-semibold cursor-pointer"
                       >
                         Edit
                       </button>
@@ -170,7 +170,7 @@ export default function StaffCategoryTab() {
                           toggleActiveMutation.mutate({ id: cat.id, is_active: !cat.is_active })
                         }
                         className={`text-xs font-semibold cursor-pointer ${
-                          cat.is_active ? 'text-amber-600 hover:text-amber-800' : 'text-emerald-600 hover:text-emerald-800'
+                          cat.is_active ? 'text-amber-600 hover:text-amber-800' : 'text-primary hover:text-primary'
                         }`}
                       >
                         {cat.is_active ? 'Deactivate' : 'Activate'}
@@ -209,17 +209,17 @@ export default function StaffCategoryTab() {
             required
           />
 
-          <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+          <div className="bg-muted/50 p-3.5 rounded-lg border border-border">
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={formData.is_teaching}
                 onChange={(e) => setFormData({ ...formData, is_teaching: e.target.checked })}
-                className="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500 cursor-pointer"
+                className="w-4 h-4 text-primary rounded border-border focus:ring-ring cursor-pointer"
               />
               <div>
-                <span className="text-sm font-semibold text-slate-800">Teaching Staff Category</span>
-                <p className="text-xs text-slate-500">
+                <span className="text-sm font-semibold text-foreground">Teaching Staff Category</span>
+                <p className="text-xs text-muted-foreground">
                   Enable if staff in this category can be assigned as Class Teachers or Subject Teachers.
                 </p>
               </div>
@@ -227,17 +227,17 @@ export default function StaffCategoryTab() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Description (Optional)</label>
+            <label className="block text-sm font-medium text-foreground mb-1">Description (Optional)</label>
             <textarea
               rows={3}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="w-full text-sm rounded-lg border border-border p-2.5 focus:border-primary focus:ring-1 focus:ring-ring"
               placeholder="Responsibilities and notes for this category..."
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { promotionsApi } from '../api/promotionsApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function ChangeDecisionModal({
   isOpen,
   onClose,
@@ -92,16 +93,16 @@ export default function ChangeDecisionModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div className="bg-background rounded-2xl shadow-xl border border-border w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Change Promotion Decision</h3>
-            <p className="text-xs text-slate-500">Post-promotion modification for finalized student placement</p>
+            <h3 className="text-lg font-bold text-foreground">Change Promotion Decision</h3>
+            <p className="text-xs text-muted-foreground">Post-promotion modification for finalized student placement</p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition"
+            className="text-muted-foreground hover:text-muted-foreground p-1.5 rounded-lg hover:bg-muted transition"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -111,33 +112,33 @@ export default function ChangeDecisionModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
               {error}
             </div>
           )}
 
           {/* Student Profile Snapshot */}
-          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+          <div className="p-3.5 bg-muted/50 border border-border rounded-xl flex items-center justify-between text-xs">
             <div>
-              <p className="font-bold text-slate-900 text-sm">{decisionRecord.student_name}</p>
-              <p className="text-slate-500">Admission No: <span className="font-mono">{decisionRecord.admission_number}</span></p>
+              <p className="font-bold text-foreground text-sm">{decisionRecord.student_name}</p>
+              <p className="text-muted-foreground">Admission No: <span className="font-mono">{decisionRecord.admission_number}</span></p>
             </div>
             <div className="text-right">
-              <span className="text-slate-500 block">Current Outcome:</span>
-              <span className="inline-block px-2 py-0.5 rounded-full font-semibold text-[11px] bg-slate-200 text-slate-800">
+              <span className="text-muted-foreground block">Current Outcome:</span>
+              <span className="inline-block px-2 py-0.5 rounded-full font-semibold text-[11px] bg-muted text-foreground">
                 {decisionRecord.decision}
               </span>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              New Placement Decision <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-foreground mb-1">
+              New Placement Decision <span className="text-destructive">*</span>
             </label>
-            <select
+            <AppSelect
               value={newDecision}
               onChange={(e) => setNewDecision(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
               required
             >
               <option value="PROMOTED">Promoted (Advances to Next Class)</option>
@@ -145,19 +146,19 @@ export default function ChangeDecisionModal({
               <option value="TRANSFERRED_OUT">Transferred Out (Leaving School)</option>
               <option value="WITHDRAWN">Withdrawn (Discontinuing Studies)</option>
               <option value="GRADUATED">Graduation (Alumni)</option>
-            </select>
+            </AppSelect>
           </div>
 
           {isPlacementRequired && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Destination Class <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Destination Class <span className="text-destructive">*</span>
                 </label>
-                <select
+                <AppSelect
                   value={destinationClassId}
                   onChange={(e) => setDestinationClassId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+                  className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
                   required
                 >
                   <option value="">Select Class...</option>
@@ -166,18 +167,18 @@ export default function ChangeDecisionModal({
                       {cls.class_grade_name || cls.name || `Class ${cls.id.slice(0, 4)}`}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Destination Section <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Destination Section <span className="text-destructive">*</span>
                 </label>
-                <select
+                <AppSelect
                   value={destinationSectionId}
                   onChange={(e) => setDestinationSectionId(e.target.value)}
                   disabled={!destinationClassId || isLoadingSections}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition disabled:opacity-50"
+                  className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition disabled:opacity-50"
                   required
                 >
                   <option value="">{isLoadingSections ? 'Loading...' : 'Select Section...'}</option>
@@ -186,21 +187,21 @@ export default function ChangeDecisionModal({
                       Section {sec.name}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Mandatory Justification Reason <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-foreground mb-1">
+              Mandatory Justification Reason <span className="text-destructive">*</span>
             </label>
             <textarea
               rows={3}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="State the administrative reason for altering this finalized promotion decision (e.g. Parental transfer request, re-examination result, etc.)..."
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
               required
             />
           </div>
@@ -217,14 +218,14 @@ export default function ChangeDecisionModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
+              className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-xl shadow-xs transition flex items-center"
+              className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 disabled:opacity-50 rounded-xl shadow-xs transition flex items-center"
             >
               {isSubmitting ? (
                 <>

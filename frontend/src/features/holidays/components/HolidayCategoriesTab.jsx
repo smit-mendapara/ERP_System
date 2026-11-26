@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
+import Alert from '@/components/ui/AppAlert'
 import HolidayCategoryModal from './HolidayCategoryModal'
 
 export default function HolidayCategoriesTab({
@@ -56,10 +56,10 @@ export default function HolidayCategoriesTab({
       )}
 
       {/* Header and Add Action */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-background p-5 rounded-xl border border-border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-800">Holiday Categories</h3>
-          <p className="text-sm text-slate-500">
+          <h3 className="text-base font-semibold text-foreground">Holiday Categories</h3>
+          <p className="text-sm text-muted-foreground">
             Configure classification types for single-day and multi-day school holidays.
           </p>
         </div>
@@ -75,17 +75,17 @@ export default function HolidayCategoriesTab({
       </div>
 
       {/* Categories Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-background rounded-xl border border-border shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="py-12 text-center text-slate-500">Loading categories...</div>
+          <div className="py-12 text-center text-muted-foreground">Loading categories...</div>
         ) : categories.length === 0 ? (
-          <div className="py-12 text-center text-slate-500">
+          <div className="py-12 text-center text-muted-foreground">
             No holiday categories found. Add your first category to get started.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
                 <tr>
                   <th className="p-4">Category Name</th>
                   <th className="p-4">Code</th>
@@ -96,22 +96,22 @@ export default function HolidayCategoriesTab({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {categories.map((cat) => (
-                  <tr key={cat.id} className="hover:bg-slate-50/80 transition">
-                    <td className="p-4 font-semibold text-slate-900">
+                  <tr key={cat.id} className="hover:bg-muted/50 transition">
+                    <td className="p-4 font-semibold text-foreground">
                       <div className="flex items-center gap-2">
                         <span
                           className={`w-2.5 h-2.5 rounded-full ${
-                            cat.is_active ? 'bg-indigo-600' : 'bg-slate-300'
+                            cat.is_active ? 'bg-primary' : 'bg-slate-300'
                           }`}
                         />
                         {cat.name}
                       </div>
                     </td>
-                    <td className="p-4 font-mono text-xs text-slate-600 font-semibold">
+                    <td className="p-4 font-mono text-xs text-muted-foreground font-semibold">
                       {cat.code}
                     </td>
-                    <td className="p-4 text-xs text-slate-500 max-w-xs">
-                      {cat.description || <span className="italic text-slate-400">None</span>}
+                    <td className="p-4 text-xs text-muted-foreground max-w-xs">
+                      {cat.description || <span className="italic text-muted-foreground">None</span>}
                     </td>
                     <td className="p-4 text-center">
                       <Badge variant={cat.is_active ? 'success' : 'default'}>
@@ -137,7 +137,7 @@ export default function HolidayCategoriesTab({
                             className={`text-xs ${
                               cat.is_active
                                 ? 'text-amber-700 hover:bg-amber-50'
-                                : 'text-emerald-700 hover:bg-emerald-50'
+                                : 'text-primary hover:bg-primary/10'
                             }`}
                           >
                             {cat.is_active ? 'Deactivate' : 'Activate'}

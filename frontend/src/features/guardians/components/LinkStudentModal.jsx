@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Alert from '../../../components/ui/Alert'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Alert from '@/components/ui/AppAlert'
 import studentsApi from '../../students/api/studentsApi'
 import guardiansApi from '../api/guardiansApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, onSuccess }) {
   const queryClient = useQueryClient()
   const [searchTerm, setSearchTerm] = useState('')
@@ -82,12 +83,12 @@ export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, on
         )}
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Search Student (by Name or Admission No.)
           </label>
           <input
             type="text"
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary"
             placeholder="Type at least 2 characters to filter..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -95,20 +96,20 @@ export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, on
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Select Student *
           </label>
           {isSearching ? (
-            <div className="text-xs text-slate-500 py-2">Searching directory...</div>
+            <div className="text-xs text-muted-foreground py-2">Searching directory...</div>
           ) : studentList.length === 0 ? (
             <div className="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
               No matching enrolled students found. Adjust search term.
             </div>
           ) : (
-            <select
+            <AppSelect
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+              className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary bg-background"
               required
             >
               <option value="">-- Choose a student --</option>
@@ -117,45 +118,45 @@ export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, on
                   {s.full_name} ({s.admission_number}) - {s.current_class_name || 'Enrolled'}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Relationship Type *
           </label>
-          <select
+          <AppSelect
             value={relationshipType}
             onChange={(e) => setRelationshipType(e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+            className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary bg-background"
           >
             <option value="FATHER">Father</option>
             <option value="MOTHER">Mother</option>
             <option value="GUARDIAN">Guardian (Legal / Foster)</option>
             <option value="OTHER">Other Relative / Emergency Contact</option>
-          </select>
+          </AppSelect>
         </div>
 
-        <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
+        <div className="p-3 bg-muted/50 rounded-lg border border-border space-y-1">
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
               id="is_primary_checkbox"
               checked={isPrimary}
               onChange={(e) => setIsPrimary(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              className="h-4 w-4 rounded border-border text-primary focus:ring-ring cursor-pointer"
             />
-            <label htmlFor="is_primary_checkbox" className="text-sm font-medium text-slate-900 cursor-pointer">
+            <label htmlFor="is_primary_checkbox" className="text-sm font-medium text-foreground cursor-pointer">
               Set as Primary Contact for this student
             </label>
           </div>
-          <p className="text-xs text-slate-500 pl-6">
+          <p className="text-xs text-muted-foreground pl-6">
             If checked, any existing primary contact for this student will become non-primary while preserving their relationship.
           </p>
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="flex justify-end gap-3 pt-3 border-t border-border">
           <Button type="button" variant="secondary" onClick={handleClose}>
             Cancel
           </Button>

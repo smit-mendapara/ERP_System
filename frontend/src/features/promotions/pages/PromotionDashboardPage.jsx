@@ -6,6 +6,7 @@ import PromotionPreviewModal from '../components/PromotionPreviewModal'
 import RollNumberReshuffleModal from '../components/RollNumberReshuffleModal'
 import GraduateClassModal from '../components/GraduateClassModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function PromotionDashboardPage() {
   const navigate = useNavigate()
 
@@ -196,17 +197,17 @@ export default function PromotionDashboardPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Promotion Management</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Promotion Management</h1>
+          <p className="text-sm text-muted-foreground">
             End-of-year academic transition, student placements, roll-number reshuffling, and permanent history
           </p>
         </div>
         <div className="flex items-center space-x-3">
           <Link
             to="/promotions/history"
-            className="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-2xs transition flex items-center"
+            className="px-4 py-2 text-sm font-semibold text-foreground bg-background border border-border rounded-xl hover:bg-muted/50 shadow-2xs transition flex items-center"
           >
-            <svg className="w-4 h-4 mr-2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 mr-2 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             Audit History & Reports
@@ -214,7 +215,7 @@ export default function PromotionDashboardPage() {
           {activeTransition && (
             <Link
               to={`/promotions/process?transition=${activeTransition.id}`}
-              className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 shadow-xs transition flex items-center"
+              className="px-4 py-2 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary/90 shadow-xs transition flex items-center"
             >
               <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -227,26 +228,26 @@ export default function PromotionDashboardPage() {
 
       {/* Notifications */}
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center justify-between">
+        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-sm text-destructive flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-red-500 hover:text-red-700 text-xs font-semibold">
+          <button onClick={() => setError(null)} className="text-destructive hover:text-destructive text-xs font-semibold">
             Dismiss
           </button>
         </div>
       )}
       {successMsg && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700 flex items-center justify-between">
+        <div className="p-4 bg-primary/10 border border-primary/30 rounded-xl text-sm text-primary flex items-center justify-between">
           <span>{successMsg}</span>
-          <button onClick={() => setSuccessMsg(null)} className="text-emerald-500 hover:text-emerald-700 text-xs font-semibold">
+          <button onClick={() => setSuccessMsg(null)} className="text-emerald-500 hover:text-primary text-xs font-semibold">
             Dismiss
           </button>
         </div>
       )}
 
       {/* Academic Year Transition Selection Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5">
-        <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center">
-          <svg className="w-5 h-5 mr-2 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div className="bg-background rounded-2xl border border-border shadow-2xs p-5">
+        <h2 className="text-base font-bold text-foreground mb-4 flex items-center">
+          <svg className="w-5 h-5 mr-2 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
           </svg>
           Academic-Year Transition Setup
@@ -254,16 +255,16 @@ export default function PromotionDashboardPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Source Academic Year (Current Session)
             </label>
-            <select
+            <AppSelect
               value={selectedSourceYearId}
               onChange={(e) => {
                 setSelectedSourceYearId(e.target.value)
                 setActiveTransition(null)
               }}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             >
               <option value="">Select source year...</option>
               {academicYears.map((y) => (
@@ -271,17 +272,17 @@ export default function PromotionDashboardPage() {
                   {y.name} {y.is_active ? '(Active Session)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Destination Academic Year (Upcoming Session)
             </label>
-            <select
+            <AppSelect
               value={selectedDestYearId}
               onChange={(e) => setSelectedDestYearId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             >
               <option value="">Select target year...</option>
               {academicYears
@@ -291,21 +292,21 @@ export default function PromotionDashboardPage() {
                     {y.name} {!y.is_active ? '(Upcoming - Inactive)' : ''}
                   </option>
                 ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div className="flex items-center space-x-2">
             <button
               onClick={() => handleSelectOrCreateTransition(selectedSourceYearId, selectedDestYearId)}
               disabled={!selectedSourceYearId || !selectedDestYearId || isLoading}
-              className="flex-1 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-xl shadow-xs transition"
+              className="flex-1 px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 disabled:opacity-50 rounded-xl shadow-xs transition"
             >
               {activeTransition ? 'Switch Session' : 'Start Transition'}
             </button>
             <button
               type="button"
               onClick={() => setIsCreateYearModalOpen(true)}
-              className="px-3 py-2 text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition whitespace-nowrap"
+              className="px-3 py-2 text-sm font-semibold text-primary bg-primary/10 hover:bg-primary/15 border border-primary/30 rounded-xl transition whitespace-nowrap"
               title="Add Next Academic Year"
             >
               + New Year
@@ -314,19 +315,19 @@ export default function PromotionDashboardPage() {
         </div>
 
         {activeTransition && (
-          <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center space-x-3 text-slate-600">
+          <div className="mt-4 pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center space-x-3 text-muted-foreground">
               <span>
                 Active Session: <strong>{activeTransition.source_academic_year_name}</strong> &rarr; <strong>{activeTransition.destination_academic_year_name}</strong>
               </span>
               <span className={`px-2 py-0.5 rounded-full font-semibold ${
-                activeTransition.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                activeTransition.status === 'COMPLETED' ? 'bg-primary/15 text-primary' : 'bg-amber-100 text-amber-800'
               }`}>
                 {activeTransition.status === 'COMPLETED' ? 'Promotion Completed' : 'Promotion In Progress'}
               </span>
             </div>
             {activeTransition.finalized_at && (
-              <span className="text-slate-400">
+              <span className="text-muted-foreground">
                 Completed on {new Date(activeTransition.finalized_at).toLocaleDateString()}
               </span>
             )}
@@ -337,11 +338,11 @@ export default function PromotionDashboardPage() {
       {activeTransition ? (
         <>
           {/* Progress Overview & Metrics */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+          <div className="bg-background rounded-2xl border border-border shadow-2xs p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Overall School Promotion Progress</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-base font-bold text-foreground">Overall School Promotion Progress</h3>
+                <p className="text-xs text-muted-foreground">
                   {totalFinalized} of {totalStudents} students finalized ({progressPercentage}%)
                 </p>
               </div>
@@ -349,7 +350,7 @@ export default function PromotionDashboardPage() {
                 <button
                   onClick={handlePreviewWholeSchool}
                   disabled={totalStudents === 0}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition"
+                  className="px-4 py-2 text-xs font-semibold text-foreground bg-muted hover:bg-muted border border-border rounded-xl transition"
                 >
                   Whole-School Review
                 </button>
@@ -357,10 +358,10 @@ export default function PromotionDashboardPage() {
             </div>
 
             {/* Progress Bar */}
-            <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+            <div className="w-full bg-muted rounded-full h-3 overflow-hidden border border-border">
               <div
                 className={`h-full transition-all duration-500 rounded-full ${
-                  progressPercentage === 100 ? 'bg-emerald-500' : 'bg-indigo-600'
+                  progressPercentage === 100 ? 'bg-emerald-500' : 'bg-primary'
                 }`}
                 style={{ width: `${progressPercentage}%` }}
               />
@@ -368,13 +369,13 @@ export default function PromotionDashboardPage() {
 
             {/* Metric Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase">Total Students</span>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{totalStudents}</p>
+              <div className="p-3 bg-muted/50 border border-border rounded-xl">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">Total Students</span>
+                <p className="text-2xl font-bold text-foreground mt-1">{totalStudents}</p>
               </div>
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
-                <span className="text-[11px] font-semibold text-emerald-700 uppercase">Promoted</span>
-                <p className="text-2xl font-bold text-emerald-800 mt-1">{totalPromoted}</p>
+              <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl">
+                <span className="text-[11px] font-semibold text-primary uppercase">Promoted</span>
+                <p className="text-2xl font-bold text-primary mt-1">{totalPromoted}</p>
               </div>
               <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl">
                 <span className="text-[11px] font-semibold text-blue-700 uppercase">Retained</span>
@@ -396,20 +397,20 @@ export default function PromotionDashboardPage() {
           </div>
 
           {/* Class-wise Promotion Progress Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-background rounded-2xl border border-border shadow-2xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-border flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Class-Wise Promotion Progress</h3>
-                <p className="text-xs text-slate-500">Track and process promotions sequentially grade by grade</p>
+                <h3 className="text-base font-bold text-foreground">Class-Wise Promotion Progress</h3>
+                <p className="text-xs text-muted-foreground">Track and process promotions sequentially grade by grade</p>
               </div>
-              <span className="text-xs text-slate-400 font-medium">
+              <span className="text-xs text-muted-foreground font-medium">
                 {classProgress.length} Classes in {activeTransition.source_academic_year_name}
               </span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-xs text-left">
-                <thead className="bg-slate-50 text-slate-700 font-semibold uppercase tracking-wider text-[11px]">
+                <thead className="bg-muted/50 text-foreground font-semibold uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="px-4 py-3">Class / Grade</th>
                     <th className="px-4 py-3 text-center">Total Students</th>
@@ -420,18 +421,18 @@ export default function PromotionDashboardPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-slate-100 bg-background">
                   {classProgress.map((cls) => {
                     const clsPct = cls.total_students > 0 ? Math.round((cls.finalized_count / cls.total_students) * 100) : 0
                     return (
-                      <tr key={cls.academic_class_id} className="hover:bg-slate-50/60 transition">
-                        <td className="px-4 py-3 font-bold text-slate-900 text-sm">
+                      <tr key={cls.academic_class_id} className="hover:bg-muted/50 transition">
+                        <td className="px-4 py-3 font-bold text-foreground text-sm">
                           {cls.class_name}
                         </td>
-                        <td className="px-4 py-3 text-center font-semibold text-slate-800">
+                        <td className="px-4 py-3 text-center font-semibold text-foreground">
                           {cls.total_students}
                         </td>
-                        <td className="px-4 py-3 text-center font-semibold text-emerald-700">
+                        <td className="px-4 py-3 text-center font-semibold text-primary">
                           {cls.finalized_count}
                         </td>
                         <td className="px-4 py-3 text-center font-semibold text-amber-700">
@@ -439,23 +440,23 @@ export default function PromotionDashboardPage() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center space-x-2 text-[11px]">
-                            <span className="text-emerald-700 font-medium">{cls.promoted_count} Promoted</span>
-                            <span className="text-slate-300">|</span>
+                            <span className="text-primary font-medium">{cls.promoted_count} Promoted</span>
+                            <span className="text-muted-foreground/70">|</span>
                             <span className="text-blue-700 font-medium">{cls.retained_count} Retained</span>
-                            <span className="text-slate-300">|</span>
+                            <span className="text-muted-foreground/70">|</span>
                             <span className="text-purple-700 font-medium">{cls.transferred_count} Transferred</span>
-                            <span className="text-slate-300">|</span>
+                            <span className="text-muted-foreground/70">|</span>
                             <span className="text-rose-700 font-medium">{cls.withdrawn_count} Withdrawn</span>
                             {cls.graduated_count > 0 && (
                               <>
-                                <span className="text-slate-300">|</span>
+                                <span className="text-muted-foreground/70">|</span>
                                 <span className="text-teal-700 font-medium">{cls.graduated_count} Graduated</span>
                               </>
                             )}
                           </div>
-                          <div className="w-36 bg-slate-100 rounded-full h-1.5 mt-1 overflow-hidden">
+                          <div className="w-36 bg-muted rounded-full h-1.5 mt-1 overflow-hidden">
                             <div
-                              className="bg-indigo-600 h-full rounded-full"
+                              className="bg-primary h-full rounded-full"
                               style={{ width: `${clsPct}%` }}
                             />
                           </div>
@@ -463,10 +464,10 @@ export default function PromotionDashboardPage() {
                         <td className="px-4 py-3 text-center">
                           <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold ${
                             cls.status === 'Completed'
-                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                              ? 'bg-primary/15 text-primary border border-primary/30'
                               : cls.status === 'In Progress'
                               ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                              : 'bg-slate-100 text-slate-600 border border-slate-200'
+                              : 'bg-muted text-muted-foreground border border-border'
                           }`}>
                             {cls.status}
                           </span>
@@ -476,21 +477,21 @@ export default function PromotionDashboardPage() {
                             <button
                               type="button"
                               onClick={() => setGraduationClassRecord(cls)}
-                              className="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition whitespace-nowrap shadow-xs"
+                              className="px-3 py-1.5 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 rounded-lg border border-primary/30 transition whitespace-nowrap shadow-xs"
                               title="Graduate all students in this class directly to an Alumni cohort"
                             >
                               Graduation (Alumni)
                             </button>
                             <Link
                               to={`/promotions/process?transition=${activeTransition.id}&class=${cls.academic_class_id}`}
-                              className="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition"
+                              className="px-3 py-1.5 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 rounded-lg border border-primary/30 transition"
                             >
                               Process Promotion
                             </Link>
                             <button
                               type="button"
                               onClick={() => handleOpenReshuffle(cls)}
-                              className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg border border-slate-200 transition"
+                              className="px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg border border-border transition"
                               title="Reshuffle roll numbers for this grade's target sections"
                             >
                               Roll Numbers
@@ -502,7 +503,7 @@ export default function PromotionDashboardPage() {
                   })}
                   {classProgress.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-slate-400">
+                      <td colSpan={7} className="py-8 text-center text-muted-foreground">
                         No academic classes found in source year.
                       </td>
                     </tr>
@@ -513,14 +514,14 @@ export default function PromotionDashboardPage() {
           </div>
         </>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-12 text-center space-y-3">
-          <div className="h-12 w-12 bg-indigo-50 text-indigo-600 rounded-xl mx-auto flex items-center justify-center">
+        <div className="bg-background rounded-2xl border border-border shadow-2xs p-12 text-center space-y-3">
+          <div className="h-12 w-12 bg-primary/10 text-primary rounded-xl mx-auto flex items-center justify-center">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
             </svg>
           </div>
-          <h3 className="text-base font-bold text-slate-900">Select an Academic Year Transition</h3>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
+          <h3 className="text-base font-bold text-foreground">Select an Academic Year Transition</h3>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
             Choose your source academic year and destination academic year in the setup card above to view class-by-class progress and process student promotions.
           </p>
         </div>

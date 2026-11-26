@@ -43,11 +43,11 @@ export default function RecordWaiverModal({ isOpen, onClose, onSubmit, fine }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-background rounded-xl max-w-md w-full p-6 shadow-xl border border-border space-y-4">
         <div className="flex justify-between items-center">
-          <h3 className="text-base font-bold text-slate-900">Authorize Fine Waiver / Reduction</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+          <h3 className="text-base font-bold text-foreground">Authorize Fine Waiver / Reduction</h3>
+          <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
 
         {error && (
@@ -57,10 +57,10 @@ export default function RecordWaiverModal({ isOpen, onClose, onSubmit, fine }) {
         )}
 
         <div className="p-3 bg-purple-50/50 border border-purple-100 rounded-xl text-xs space-y-1">
-          <p className="font-semibold text-slate-800">{fine.book_title}</p>
-          <p className="text-slate-500">Borrower: {fine.borrower_name} ({fine.borrower_identifier})</p>
+          <p className="font-semibold text-foreground">{fine.book_title}</p>
+          <p className="text-muted-foreground">Borrower: {fine.borrower_name} ({fine.borrower_identifier})</p>
           <div className="pt-2 flex justify-between font-bold border-t border-purple-200/60">
-            <span className="text-slate-600">Current Balance:</span>
+            <span className="text-muted-foreground">Current Balance:</span>
             <span className="text-purple-700 font-mono text-sm">₹{fine.balance_amount}</span>
           </div>
         </div>
@@ -68,7 +68,7 @@ export default function RecordWaiverModal({ isOpen, onClose, onSubmit, fine }) {
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <div className="flex justify-between items-center mb-1">
-              <label className="text-2xs font-bold text-slate-700 uppercase">Waiver Amount (₹) *</label>
+              <label className="text-2xs font-bold text-foreground uppercase">Waiver Amount (₹) *</label>
               <button
                 type="button"
                 onClick={() => setAmount(balance.toFixed(2))}
@@ -85,13 +85,13 @@ export default function RecordWaiverModal({ isOpen, onClose, onSubmit, fine }) {
               placeholder={`Up to ₹${balance.toFixed(2)}`}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs font-mono font-bold text-foreground"
               required
             />
           </div>
 
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">
               Mandatory Justification Reason *
             </label>
             <textarea
@@ -99,17 +99,17 @@ export default function RecordWaiverModal({ isOpen, onClose, onSubmit, fine }) {
               placeholder="e.g. Student was hospitalized; approved medical exemption by Principal..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-purple-500"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-purple-500"
               required
             />
-            <p className="text-3xs text-slate-400 mt-0.5">This reason will be immutably recorded in the Activity Log audit trail.</p>
+            <p className="text-3xs text-muted-foreground mt-0.5">This reason will be immutably recorded in the Activity Log audit trail.</p>
           </div>
 
           <div className="flex justify-end space-x-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
+              className="px-4 py-2 bg-muted hover:bg-muted text-foreground rounded-xl text-xs font-semibold"
             >
               Cancel
             </button>

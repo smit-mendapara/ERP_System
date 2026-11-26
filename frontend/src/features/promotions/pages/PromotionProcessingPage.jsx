@@ -4,6 +4,7 @@ import { promotionsApi } from '../api/promotionsApi'
 import PromotionPreviewModal from '../components/PromotionPreviewModal'
 import ChangeDecisionModal from '../components/ChangeDecisionModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function PromotionProcessingPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const transitionId = searchParams.get('transition')
@@ -489,20 +490,20 @@ export default function PromotionProcessingPage() {
   if (!isLoading && allTransitions.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-12 text-center space-y-4">
+        <div className="bg-background rounded-2xl border border-border shadow-2xs p-12 text-center space-y-4">
           <div className="h-12 w-12 bg-amber-50 text-amber-600 rounded-xl mx-auto flex items-center justify-center">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <h2 className="text-lg font-bold text-slate-900">No Promotion Transition Configured</h2>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
+          <h2 className="text-lg font-bold text-foreground">No Promotion Transition Configured</h2>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
             You need to start or select an academic year promotion transition session before processing student decisions.
           </p>
           <div>
             <Link
               to="/promotions"
-              className="inline-block px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition"
+              className="inline-block px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition"
             >
               Go to Promotion Dashboard
             </Link>
@@ -515,42 +516,42 @@ export default function PromotionProcessingPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb & Navigation */}
-      <div className="flex items-center space-x-2 text-xs text-slate-500">
-        <Link to="/promotions" className="hover:text-slate-900 transition flex items-center">
+      <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+        <Link to="/promotions" className="hover:text-foreground transition flex items-center">
           &larr; Return to Promotion Dashboard
         </Link>
         <span>/</span>
-        <span className="text-slate-900 font-medium">Placement Decisions Processing</span>
+        <span className="text-foreground font-medium">Placement Decisions Processing</span>
       </div>
 
       {/* Header & Sticky Actions Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-background rounded-2xl border border-border shadow-2xs p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl font-bold tracking-tight text-foreground">
               Student Promotion Processing
             </h1>
             {allTransitions.length > 1 ? (
-              <select
+              <AppSelect
                 value={transition?.id || ''}
                 onChange={(e) => {
                   setSearchParams({ transition: e.target.value })
                 }}
-                className="px-2.5 py-1 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl outline-none"
+                className="px-2.5 py-1 text-xs font-semibold text-primary bg-primary/10 border border-primary/30 rounded-xl outline-none"
               >
                 {allTransitions.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.source_academic_year_name} &rarr; {t.destination_academic_year_name} ({t.status === 'COMPLETED' ? 'Completed' : 'In Progress'})
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             ) : transition ? (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/30">
                 {transition.source_academic_year_name} &rarr; {transition.destination_academic_year_name}
               </span>
             ) : null}
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Decide individual placements: Promoted, Retained, Transferred Out, or Withdrawn.
           </p>
         </div>
@@ -559,7 +560,7 @@ export default function PromotionProcessingPage() {
           <button
             onClick={handleSaveDrafts}
             disabled={isSavingDrafts || !hasUnsavedChanges}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl shadow-2xs disabled:opacity-50 transition flex items-center"
+            className="px-4 py-2 text-xs font-semibold text-foreground bg-background hover:bg-muted/50 border border-border rounded-xl shadow-2xs disabled:opacity-50 transition flex items-center"
           >
             {isSavingDrafts ? 'Saving...' : 'Save Drafts'}
             {hasUnsavedChanges && <span className="ml-1.5 w-2 h-2 rounded-full bg-amber-500 animate-pulse" />}
@@ -567,7 +568,7 @@ export default function PromotionProcessingPage() {
 
           <button
             onClick={handlePreviewConfirmation}
-            className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition flex items-center"
+            className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition flex items-center"
           >
             <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -579,32 +580,32 @@ export default function PromotionProcessingPage() {
 
       {/* Alerts */}
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center justify-between">
+        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="font-semibold text-red-500 hover:text-red-700">
+          <button onClick={() => setError(null)} className="font-semibold text-destructive hover:text-destructive">
             Dismiss
           </button>
         </div>
       )}
       {successMsg && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-700 flex items-center justify-between">
+        <div className="p-4 bg-primary/10 border border-primary/30 rounded-xl text-xs text-primary flex items-center justify-between">
           <span>{successMsg}</span>
-          <button onClick={() => setSuccessMsg(null)} className="font-semibold text-emerald-500 hover:text-emerald-700">
+          <button onClick={() => setSuccessMsg(null)} className="font-semibold text-emerald-500 hover:text-primary">
             Dismiss
           </button>
         </div>
       )}
 
       {/* Filter and Mode Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 space-y-3">
+      <div className="bg-background rounded-2xl border border-border shadow-2xs p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           {/* 1. Academic Year Filter */}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Academic Year</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Academic Year</label>
+            <AppSelect
               value={selectedAcademicYearId || transition?.source_academic_year || ''}
               onChange={(e) => handleAcademicYearChange(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition font-medium"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition font-medium"
             >
               {academicYears.length > 0 ? (
                 academicYears.map((ay) => (
@@ -617,16 +618,16 @@ export default function PromotionProcessingPage() {
               ) : (
                 <option value="">No academic year</option>
               )}
-            </select>
+            </AppSelect>
           </div>
 
           {/* 2. Class / Grade Filter */}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Class / Grade</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Class / Grade</label>
+            <AppSelect
               value={selectedClassId}
               onChange={(e) => handleClassChange(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition font-medium"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition font-medium"
             >
               <option value="">All Classes (Whole School)</option>
               {sourceClasses.map((sc) => (
@@ -634,17 +635,17 @@ export default function PromotionProcessingPage() {
                   {sc.class_grade_name || sc.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* 3. Section Filter (dynamically populated based on selected class) */}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Section</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Section</label>
+            <AppSelect
               value={selectedSectionId}
               onChange={(e) => handleSectionChange(e.target.value)}
               disabled={!selectedClassId}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition disabled:opacity-50 disabled:bg-slate-50 font-medium"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition disabled:opacity-50 disabled:bg-muted/50 font-medium"
             >
               <option value="">{selectedClassId ? 'All Sections' : 'Select Class First'}</option>
               {sourceSections.map((sec) => (
@@ -652,19 +653,19 @@ export default function PromotionProcessingPage() {
                   Section {sec.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* 4. Decision Filter */}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Decision Filter</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Decision Filter</label>
+            <AppSelect
               value={filterDecision}
               onChange={(e) => {
                 setFilterDecision(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             >
               <option value="">All Decisions</option>
               <option value="PENDING">Pending Decision</option>
@@ -673,29 +674,29 @@ export default function PromotionProcessingPage() {
               <option value="TRANSFERRED_OUT">Transferred Out</option>
               <option value="WITHDRAWN">Withdrawn</option>
               <option value="GRADUATED">Graduation (Alumni)</option>
-            </select>
+            </AppSelect>
           </div>
 
           {/* 5. Confirmation Status */}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Confirmation Status</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Confirmation Status</label>
+            <AppSelect
               value={filterFinalized}
               onChange={(e) => {
                 setFilterFinalized(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             >
               <option value="">All Records</option>
               <option value="false">Draft (Unconfirmed)</option>
               <option value="true">Finalized (Enacted)</option>
-            </select>
+            </AppSelect>
           </div>
 
           {/* 6. Search Student */}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Search Student</label>
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Search Student</label>
             <div className="relative">
               <input
                 type="text"
@@ -705,9 +706,9 @@ export default function PromotionProcessingPage() {
                   setCurrentPage(1)
                 }}
                 placeholder="Name or admission no..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
               />
-              <svg className="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-4 h-4 text-muted-foreground absolute left-2.5 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
@@ -715,19 +716,19 @@ export default function PromotionProcessingPage() {
         </div>
 
         {/* Section Bulk Selection Shortcut & Status Toolbar */}
-        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="pt-2 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-3">
-            <span className="text-slate-600">
-              Total Students: <strong className="text-slate-900">{filteredDecisions.length}</strong>
+            <span className="text-muted-foreground">
+              Total Students: <strong className="text-foreground">{filteredDecisions.length}</strong>
             </span>
-            <span className="text-slate-300">|</span>
-            <span className="text-indigo-700">
-              Selected: <strong className="text-indigo-900">{selectedIds.size}</strong>
+            <span className="text-muted-foreground/70">|</span>
+            <span className="text-primary">
+              Selected: <strong className="text-primary">{selectedIds.size}</strong>
             </span>
             {selectedSectionId && (
               <>
-                <span className="text-slate-300">|</span>
-                <span className="text-slate-500">
+                <span className="text-muted-foreground/70">|</span>
+                <span className="text-muted-foreground">
                   Section: <strong>Section {sourceSections.find(s => s.id === selectedSectionId)?.name || ''}</strong>
                 </span>
               </>
@@ -739,7 +740,7 @@ export default function PromotionProcessingPage() {
               <button
                 type="button"
                 onClick={handleSelectAllSection}
-                className="px-2.5 py-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition"
+                className="px-2.5 py-1 text-[11px] font-semibold text-primary bg-primary/10 hover:bg-primary/15 border border-primary/30 rounded-lg transition"
               >
                 {selectedSectionId ? `Select All in Section (${eligibleCount})` : `Select All Eligible (${eligibleCount})`}
               </button>
@@ -748,7 +749,7 @@ export default function PromotionProcessingPage() {
               <button
                 type="button"
                 onClick={handleClearSelection}
-                className="px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+                className="px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground bg-muted hover:bg-muted rounded-lg transition"
               >
                 Clear Selection
               </button>
@@ -759,37 +760,37 @@ export default function PromotionProcessingPage() {
 
       {/* Bulk Action Bar */}
       {selectedIds.size > 0 && (
-        <div className="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-150">
-          <div className="flex items-center space-x-2 text-xs font-semibold text-indigo-900">
-            <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">
+        <div className="bg-primary/10/80 border border-primary/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 animate-in fade-in duration-150">
+          <div className="flex items-center space-x-2 text-xs font-semibold text-primary">
+            <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[10px]">
               {selectedIds.size}
             </span>
             <span>students selected for bulk placement (out of {filteredDecisions.length} total):</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <AppSelect
               value={bulkDecision}
               onChange={(e) => setBulkDecision(e.target.value)}
-              className="px-2.5 py-1 text-xs border border-indigo-300 rounded-lg bg-white outline-none"
+              className="px-2.5 py-1 text-xs border border-primary/30 rounded-lg bg-background outline-none"
             >
               <option value="PROMOTED">Promoted</option>
               <option value="RETAINED">Retained</option>
               <option value="TRANSFERRED_OUT">Transferred Out</option>
               <option value="WITHDRAWN">Withdrawn</option>
               <option value="GRADUATED">Graduation (Alumni)</option>
-            </select>
+            </AppSelect>
 
             {(bulkDecision === 'PROMOTED' || bulkDecision === 'RETAINED') && (
               <>
-                <select
+                <AppSelect
                   value={bulkClassId}
                   onChange={(e) => {
                     setBulkClassId(e.target.value)
                     const secs = sectionsByClass[e.target.value] || []
                     setBulkSectionId(secs[0]?.id || '')
                   }}
-                  className="px-2.5 py-1 text-xs border border-indigo-300 rounded-lg bg-white outline-none"
+                  className="px-2.5 py-1 text-xs border border-primary/30 rounded-lg bg-background outline-none"
                 >
                   <option value="">Destination Class...</option>
                   {destinationClasses.map((dc) => (
@@ -797,13 +798,13 @@ export default function PromotionProcessingPage() {
                       {dc.class_grade_name || dc.name}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
 
-                <select
+                <AppSelect
                   value={bulkSectionId}
                   onChange={(e) => setBulkSectionId(e.target.value)}
                   disabled={!bulkClassId}
-                  className="px-2.5 py-1 text-xs border border-indigo-300 rounded-lg bg-white outline-none disabled:opacity-50"
+                  className="px-2.5 py-1 text-xs border border-primary/30 rounded-lg bg-background outline-none disabled:opacity-50"
                 >
                   <option value="">Section...</option>
                   {(sectionsByClass[bulkClassId] || []).map((sec) => (
@@ -811,7 +812,7 @@ export default function PromotionProcessingPage() {
                       Section {sec.name}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </>
             )}
 
@@ -820,12 +821,12 @@ export default function PromotionProcessingPage() {
               value={bulkReason}
               onChange={(e) => setBulkReason(e.target.value)}
               placeholder="Reason (if non-standard)..."
-              className="px-2.5 py-1 text-xs border border-indigo-300 rounded-lg bg-white outline-none w-44"
+              className="px-2.5 py-1 text-xs border border-primary/30 rounded-lg bg-background outline-none w-44"
             />
 
             <button
               onClick={handleBulkApply}
-              className="px-3 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-2xs transition"
+              className="px-3 py-1 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-2xs transition"
             >
               Apply to Selected
             </button>
@@ -834,14 +835,14 @@ export default function PromotionProcessingPage() {
       )}
 
       {/* Decisions Interactive Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <div className="bg-background rounded-2xl border border-border shadow-2xs overflow-hidden">
+        <div className="px-5 py-3 border-b border-border flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-3">
             <span>
-              Showing <strong className="text-slate-800">{filteredDecisions.length === 0 ? 0 : (currentPage - 1) * (pageSize === 'all' ? filteredDecisions.length : pageSize) + 1} - {pageSize === 'all' ? filteredDecisions.length : Math.min(currentPage * pageSize, filteredDecisions.length)}</strong> of <strong className="text-slate-900">{filteredDecisions.length}</strong> students
+              Showing <strong className="text-foreground">{filteredDecisions.length === 0 ? 0 : (currentPage - 1) * (pageSize === 'all' ? filteredDecisions.length : pageSize) + 1} - {pageSize === 'all' ? filteredDecisions.length : Math.min(currentPage * pageSize, filteredDecisions.length)}</strong> of <strong className="text-foreground">{filteredDecisions.length}</strong> students
             </span>
-            <span className="text-slate-300">|</span>
-            <span className="text-indigo-600 font-semibold">
+            <span className="text-muted-foreground/70">|</span>
+            <span className="text-primary font-semibold">
               {selectedIds.size} selected
             </span>
           </div>
@@ -856,7 +857,7 @@ export default function PromotionProcessingPage() {
 
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-xs text-left">
-            <thead className="bg-slate-50 text-slate-700 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-muted/50 text-foreground font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-3 py-3 w-10 text-center">
                   <input
@@ -867,7 +868,7 @@ export default function PromotionProcessingPage() {
                     onChange={handleSelectAll}
                     checked={isAllSelected}
                     title="Select all eligible students across all pages"
-                    className="rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    className="rounded text-primary focus:ring-ring cursor-pointer"
                   />
                 </th>
                 <th className="px-3 py-3">Student</th>
@@ -880,7 +881,7 @@ export default function PromotionProcessingPage() {
                 <th className="px-3 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-background">
               {paginatedDecisions.map((row) => {
                 const isFinalized = row.is_finalized
                 const isSelected = selectedIds.has(row.id)
@@ -900,8 +901,8 @@ export default function PromotionProcessingPage() {
                 return (
                   <tr
                     key={row.id}
-                    className={`hover:bg-slate-50/70 transition ${
-                      isSelected ? 'bg-indigo-50/30' : isFinalized ? 'bg-slate-50/20' : ''
+                    className={`hover:bg-muted/50 transition ${
+                      isSelected ? 'bg-primary/10/30' : isFinalized ? 'bg-muted/50' : ''
                     }`}
                   >
                     <td className="px-3 py-3 text-center">
@@ -910,22 +911,22 @@ export default function PromotionProcessingPage() {
                         disabled={isFinalized}
                         checked={isSelected}
                         onChange={() => handleToggleSelect(row.id)}
-                        className="rounded text-indigo-600 focus:ring-indigo-500 disabled:opacity-40"
+                        className="rounded text-primary focus:ring-ring disabled:opacity-40"
                       />
                     </td>
 
                     {/* Student Info */}
                     <td className="px-3 py-3">
-                      <p className="font-bold text-slate-900">{row.student_name}</p>
-                      <p className="font-mono text-slate-500 text-[11px]">{row.admission_number}</p>
+                      <p className="font-bold text-foreground">{row.student_name}</p>
+                      <p className="font-mono text-muted-foreground text-[11px]">{row.admission_number}</p>
                     </td>
 
                     {/* Source Enrolment */}
                     <td className="px-3 py-3">
-                      <p className="text-slate-800 font-medium">
+                      <p className="text-foreground font-medium">
                         {row.source_class_name} - {row.source_section_name}
                       </p>
-                      <p className="text-slate-400 text-[11px]">
+                      <p className="text-muted-foreground text-[11px]">
                         Roll No: {row.source_roll_number || '—'}
                       </p>
                     </td>
@@ -936,7 +937,7 @@ export default function PromotionProcessingPage() {
                         <span
                           className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${
                             row.decision === 'PROMOTED'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-primary/15 text-primary'
                               : row.decision === 'RETAINED'
                               ? 'bg-blue-100 text-blue-800'
                               : row.decision === 'TRANSFERRED_OUT'
@@ -947,17 +948,17 @@ export default function PromotionProcessingPage() {
                           {row.decision}
                         </span>
                       ) : (
-                        <select
+                        <AppSelect
                           value={row.decision}
                           onChange={(e) => handleCellChange(row.id, 'decision', e.target.value)}
                           className={`w-full px-2 py-1.5 text-xs rounded-lg border font-semibold outline-none transition ${
                             row.decision === 'PENDING'
                               ? 'border-amber-300 bg-amber-50/50 text-amber-800'
                               : row.decision === 'PROMOTED'
-                              ? 'border-emerald-300 bg-emerald-50/50 text-emerald-800'
+                              ? 'border-emerald-300 bg-primary/10/50 text-primary'
                               : row.decision === 'RETAINED'
                               ? 'border-blue-300 bg-blue-50/50 text-blue-800'
-                              : 'border-slate-300 bg-slate-50 text-slate-800'
+                              : 'border-border bg-muted/50 text-foreground'
                           }`}
                         >
                           <option value="PENDING">Pending Decision</option>
@@ -966,21 +967,21 @@ export default function PromotionProcessingPage() {
                           <option value="TRANSFERRED_OUT">Transferred Out</option>
                           <option value="WITHDRAWN">Withdrawn</option>
                           <option value="GRADUATED">Graduation (Alumni)</option>
-                        </select>
+                        </AppSelect>
                       )}
                     </td>
 
                     {/* Destination Class Dropdown */}
                     <td className="px-3 py-3">
                       {isFinalized ? (
-                        <span className="text-slate-800 font-medium">
+                        <span className="text-foreground font-medium">
                           {row.destination_class_name || '—'}
                         </span>
                       ) : isDestRequired ? (
-                        <select
+                        <AppSelect
                           value={row.destination_class || ''}
                           onChange={(e) => handleCellChange(row.id, 'destination_class', e.target.value)}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 outline-none focus:border-indigo-500 font-medium bg-white"
+                          className="w-full px-2 py-1.5 text-xs rounded-lg border border-border outline-none focus:border-primary font-medium bg-background"
                         >
                           <option value="">Select target class...</option>
                           {destinationClasses.map((dc) => (
@@ -988,24 +989,24 @@ export default function PromotionProcessingPage() {
                               {dc.class_grade_name || dc.name}
                             </option>
                           ))}
-                        </select>
+                        </AppSelect>
                       ) : (
-                        <span className="text-slate-300 italic">Not applicable</span>
+                        <span className="text-muted-foreground/70 italic">Not applicable</span>
                       )}
                     </td>
 
                     {/* Destination Section Dropdown */}
                     <td className="px-3 py-3">
                       {isFinalized ? (
-                        <span className="text-slate-800 font-medium">
+                        <span className="text-foreground font-medium">
                           {row.destination_section_name ? `Section ${row.destination_section_name}` : '—'}
                         </span>
                       ) : isDestRequired ? (
-                        <select
+                        <AppSelect
                           value={row.destination_section || ''}
                           onChange={(e) => handleCellChange(row.id, 'destination_section', e.target.value)}
                           disabled={!row.destination_class}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 outline-none focus:border-indigo-500 disabled:opacity-50 font-medium bg-white"
+                          className="w-full px-2 py-1.5 text-xs rounded-lg border border-border outline-none focus:border-primary disabled:opacity-50 font-medium bg-background"
                         >
                           <option value="">Select section...</option>
                           {destSections.map((sec) => (
@@ -1013,16 +1014,16 @@ export default function PromotionProcessingPage() {
                               Section {sec.name}
                             </option>
                           ))}
-                        </select>
+                        </AppSelect>
                       ) : (
-                        <span className="text-slate-300 italic">Not applicable</span>
+                        <span className="text-muted-foreground/70 italic">Not applicable</span>
                       )}
                     </td>
 
                     {/* Reason */}
                     <td className="px-3 py-3">
                       {isFinalized ? (
-                        <span className="text-slate-600 truncate block max-w-xs" title={row.reason}>
+                        <span className="text-muted-foreground truncate block max-w-xs" title={row.reason}>
                           {row.reason || '—'}
                         </span>
                       ) : (
@@ -1033,8 +1034,8 @@ export default function PromotionProcessingPage() {
                           placeholder={isReasonRequired ? 'Mandatory reason...' : 'Optional remark...'}
                           className={`w-full px-2 py-1.5 text-xs rounded-lg border outline-none transition ${
                             hasReasonMissing
-                              ? 'border-red-300 bg-red-50/50 placeholder-red-400'
-                              : 'border-slate-200'
+                              ? 'border-red-300 bg-destructive/10/50 placeholder-red-400'
+                              : 'border-border'
                           }`}
                         />
                       )}
@@ -1045,7 +1046,7 @@ export default function PromotionProcessingPage() {
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                           isFinalized
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                            ? 'bg-primary/15 text-primary border border-primary/30'
                             : 'bg-amber-100 text-amber-800 border border-amber-200'
                         }`}
                       >
@@ -1064,7 +1065,7 @@ export default function PromotionProcessingPage() {
                           Change Decision
                         </button>
                       ) : (
-                        <span className="text-slate-400 text-[11px]">Draft</span>
+                        <span className="text-muted-foreground text-[11px]">Draft</span>
                       )}
                     </td>
                   </tr>
@@ -1073,7 +1074,7 @@ export default function PromotionProcessingPage() {
 
               {filteredDecisions.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-slate-400">
+                  <td colSpan={9} className="py-12 text-center text-muted-foreground">
                     No student promotion records match the selected filters.
                   </td>
                 </tr>
@@ -1084,24 +1085,24 @@ export default function PromotionProcessingPage() {
 
         {/* Pagination Bar */}
         {filteredDecisions.length > 0 && (
-          <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+          <div className="px-5 py-3 border-t border-border bg-muted/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
               <span>Rows per page:</span>
-              <select
+              <AppSelect
                 value={pageSize}
                 onChange={(e) => {
                   const val = e.target.value === 'all' ? 'all' : Number(e.target.value)
                   setPageSize(val)
                   setCurrentPage(1)
                 }}
-                className="px-2 py-1 border border-slate-200 rounded-lg bg-white outline-none font-medium"
+                className="px-2 py-1 border border-border rounded-lg bg-background outline-none font-medium"
               >
                 <option value={25}>25</option>
                 <option value={50}>50</option>
                 <option value={100}>100</option>
                 <option value="all">All ({filteredDecisions.length})</option>
-              </select>
-              <span className="text-slate-400 ml-2">
+              </AppSelect>
+              <span className="text-muted-foreground ml-2">
                 Page {currentPage} of {totalPages}
               </span>
             </div>
@@ -1112,18 +1113,18 @@ export default function PromotionProcessingPage() {
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage <= 1}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  className="px-2.5 py-1 rounded-lg border border-border bg-background text-foreground hover:bg-muted/50 disabled:opacity-40 disabled:cursor-not-allowed transition"
                 >
                   &larr; Prev
                 </button>
-                <span className="px-2 text-slate-500 font-medium">
+                <span className="px-2 text-muted-foreground font-medium">
                   {currentPage} / {totalPages}
                 </span>
                 <button
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage >= totalPages}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                  className="px-2.5 py-1 rounded-lg border border-border bg-background text-foreground hover:bg-muted/50 disabled:opacity-40 disabled:cursor-not-allowed transition"
                 >
                   Next &rarr;
                 </button>

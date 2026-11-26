@@ -78,21 +78,21 @@ export function StudentInviteAcceptPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="text-center text-sm text-slate-500">Validating student invitation...</div>
+      <div className="min-h-screen bg-muted/50 flex items-center justify-center p-4">
+        <div className="text-center text-sm text-muted-foreground">Validating student invitation...</div>
       </div>
     )
   }
 
   if (tokenError) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm max-w-md w-full text-center space-y-4">
+      <div className="min-h-screen bg-muted/50 flex items-center justify-center p-4">
+        <div className="bg-background p-8 rounded-2xl border border-border shadow-sm max-w-md w-full text-center space-y-4">
           <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl font-bold">
             ✕
           </div>
-          <h2 className="text-lg font-bold text-slate-900">Invitation Link Invalid</h2>
-          <p className="text-xs text-slate-500 leading-relaxed">{tokenError}</p>
+          <h2 className="text-lg font-bold text-foreground">Invitation Link Invalid</h2>
+          <p className="text-xs text-muted-foreground leading-relaxed">{tokenError}</p>
           <div className="pt-2">
             <Link
               to="/login"
@@ -108,19 +108,19 @@ export function StudentInviteAcceptPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm max-w-md w-full text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">
+      <div className="min-h-screen bg-muted/50 flex items-center justify-center p-4">
+        <div className="bg-background p-8 rounded-2xl border border-border shadow-sm max-w-md w-full text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-primary/15 text-primary flex items-center justify-center mx-auto text-xl font-bold">
             ✓
           </div>
-          <h2 className="text-lg font-bold text-slate-900">Welcome to School ERP!</h2>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <h2 className="text-lg font-bold text-foreground">Welcome to School ERP!</h2>
+          <p className="text-xs text-muted-foreground leading-relaxed">
             Your student portal login credentials have been created successfully. You can now access your timetable, attendance, and student dossier.
           </p>
           <div className="pt-2">
             <Link
               to="/login"
-              className="inline-block px-5 py-2.5 text-xs font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-xs"
+              className="inline-block px-5 py-2.5 text-xs font-bold bg-primary text-white rounded-lg hover:bg-primary/90 shadow-xs"
             >
               Proceed to Sign In
             </Link>
@@ -131,17 +131,17 @@ export function StudentInviteAcceptPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm max-w-md w-full space-y-6">
+    <div className="min-h-screen bg-muted/50 flex items-center justify-center p-4">
+      <div className="bg-background p-8 rounded-2xl border border-border shadow-sm max-w-md w-full space-y-6">
         <div>
-          <div className="text-xs uppercase font-bold text-indigo-600 tracking-wider mb-1">
+          <div className="text-xs uppercase font-bold text-primary tracking-wider mb-1">
             Student Portal Onboarding
           </div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-foreground">
             Welcome, {tokenInfo?.student_name}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Admission Number: <span className="font-mono font-bold text-indigo-700">{tokenInfo?.admission_number}</span>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Admission Number: <span className="font-mono font-bold text-primary">{tokenInfo?.admission_number}</span>
           </p>
         </div>
 
@@ -153,19 +153,19 @@ export function StudentInviteAcceptPage() {
           )}
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Choose Username *</label>
+            <label className="block font-semibold text-foreground mb-1">Choose Username *</label>
             <input
               type="text"
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="e.g. ishan.bose"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Choose Password *</label>
+            <label className="block font-semibold text-foreground mb-1">Choose Password *</label>
             <input
               type="password"
               required
@@ -173,19 +173,19 @@ export function StudentInviteAcceptPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Confirm Password *</label>
+            <label className="block font-semibold text-foreground mb-1">Confirm Password *</label>
             <input
               type="password"
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter password"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
@@ -193,7 +193,7 @@ export function StudentInviteAcceptPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 text-sm font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition cursor-pointer shadow-xs disabled:opacity-50"
+              className="w-full py-2.5 text-sm font-bold bg-primary text-white rounded-lg hover:bg-primary/90 transition cursor-pointer shadow-xs disabled:opacity-50"
             >
               {submitting ? 'Creating Account...' : 'Complete Registration'}
             </button>

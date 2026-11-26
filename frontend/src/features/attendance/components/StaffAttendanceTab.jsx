@@ -2,10 +2,11 @@ import { useState, useMemo, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import attendanceApi from '../api/attendanceApi'
 import staffApi from '../../staff/api/staffApi'
-import Button from '../../../components/ui/Button'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Button from '@/components/ui/AppButton'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function StaffAttendanceTab() {
   const queryClient = useQueryClient()
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], [])
@@ -168,12 +169,12 @@ export default function StaffAttendanceTab() {
       )}
 
       {/* Controls */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-        <h3 className="text-base font-semibold text-slate-800 mb-4">Select Staff Attendance Date</h3>
+      <div className="bg-background p-5 rounded-xl border border-border shadow-xs">
+        <h3 className="text-base font-semibold text-foreground mb-4">Select Staff Attendance Date</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Date */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Attendance Date
             </label>
             <input
@@ -181,19 +182,19 @@ export default function StaffAttendanceTab() {
               max={todayStr}
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           {/* Department Filter */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Department (Optional Filter)
             </label>
-            <select
+            <AppSelect
               value={selectedDepartmentId}
               onChange={(e) => setSelectedDepartmentId(e.target.value)}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">All Departments</option>
               {departments.map((d) => (
@@ -201,7 +202,7 @@ export default function StaffAttendanceTab() {
                   {d.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
         </div>
 
@@ -241,7 +242,7 @@ export default function StaffAttendanceTab() {
                 type="checkbox"
                 checked={isOverride}
                 onChange={(e) => setIsOverride(e.target.checked)}
-                className="w-4 h-4 rounded text-indigo-600"
+                className="w-4 h-4 rounded text-primary"
               />
               Enable Non-Working Day Override
             </label>
@@ -258,7 +259,7 @@ export default function StaffAttendanceTab() {
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
               placeholder="e.g., Special staff training, sports meet, administrative session..."
-              className="w-full text-sm rounded-lg border border-amber-300 p-2.5 bg-amber-50/50 text-slate-800"
+              className="w-full text-sm rounded-lg border border-amber-300 p-2.5 bg-amber-50/50 text-foreground"
               required
             />
           </div>
@@ -267,22 +268,22 @@ export default function StaffAttendanceTab() {
 
       {/* Roster Area */}
       {isSheetLoading ? (
-        <div className="bg-white p-12 rounded-xl border border-slate-200 text-center text-slate-500">
+        <div className="bg-background p-12 rounded-xl border border-border text-center text-muted-foreground">
           <p className="text-sm">Loading staff roster...</p>
         </div>
       ) : roster.length === 0 ? (
-        <div className="bg-white p-12 rounded-xl border border-slate-200 text-center text-slate-500">
+        <div className="bg-background p-12 rounded-xl border border-border text-center text-muted-foreground">
           <p className="text-base font-medium">No active staff members found.</p>
         </div>
       ) : (
         <form onSubmit={handleSubmitAttempt} className="space-y-4">
           {/* Header Bar */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-background p-4 rounded-xl border border-border shadow-xs flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span
                 className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 ${
                   sheetData?.session_status === 'SUBMITTED'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    ? 'bg-primary/10 text-primary border border-primary/30'
                     : 'bg-amber-50 text-amber-700 border border-amber-200'
                 }`}
               >
@@ -294,9 +295,9 @@ export default function StaffAttendanceTab() {
                 {sheetData?.session_status === 'SUBMITTED' ? 'Submitted' : 'Not Marked'}
               </span>
 
-              <div className="text-xs sm:text-sm text-slate-600 flex flex-wrap gap-2">
-                <span>Active: <strong className="text-slate-900">{roster.length}</strong></span>
-                <span>• Present: <strong className="text-emerald-700">{presentCount}</strong></span>
+              <div className="text-xs sm:text-sm text-muted-foreground flex flex-wrap gap-2">
+                <span>Active: <strong className="text-foreground">{roster.length}</strong></span>
+                <span>• Present: <strong className="text-primary">{presentCount}</strong></span>
                 <span>• Absent: <strong className="text-rose-700">{absentCount}</strong></span>
                 <span>• Half Day: <strong className="text-amber-700">{halfDayCount}</strong></span>
                 <span>• On Leave: <strong className="text-blue-700">{onLeaveCount}</strong></span>
@@ -314,10 +315,10 @@ export default function StaffAttendanceTab() {
           </div>
 
           {/* Table */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="bg-background rounded-xl border border-border shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+              <table className="w-full text-left text-sm text-foreground">
+                <thead className="bg-muted/50 border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="py-3 px-4 w-32">Emp ID</th>
                     <th className="py-3 px-4">Staff Member</th>
@@ -337,29 +338,29 @@ export default function StaffAttendanceTab() {
                           ? 'bg-blue-50/20'
                           : m.status === 'HALF_DAY'
                           ? 'bg-amber-50/20'
-                          : 'hover:bg-slate-50/50'
+                          : 'hover:bg-muted/50'
                       }
                     >
-                      <td className="py-3.5 px-4 font-mono text-xs text-slate-600">
+                      <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground">
                         {m.employee_id}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="font-medium text-slate-900">{m.full_name}</span>
-                        <span className="block text-xs text-slate-400">{m.category_name}</span>
+                        <span className="font-medium text-foreground">{m.full_name}</span>
+                        <span className="block text-xs text-muted-foreground">{m.category_name}</span>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600">
+                      <td className="py-3.5 px-4 text-xs text-muted-foreground">
                         <div>{m.department_name || '—'}</div>
-                        <div className="text-slate-400">{m.designation_name || ''}</div>
+                        <div className="text-muted-foreground">{m.designation_name || ''}</div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100">
+                        <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted">
                           <button
                             type="button"
                             onClick={() => handleStatusChange(m.staff, 'PRESENT')}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                               m.status === 'PRESENT'
-                                ? 'bg-emerald-600 text-white shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-primary text-white shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground'
                             }`}
                           >
                             Present
@@ -370,7 +371,7 @@ export default function StaffAttendanceTab() {
                             className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                               m.status === 'ABSENT'
                                 ? 'bg-rose-600 text-white shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                : 'text-muted-foreground hover:text-foreground'
                             }`}
                           >
                             Absent
@@ -381,7 +382,7 @@ export default function StaffAttendanceTab() {
                             className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                               m.status === 'HALF_DAY'
                                 ? 'bg-amber-500 text-white shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                : 'text-muted-foreground hover:text-foreground'
                             }`}
                           >
                             Half Day
@@ -392,7 +393,7 @@ export default function StaffAttendanceTab() {
                             className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                               m.status === 'ON_LEAVE'
                                 ? 'bg-blue-600 text-white shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                : 'text-muted-foreground hover:text-foreground'
                             }`}
                           >
                             On Leave
@@ -405,7 +406,7 @@ export default function StaffAttendanceTab() {
                           value={m.remarks}
                           onChange={(e) => handleRemarksChange(m.staff, e.target.value)}
                           placeholder="Optional remarks..."
-                          className="w-full text-xs rounded-md border border-slate-200 p-1.5 bg-white text-slate-800 placeholder-slate-400 focus:ring-1 focus:ring-indigo-500 focus:outline-hidden"
+                          className="w-full text-xs rounded-md border border-border p-1.5 bg-background text-foreground placeholder-slate-400 focus:ring-1 focus:ring-ring focus:outline-hidden"
                         />
                       </td>
                     </tr>
@@ -414,8 +415,8 @@ export default function StaffAttendanceTab() {
               </table>
             </div>
 
-            <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-              <span className="text-xs text-slate-500">
+            <div className="p-4 bg-muted/50 border-t border-border flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
                 {sheetData?.session_status === 'SUBMITTED'
                   ? 'Previously submitted. Saving will log audit corrections for modified statuses.'
                   : 'Attendance has not been submitted yet.'}
@@ -435,13 +436,13 @@ export default function StaffAttendanceTab() {
         title="Confirm Staff Attendance Update"
       >
         <div className="space-y-4">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted-foreground">
             Staff attendance for <strong>{selectedDate}</strong> was already submitted.
           </p>
           <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
             <strong>Audit Notice:</strong> Saving changes will log an audit correction for every staff member whose status is altered.
           </div>
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button
               type="button"
               variant="secondary"

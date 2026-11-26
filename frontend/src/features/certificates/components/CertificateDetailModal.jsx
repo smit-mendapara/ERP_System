@@ -60,9 +60,9 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
       {/* Cancel Modal Dialog */}
       {cancelModalOpen && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-            <h4 className="text-base font-bold text-slate-900 mb-1">Cancel Certificate</h4>
-            <p className="text-xs text-slate-500 mb-3">
+          <div className="bg-background rounded-2xl max-w-md w-full p-6 shadow-2xl border border-border">
+            <h4 className="text-base font-bold text-foreground mb-1">Cancel Certificate</h4>
+            <p className="text-xs text-muted-foreground mb-3">
               This permanently cancels {cert?.number} and flags it on the verification portal.
             </p>
             {feedback.error && (
@@ -75,14 +75,14 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
               placeholder="Mandatory cancellation reason..."
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
+              className="w-full p-2.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
               required
             />
             <div className="flex justify-end space-x-2 mt-4">
               <button
                 type="button"
                 onClick={() => setCancelModalOpen(false)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800"
+                className="px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
               >
                 Close
               </button>
@@ -102,9 +102,9 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
       {/* Reissue Modal Dialog */}
       {reissueModalOpen && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-            <h4 className="text-base font-bold text-slate-900 mb-1">Re-issue Expired Certificate</h4>
-            <p className="text-xs text-slate-500 mb-3">
+          <div className="bg-background rounded-2xl max-w-md w-full p-6 shadow-2xl border border-border">
+            <h4 className="text-base font-bold text-foreground mb-1">Re-issue Expired Certificate</h4>
+            <p className="text-xs text-muted-foreground mb-3">
               Issues a fresh certificate linked to {cert?.number} with a new sequential number.
             </p>
             {feedback.error && (
@@ -116,7 +116,7 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
               <button
                 type="button"
                 onClick={() => setReissueModalOpen(false)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800"
+                className="px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
               >
                 Close
               </button>
@@ -124,7 +124,7 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
                 type="button"
                 disabled={reissueMutation.isLoading}
                 onClick={() => reissueMutation.mutate(reissueInputs)}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition"
+                className="px-4 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-xl transition"
               >
                 {reissueMutation.isLoading ? 'Processing...' : 'Confirm Re-issue'}
               </button>

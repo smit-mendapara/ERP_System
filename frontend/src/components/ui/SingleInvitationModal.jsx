@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import Modal from './Modal'
-import Button from './Button'
-import Badge from './Badge'
+import { AppModal } from '@/components/ui/AppModal'
+import { AppButton } from '@/components/ui/AppButton'
+import { AppBadge } from '@/components/ui/AppBadge'
+import { Input } from '@/components/ui/input'
 
 export default function SingleInvitationModal({
   isOpen,
@@ -50,29 +51,29 @@ export default function SingleInvitationModal({
   const getStatusBadge = (st) => {
     switch (st) {
       case 'ACCEPTED':
-        return <Badge variant="success">Accepted</Badge>
+        return <AppBadge variant="success">Accepted</AppBadge>
       case 'PENDING':
-        return <Badge variant="warning">Pending (24h validity)</Badge>
+        return <AppBadge variant="warning">Pending (24h validity)</AppBadge>
       case 'EXPIRED':
-        return <Badge variant="danger">Expired</Badge>
+        return <AppBadge variant="danger">Expired</AppBadge>
       case 'REVOKED':
-        return <Badge variant="neutral">Revoked</Badge>
+        return <AppBadge variant="neutral">Revoked</AppBadge>
       default:
-        return <Badge variant="neutral">{st}</Badge>
+        return <AppBadge variant="neutral">{st}</AppBadge>
     }
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} size="md">
+    <AppModal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
       <div className="space-y-4">
         {personName && (
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex items-center justify-between">
+          <div className="bg-muted/50 p-3 rounded-lg border border-border flex items-center justify-between">
             <div>
-              <p className="text-xs text-slate-500 uppercase font-semibold">{personLabel}</p>
-              <p className="text-sm font-medium text-slate-900">{personName}</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold">{personLabel}</p>
+              <p className="text-sm font-medium text-foreground">{personName}</p>
             </div>
             {identifier && (
-              <span className="font-mono text-xs px-2 py-1 bg-white border border-slate-200 rounded text-slate-700">
+              <span className="font-mono text-xs px-2 py-1 bg-background border border-border rounded text-foreground">
                 {identifier}
               </span>
             )}
@@ -80,52 +81,52 @@ export default function SingleInvitationModal({
         )}
 
         <div className="flex items-center justify-between">
-          <span className="text-sm text-slate-600 font-medium">Status:</span>
+          <span className="text-sm text-muted-foreground font-medium">Status:</span>
           {getStatusBadge(status)}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">
             Single-Use Registration Link
           </label>
           <div className="flex items-center gap-2">
-            <input
+            <Input
               type="text"
               readOnly
               value={fullUrl}
               onClick={(e) => e.target.select()}
-              className="w-full text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-800 select-all focus:outline-hidden"
+              className="w-full text-xs font-mono bg-muted/50 rounded-md select-all"
             />
-            <Button
+            <AppButton
               type="button"
               variant={copied ? 'success' : 'secondary'}
               onClick={handleCopy}
               className="shrink-0"
             >
               {copied ? 'Copied!' : 'Copy'}
-            </Button>
+            </AppButton>
           </div>
-          <p className="mt-1.5 text-xs text-slate-500">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             Share this secure link directly. It expires in 24 hours and can only be used once.
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
           {onRegenerate && status !== 'ACCEPTED' && (
-            <Button
+            <AppButton
               type="button"
               variant="secondary"
               onClick={handleRegenerateClick}
               disabled={regenerating}
             >
               {regenerating ? 'Regenerating...' : 'Regenerate Link'}
-            </Button>
+            </AppButton>
           )}
-          <Button type="button" onClick={onClose}>
+          <AppButton type="button" onClick={onClose}>
             Done
-          </Button>
+          </AppButton>
         </div>
       </div>
-    </Modal>
+    </AppModal>
   )
 }

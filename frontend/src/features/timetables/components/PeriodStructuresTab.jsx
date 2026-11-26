@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { timetablesApi } from '../api/timetablesApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function PeriodStructuresTab() {
   const [academicYears, setAcademicYears] = useState([])
   const [selectedYearId, setSelectedYearId] = useState('')
@@ -165,15 +166,15 @@ export default function PeriodStructuresTab() {
   return (
     <div className="space-y-6">
       {/* Top Header & Year Selector */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-background p-5 rounded-xl border border-border shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="w-full sm:w-72">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
             Academic Year
           </label>
-          <select
+          <AppSelect
             value={selectedYearId}
             onChange={(e) => setSelectedYearId(e.target.value)}
-            className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             {academicYears.length === 0 && <option value="">Loading academic years...</option>}
             {academicYears.map((y) => (
@@ -181,7 +182,7 @@ export default function PeriodStructuresTab() {
                 {y.name} {y.is_active ? '(Active)' : ''}
               </option>
             ))}
-          </select>
+          </AppSelect>
         </div>
 
         <button
@@ -190,7 +191,7 @@ export default function PeriodStructuresTab() {
             setStructureForm({ name: '', is_default: false })
             setIsStructureModalOpen(true)
           }}
-          className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition inline-flex items-center gap-2 cursor-pointer"
+          className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-xs transition inline-flex items-center gap-2 cursor-pointer"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -200,30 +201,30 @@ export default function PeriodStructuresTab() {
       </div>
 
       {statusMessage && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800 flex items-center justify-between">
+        <div className="p-4 bg-primary/10 border border-primary/30 rounded-xl text-xs font-semibold text-primary flex items-center justify-between">
           <span>{statusMessage}</span>
-          <button onClick={() => setStatusMessage(null)} className="text-emerald-600 font-bold ml-2 cursor-pointer">✕</button>
+          <button onClick={() => setStatusMessage(null)} className="text-primary font-bold ml-2 cursor-pointer">✕</button>
         </div>
       )}
       {errorMessage && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-xs font-semibold text-red-800 flex items-center justify-between">
+        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-red-800 flex items-center justify-between">
           <span>{errorMessage}</span>
-          <button onClick={() => setErrorMessage(null)} className="text-red-600 font-bold ml-2 cursor-pointer">✕</button>
+          <button onClick={() => setErrorMessage(null)} className="text-destructive font-bold ml-2 cursor-pointer">✕</button>
         </div>
       )}
 
       {/* Main Split Layout: Structure List vs Periods Detail */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Structures List */}
-        <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/50">
-            <h3 className="text-sm font-semibold text-slate-800">Period Structures</h3>
-            <p className="text-xs text-slate-500">Configured schedules for this academic year</p>
+        <div className="bg-background rounded-xl shadow-xs border border-border overflow-hidden">
+          <div className="px-5 py-4 border-b border-border bg-muted/50">
+            <h3 className="text-sm font-semibold text-foreground">Period Structures</h3>
+            <p className="text-xs text-muted-foreground">Configured schedules for this academic year</p>
           </div>
 
           <div className="divide-y divide-slate-100">
             {structures.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400">
+              <div className="p-8 text-center text-xs text-muted-foreground">
                 No period structures found. Create one to get started.
               </div>
             ) : (
@@ -233,19 +234,19 @@ export default function PeriodStructuresTab() {
                   onClick={() => setSelectedStructure(s)}
                   className={`p-4 cursor-pointer transition ${
                     selectedStructure?.id === s.id
-                      ? 'bg-indigo-50/75 border-l-4 border-indigo-600'
-                      : 'hover:bg-slate-50 border-l-4 border-transparent'
+                      ? 'bg-primary/10/75 border-l-4 border-primary'
+                      : 'hover:bg-muted/50 border-l-4 border-transparent'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-semibold text-slate-900">{s.name}</h4>
+                    <h4 className="text-sm font-semibold text-foreground">{s.name}</h4>
                     {s.is_default && (
-                      <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-semibold text-primary bg-primary/15 px-2 py-0.5 rounded-full">
                         Default
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-slate-500 mt-1">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
                     <span>{s.periods?.length || 0} periods</span>
                     <span>•</span>
                     <span>{s.applicable_classes_details?.length || 0} assigned classes</span>
@@ -259,25 +260,25 @@ export default function PeriodStructuresTab() {
         {/* Right Column: Periods in Selected Structure */}
         <div className="lg:col-span-2 space-y-4">
           {selectedStructure ? (
-            <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-background rounded-xl shadow-xs border border-border overflow-hidden">
+              <div className="px-6 py-4 border-b border-border bg-muted/50 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                  <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
                     {selectedStructure.name}
                     {selectedStructure.is_default && (
-                      <span className="text-xs font-semibold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-semibold text-primary bg-primary/15 px-2.5 py-0.5 rounded-full">
                         Default for Year
                       </span>
                     )}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     Define daily periods, durations, recess, and lunch breaks
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={openAddPeriodModal}
-                  className="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg transition flex items-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -289,7 +290,7 @@ export default function PeriodStructuresTab() {
               {/* Periods Table */}
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider border-b border-slate-200">
+                  <thead className="bg-muted/50 text-muted-foreground font-semibold uppercase tracking-wider border-b border-border">
                     <tr>
                       <th className="py-2.5 px-4 w-12 text-center">#</th>
                       <th className="py-2.5 px-4">Period Name</th>
@@ -301,24 +302,24 @@ export default function PeriodStructuresTab() {
                   <tbody className="divide-y divide-slate-100">
                     {(!selectedStructure.periods || selectedStructure.periods.length === 0) ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-slate-400">
+                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
                           No periods defined yet. Click "Add Period / Break" to build the daily sequence.
                         </td>
                       </tr>
                     ) : (
                       selectedStructure.periods.map((p) => (
-                        <tr key={p.id} className="hover:bg-slate-50 transition">
-                          <td className="py-3 px-4 text-center font-semibold text-slate-500">
+                        <tr key={p.id} className="hover:bg-muted/50 transition">
+                          <td className="py-3 px-4 text-center font-semibold text-muted-foreground">
                             {p.period_number}
                           </td>
-                          <td className="py-3 px-4 font-semibold text-slate-800">
+                          <td className="py-3 px-4 font-semibold text-foreground">
                             {p.name}
                           </td>
                           <td className="py-3 px-4">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
                                 p.period_type === 'TEACHING'
-                                  ? 'text-indigo-700 bg-indigo-50 border border-indigo-200'
+                                  ? 'text-primary bg-primary/10 border border-primary/30'
                                   : p.period_type === 'BREAK'
                                   ? 'text-amber-700 bg-amber-50 border border-amber-200'
                                   : p.period_type === 'LUNCH'
@@ -329,21 +330,21 @@ export default function PeriodStructuresTab() {
                               {p.period_type_display || p.period_type}
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-mono text-slate-600">
+                          <td className="py-3 px-4 font-mono text-muted-foreground">
                             {p.start_time} - {p.end_time}
                           </td>
                           <td className="py-3 px-4 text-right space-x-2">
                             <button
                               type="button"
                               onClick={() => openEditPeriodModal(p)}
-                              className="text-indigo-600 hover:text-indigo-900 font-semibold cursor-pointer"
+                              className="text-primary hover:text-primary font-semibold cursor-pointer"
                             >
                               Edit
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeletePeriod(p.id)}
-                              className="text-red-500 hover:text-red-700 font-semibold cursor-pointer"
+                              className="text-destructive hover:text-destructive font-semibold cursor-pointer"
                             >
                               Delete
                             </button>
@@ -356,7 +357,7 @@ export default function PeriodStructuresTab() {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-dashed border-slate-200 p-12 text-center text-slate-400">
+            <div className="bg-background rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground">
               Select or create a period structure on the left.
             </div>
           )}
@@ -365,13 +366,13 @@ export default function PeriodStructuresTab() {
 
       {/* Structure Modal */}
       {isStructureModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden p-6 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Create Period Structure</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="bg-background rounded-xl shadow-xl border border-border max-w-md w-full overflow-hidden p-6 space-y-4">
+            <h3 className="text-lg font-bold text-foreground">Create Period Structure</h3>
             <form onSubmit={handleCreateStructure} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Structure Name <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                  Structure Name <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="text"
@@ -379,31 +380,31 @@ export default function PeriodStructuresTab() {
                   placeholder="e.g. Standard High School Schedule"
                   value={structureForm.name}
                   onChange={(e) => setStructureForm({ ...structureForm, name: e.target.value })}
-                  className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                 />
               </div>
 
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
                 <input
                   type="checkbox"
                   checked={structureForm.is_default}
                   onChange={(e) => setStructureForm({ ...structureForm, is_default: e.target.checked })}
-                  className="rounded text-indigo-600"
+                  className="rounded text-primary"
                 />
                 Set as default structure for this academic year
               </label>
 
-              <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+              <div className="pt-3 border-t border-border flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsStructureModalOpen(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-sm font-semibold text-muted-foreground bg-muted hover:bg-muted rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs cursor-pointer"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-xs cursor-pointer"
                 >
                   Create
                 </button>
@@ -415,16 +416,16 @@ export default function PeriodStructuresTab() {
 
       {/* Period Modal */}
       {isPeriodModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden p-6 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="bg-background rounded-xl shadow-xl border border-border max-w-md w-full overflow-hidden p-6 space-y-4">
+            <h3 className="text-lg font-bold text-foreground">
               {editingPeriod ? 'Edit Period Slot' : 'Add Period Slot'}
             </h3>
             <form onSubmit={handleSavePeriod} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Order Number <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Order Number <span className="text-destructive">*</span>
                   </label>
                   <input
                     type="number"
@@ -432,30 +433,30 @@ export default function PeriodStructuresTab() {
                     required
                     value={periodForm.period_number}
                     onChange={(e) => setPeriodForm({ ...periodForm, period_number: e.target.value })}
-                    className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                    className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                     Period Type
                   </label>
-                  <select
+                  <AppSelect
                     value={periodForm.period_type}
                     onChange={(e) => setPeriodForm({ ...periodForm, period_type: e.target.value })}
-                    className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                    className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                   >
                     <option value="TEACHING">Teaching Period</option>
                     <option value="BREAK">Recess / Break</option>
                     <option value="LUNCH">Lunch Break</option>
                     <option value="ASSEMBLY">Morning Assembly</option>
-                  </select>
+                  </AppSelect>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Display Label <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                  Display Label <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="text"
@@ -463,49 +464,49 @@ export default function PeriodStructuresTab() {
                   placeholder="e.g. Period 1, Morning Break"
                   value={periodForm.name}
                   onChange={(e) => setPeriodForm({ ...periodForm, name: e.target.value })}
-                  className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Start Time <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Start Time <span className="text-destructive">*</span>
                   </label>
                   <input
                     type="time"
                     required
                     value={periodForm.start_time}
                     onChange={(e) => setPeriodForm({ ...periodForm, start_time: e.target.value })}
-                    className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                    className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                    End Time <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    End Time <span className="text-destructive">*</span>
                   </label>
                   <input
                     type="time"
                     required
                     value={periodForm.end_time}
                     onChange={(e) => setPeriodForm({ ...periodForm, end_time: e.target.value })}
-                    className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                    className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+              <div className="pt-3 border-t border-border flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsPeriodModalOpen(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-sm font-semibold text-muted-foreground bg-muted hover:bg-muted rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs cursor-pointer"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-xs cursor-pointer"
                 >
                   Save Period
                 </button>

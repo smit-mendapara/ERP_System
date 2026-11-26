@@ -67,9 +67,9 @@ export default function CalendarMonthView({
   const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="bg-background rounded-xl border border-border shadow-sm overflow-hidden">
       {/* Header row */}
-      <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold text-slate-600">
+      <div className="grid grid-cols-7 border-b border-border bg-muted/50 text-center text-xs font-semibold text-muted-foreground">
         {dayHeaders.map((dh) => (
           <div key={dh} className="py-2.5">
             {dh}
@@ -89,24 +89,24 @@ export default function CalendarMonthView({
               key={idx}
               className={`p-1.5 min-h-[100px] flex flex-col transition-colors ${
                 !cell.isCurrentMonth
-                  ? 'bg-slate-50/50 text-slate-400'
-                  : 'bg-white text-slate-700 hover:bg-slate-50/30'
+                  ? 'bg-muted/50 text-muted-foreground'
+                  : 'bg-background text-foreground hover:bg-muted/50'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
                 <span
                   className={`text-xs font-medium inline-flex items-center justify-center h-6 w-6 rounded-full ${
                     isToday(cell.date)
-                      ? 'bg-indigo-600 text-white font-bold'
+                      ? 'bg-primary text-white font-bold'
                       : cell.isCurrentMonth
-                      ? 'text-slate-800'
-                      : 'text-slate-400'
+                      ? 'text-foreground'
+                      : 'text-muted-foreground'
                   }`}
                 >
                   {cell.date.getDate()}
                 </span>
                 {cellItems.length > 2 && (
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-[10px] text-muted-foreground font-mono">
                     {cellItems.length}
                   </span>
                 )}
@@ -118,7 +118,7 @@ export default function CalendarMonthView({
                   const isHoliday = item.source === 'holiday'
                   const isCancelled = item.status === 'CANCELLED'
                   const categoryStyle = isCancelled
-                    ? { bg: 'bg-slate-100 text-slate-400 border-slate-200', dot: 'bg-slate-400' }
+                    ? { bg: 'bg-muted text-muted-foreground border-border', dot: 'bg-slate-400' }
                     : CATEGORY_COLORS[item.category] || CATEGORY_COLORS.OTHER
 
                   return (
@@ -147,7 +147,7 @@ export default function CalendarMonthView({
                   <button
                     type="button"
                     onClick={(e) => onItemClick(cellItems[3], e.currentTarget)}
-                    className="text-[10px] text-indigo-600 hover:text-indigo-800 font-medium px-1 block text-left"
+                    className="text-[10px] text-primary hover:text-primary font-medium px-1 block text-left"
                   >
                     +{cellItems.length - 3} more
                   </button>

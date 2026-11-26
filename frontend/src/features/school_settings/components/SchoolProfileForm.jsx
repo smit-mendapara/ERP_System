@@ -4,9 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import schoolSettingsApi from '../api/schoolSettingsApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
 
 const profileSchema = z.object({
   name: z.string().min(2, 'School name must be at least 2 characters'),
@@ -103,7 +103,7 @@ export function SchoolProfileForm() {
   }
 
   if (isLoading) {
-    return <div className="p-8 text-center text-sm text-slate-500">Loading school profile...</div>
+    return <div className="p-8 text-center text-sm text-muted-foreground">Loading school profile...</div>
   }
 
   if (isError) {
@@ -123,22 +123,22 @@ export function SchoolProfileForm() {
       )}
 
       {/* Logo Section */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
-        <div className="h-20 w-20 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-4 rounded-xl bg-muted/50 border border-border">
+        <div className="h-20 w-20 rounded-xl bg-background border border-border flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
           {logoPreview ? (
             <img src={logoPreview} alt="School Logo" className="h-full w-full object-contain p-1" />
           ) : (
-            <span className="text-xs font-semibold text-slate-400">No Logo</span>
+            <span className="text-xs font-semibold text-muted-foreground">No Logo</span>
           )}
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700">Official School Logo</label>
-          <p className="text-xs text-slate-500 mt-0.5">Upload a PNG, JPG, or WebP image up to 2 MB.</p>
+          <label className="block text-sm font-medium text-foreground">Official School Logo</label>
+          <p className="text-xs text-muted-foreground mt-0.5">Upload a PNG, JPG, or WebP image up to 2 MB.</p>
           <input
             type="file"
             accept=".png,.jpg,.jpeg,.webp"
             onChange={handleLogoChange}
-            className="mt-2 block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition cursor-pointer"
+            className="mt-2 block w-full text-xs text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15 transition cursor-pointer"
           />
         </div>
       </div>
@@ -180,26 +180,26 @@ export function SchoolProfileForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           Campus Address <span className="text-rose-500">*</span>
         </label>
         <textarea
           rows={3}
           {...register('address')}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-200 transition shadow-xs"
+          className="w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-indigo-200 transition shadow-xs"
           placeholder="Street, City, Postal Code"
         />
         {errors.address && <p className="mt-1 text-xs text-rose-600">{errors.address.message}</p>}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           Description / Mission Statement
         </label>
         <textarea
           rows={2}
           {...register('description')}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-200 transition shadow-xs"
+          className="w-full rounded-lg border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-indigo-200 transition shadow-xs"
           placeholder="Brief institutional overview or motto..."
         />
       </div>

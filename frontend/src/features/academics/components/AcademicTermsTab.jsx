@@ -4,11 +4,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import academicsApi from '../api/academicsApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 const termSchema = z.object({
   name: z.string().min(2, 'Term name is required (e.g. Term 1, Semester 1)'),
   start_date: z.string().min(10, 'Start date is required'),
@@ -108,23 +109,23 @@ export function AcademicTermsTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">Academic Terms</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h3 className="text-base font-semibold text-foreground">Academic Terms</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Configure examination or semester terms within an academic year.
           </p>
         </div>
         <div className="flex items-center space-x-3">
-          <select
+          <AppSelect
             value={selectedYearId}
             onChange={(e) => setSelectedYearId(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-hidden"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground shadow-xs focus:border-primary focus:outline-hidden"
           >
             {years.map((y) => (
               <option key={y.id} value={y.id}>
                 {y.name} {y.is_active ? '(Active)' : ''}
               </option>
             ))}
-          </select>
+          </AppSelect>
           <Button onClick={() => setIsModalOpen(true)} disabled={!selectedYearId}>
             + Add Term
           </Button>
@@ -140,20 +141,20 @@ export function AcademicTermsTab() {
       {!selectedYearId ? (
         <Alert type="info">Please create an Academic Year first to manage its terms.</Alert>
       ) : isLoading ? (
-        <div className="p-8 text-center text-sm text-slate-500">Loading terms...</div>
+        <div className="p-8 text-center text-sm text-muted-foreground">Loading terms...</div>
       ) : isError ? (
         <Alert type="error" title="Error Loading Terms">
           {error?.response?.data?.detail || 'Could not retrieve terms.'}
         </Alert>
       ) : terms.length === 0 ? (
-        <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-xl">
-          <p className="text-sm font-medium text-slate-700">No terms defined for {selectedYear?.name}.</p>
-          <p className="text-xs text-slate-500 mt-1">Add terms such as Term 1, Term 2, or Semesters.</p>
+        <div className="p-12 text-center border-2 border-dashed border-border rounded-xl">
+          <p className="text-sm font-medium text-foreground">No terms defined for {selectedYear?.name}.</p>
+          <p className="text-xs text-muted-foreground mt-1">Add terms such as Term 1, Term 2, or Semesters.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-xs">
+        <div className="overflow-x-auto border border-border rounded-xl bg-background shadow-xs">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+            <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Term Name</th>
@@ -164,11 +165,11 @@ export function AcademicTermsTab() {
             </thead>
             <tbody className="divide-y divide-slate-200">
               {terms.map((term) => (
-                <tr key={term.id} className="hover:bg-slate-50/50 transition">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">{term.display_order}</td>
-                  <td className="px-4 py-3 font-semibold text-slate-900">{term.name}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{term.start_date}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{term.end_date}</td>
+                <tr key={term.id} className="hover:bg-muted/50 transition">
+                  <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{term.display_order}</td>
+                  <td className="px-4 py-3 font-semibold text-foreground">{term.name}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{term.start_date}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{term.end_date}</td>
                   <td className="px-4 py-3 text-right">
                     <Button
                       size="sm"
@@ -224,12 +225,12 @@ export function AcademicTermsTab() {
           />
 
           {selectedYear && (
-            <div className="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <div className="text-xs text-muted-foreground bg-muted/50 p-2.5 rounded-lg border border-border">
               Parent Year Range: <strong>{selectedYear.start_date}</strong> to <strong>{selectedYear.end_date}</strong>
             </div>
           )}
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-border">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>

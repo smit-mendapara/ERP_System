@@ -19,13 +19,13 @@ export function AcademicManagementPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Academic Hierarchy Management</h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Academic Hierarchy Management</h1>
+        <p className="text-sm text-muted-foreground mt-1">
           Configure academic year sessions, examination terms, grade standards, section allocations, and subject curriculum.
         </p>
       </div>
 
-      <div className="border-b border-slate-200">
+      <div className="border-b border-border">
         <nav className="flex space-x-6 overflow-x-auto" aria-label="Tabs">
           {tabs.map((tab) => (
             <button
@@ -33,8 +33,8 @@ export function AcademicManagementPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-indigo-600 text-indigo-600 font-semibold'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  ? 'border-primary text-primary font-semibold'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
               {tab.label}
@@ -43,7 +43,7 @@ export function AcademicManagementPage() {
         </nav>
       </div>
 
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+      <div className="bg-background p-6 rounded-xl border border-border shadow-xs">
         {activeTab === 'years' && <AcademicYearsTab />}
         {activeTab === 'terms' && <AcademicTermsTab />}
         {activeTab === 'classes' && <ClassGradesTab />}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { schoolSettingsApi } from '../api/schoolSettingsApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export function AdmissionNumberConfigForm() {
   const queryClient = useQueryClient()
   const [prefix, setPrefix] = useState('STU')
@@ -56,7 +57,7 @@ export function AdmissionNumberConfigForm() {
   const livePreview = `${prefix.trim().toUpperCase() || 'STU'}2026${sampleSeq}`
 
   if (isLoading) {
-    return <div className="p-8 text-center text-slate-500">Loading configuration...</div>
+    return <div className="p-8 text-center text-muted-foreground">Loading configuration...</div>
   }
 
   if (isError) {
@@ -66,15 +67,15 @@ export function AdmissionNumberConfigForm() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Admission Number Configuration</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-lg font-semibold text-foreground">Admission Number Configuration</h2>
+        <p className="text-sm text-muted-foreground mt-1">
           Configure the automated sequential admission number format assigned to newly admitted students.
-          Format: <span className="font-mono font-medium text-slate-800">{`{PREFIX}{YEAR}{SEQUENCE}`}</span>.
+          Format: <span className="font-mono font-medium text-foreground">{`{PREFIX}{YEAR}{SEQUENCE}`}</span>.
         </p>
       </div>
 
       {successMsg && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm">
+        <div className="p-3 bg-primary/10 border border-primary/30 text-primary rounded-lg text-sm">
           {successMsg}
         </div>
       )}
@@ -87,7 +88,7 @@ export function AdmissionNumberConfigForm() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Admission Number Prefix <span className="text-rose-500">*</span>
           </label>
           <input
@@ -96,40 +97,40 @@ export function AdmissionNumberConfigForm() {
             onChange={(e) => setPrefix(e.target.value.toUpperCase())}
             maxLength={16}
             required
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            className="w-full px-3 py-2 border border-border rounded-lg font-mono text-sm focus:ring-2 focus:ring-ring focus:outline-none"
             placeholder="e.g. STU or DPS"
           />
-          <p className="text-xs text-slate-400 mt-1">Letters and digits only (uppercase).</p>
+          <p className="text-xs text-muted-foreground mt-1">Letters and digits only (uppercase).</p>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Sequence Digits (Zero Padding) <span className="text-rose-500">*</span>
           </label>
-          <select
+          <AppSelect
             value={sequenceLength}
             onChange={(e) => setSequenceLength(Number(e.target.value))}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-ring focus:outline-none"
           >
             <option value={3}>3 digits (e.g. 001)</option>
             <option value={4}>4 digits (e.g. 0001) - Recommended</option>
             <option value={5}>5 digits (e.g. 00001)</option>
             <option value={6}>6 digits (e.g. 000001)</option>
-          </select>
-          <p className="text-xs text-slate-400 mt-1">
+          </AppSelect>
+          <p className="text-xs text-muted-foreground mt-1">
             Each academic session starts independently at sequence 1.
           </p>
         </div>
 
         {/* Live Preview Card */}
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+        <div className="bg-muted/50 border border-border rounded-xl p-4">
+          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
             Sample Generated Admission Number
           </div>
-          <div className="text-2xl font-mono font-bold text-indigo-600">
+          <div className="text-2xl font-mono font-bold text-primary">
             {livePreview}
           </div>
-          <p className="text-xs text-slate-500 mt-2">
+          <p className="text-xs text-muted-foreground mt-2">
             The year component is dynamically retrieved from the selected Academic Year's starting calendar year.
           </p>
         </div>
@@ -137,7 +138,7 @@ export function AdmissionNumberConfigForm() {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition cursor-pointer disabled:opacity-50"
+          className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-medium transition cursor-pointer disabled:opacity-50"
         >
           {mutation.isPending ? 'Saving...' : 'Save Configuration'}
         </button>

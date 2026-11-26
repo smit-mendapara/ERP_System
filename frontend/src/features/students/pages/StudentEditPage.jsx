@@ -5,10 +5,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import studentsApi from '../api/studentsApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
 
+import AppSelect from '@/components/ui/AppSelect'
 const studentEditSchema = z.object({
   first_name: z.string().min(1, 'First name is required'),
   middle_name: z.string().optional(),
@@ -97,8 +98,8 @@ export function StudentEditPage() {
 
   if (isLoading) {
     return (
-      <div className="py-20 text-center text-sm text-slate-500">
-        <div className="h-8 w-8 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
+      <div className="py-20 text-center text-sm text-muted-foreground">
+        <div className="h-8 w-8 border-3 border-primary/30 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
         Loading profile editor...
       </div>
     )
@@ -107,21 +108,21 @@ export function StudentEditPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Breadcrumb */}
-      <div className="flex items-center space-x-2 text-sm text-slate-500">
-        <Link to="/students" className="hover:text-indigo-600 transition">
+      <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+        <Link to="/students" className="hover:text-primary transition">
           Students
         </Link>
         <span>/</span>
-        <Link to={`/students/${id}`} className="hover:text-indigo-600 transition">
+        <Link to={`/students/${id}`} className="hover:text-primary transition">
           {student?.full_name}
         </Link>
         <span>/</span>
-        <span className="font-semibold text-slate-900">Edit Profile</span>
+        <span className="font-semibold text-foreground">Edit Profile</span>
       </div>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Student Profile</h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Edit Student Profile</h1>
+        <p className="text-sm text-muted-foreground mt-1">
           Update personal attributes, address records, and contact details. Historical enrolments are preserved.
         </p>
       </div>
@@ -133,22 +134,22 @@ export function StudentEditPage() {
       )}
 
       {/* Admission Number Immutability Callout */}
-      <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between text-xs">
+      <div className="p-4 bg-muted/50 border border-border rounded-2xl flex items-center justify-between text-xs">
         <div className="flex items-center space-x-2">
-          <span className="font-semibold text-slate-600">Admission Number:</span>
-          <span className="font-mono font-bold text-slate-900 bg-white px-2.5 py-1 rounded border border-slate-200">
+          <span className="font-semibold text-muted-foreground">Admission Number:</span>
+          <span className="font-mono font-bold text-foreground bg-background px-2.5 py-1 rounded border border-border">
             {student?.admission_number}
           </span>
         </div>
-        <span className="text-slate-400 italic">
+        <span className="text-muted-foreground italic">
           Permanent institutional admission identifier cannot be altered via profile edits.
         </span>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Personal Details */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
-          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-5">
+          <h2 className="text-base font-bold text-foreground border-b border-border pb-3">
             Personal Information
           </h2>
 
@@ -178,21 +179,21 @@ export function StudentEditPage() {
               {...register('date_of_birth')}
             />
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Gender *</label>
-              <select
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              <label className="block text-sm font-medium text-foreground mb-1">Gender *</label>
+              <AppSelect
+                className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring"
                 {...register('gender')}
               >
                 <option value="NOT_SPECIFIED">Not Specified</option>
                 <option value="MALE">Male</option>
                 <option value="FEMALE">Female</option>
                 <option value="OTHER">Other</option>
-              </select>
+              </AppSelect>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Blood Group</label>
-              <select
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              <label className="block text-sm font-medium text-foreground mb-1">Blood Group</label>
+              <AppSelect
+                className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring"
                 {...register('blood_group')}
               >
                 <option value="UNKNOWN">Unknown / Not Tested</option>
@@ -204,7 +205,7 @@ export function StudentEditPage() {
                 <option value="AB-">AB-</option>
                 <option value="O+">O+</option>
                 <option value="O-">O-</option>
-              </select>
+              </AppSelect>
             </div>
           </div>
 
@@ -223,21 +224,21 @@ export function StudentEditPage() {
           </div>
 
           <div className="pt-2">
-            <label className="block text-sm font-medium text-slate-700 mb-1">Account Lifecycle Status</label>
-            <select
-              className="w-full sm:w-60 px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            <label className="block text-sm font-medium text-foreground mb-1">Account Lifecycle Status</label>
+            <AppSelect
+              className="w-full sm:w-60 px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-ring"
               {...register('status')}
             >
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive (Deactivated)</option>
               <option value="GRADUATED">Graduated</option>
-            </select>
+            </AppSelect>
           </div>
         </div>
 
         {/* Address and Emergency Contact */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
-          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-5">
+          <h2 className="text-base font-bold text-foreground border-b border-border pb-3">
             Address & Emergency Contact
           </h2>
 
@@ -252,7 +253,7 @@ export function StudentEditPage() {
             <Input label="Postal Code" {...register('postal_code')} />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border">
             <Input label="Emergency Contact Name" {...register('emergency_contact_name')} />
             <Input label="Emergency Contact Phone" {...register('emergency_contact_number')} />
           </div>
@@ -262,7 +263,7 @@ export function StudentEditPage() {
         <div className="flex items-center justify-end space-x-3 pt-4">
           <Link
             to={`/students/${id}`}
-            className="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-muted/50 transition"
           >
             Cancel
           </Link>

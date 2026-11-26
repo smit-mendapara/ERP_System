@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { timetablesApi } from '../api/timetablesApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function CopyTimetableModal({
   isOpen,
   onClose,
@@ -145,7 +146,7 @@ export default function CopyTimetableModal({
     switch (status) {
       case 'VALID':
         return (
-          <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+          <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/30">
             Ready
           </span>
         )
@@ -161,7 +162,7 @@ export default function CopyTimetableModal({
       case 'PERIOD_MISMATCH':
       default:
         return (
-          <span className="text-[11px] font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-md border border-red-200" title={msg}>
+          <span className="text-[11px] font-semibold text-destructive bg-destructive/10 px-2 py-0.5 rounded-md border border-destructive/30" title={msg}>
             {status.replace(/_/g, ' ')}
           </span>
         )
@@ -169,19 +170,19 @@ export default function CopyTimetableModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="bg-background rounded-xl shadow-xl border border-border max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-muted/50 shrink-0">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Copy Timetable</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Source: <strong className="text-slate-800">{sourceSectionName}</strong>
+            <h3 className="text-lg font-bold text-foreground">Copy Timetable</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Source: <strong className="text-foreground">{sourceSectionName}</strong>
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200/50 transition cursor-pointer"
+            className="text-muted-foreground hover:text-muted-foreground p-1.5 rounded-lg hover:bg-muted/50 transition cursor-pointer"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -192,60 +193,60 @@ export default function CopyTimetableModal({
         {/* Body */}
         <div className="p-6 space-y-5 overflow-y-auto grow">
           {errorMessage && (
-            <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs font-semibold text-red-700">
+            <div className="p-3.5 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-destructive">
               {errorMessage}
             </div>
           )}
 
           {/* Target Section Selectors */}
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="bg-muted/50 p-4 rounded-xl border border-border space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Select Target Destination
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                   Target Academic Year
                 </label>
-                <select
+                <AppSelect
                   value={targetYearId}
                   onChange={(e) => setTargetYearId(e.target.value)}
-                  className="w-full text-sm rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full text-sm rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                 >
                   {academicYears.map((y) => (
                     <option key={y.id} value={y.id}>
                       {y.name} {y.is_active ? '(Active)' : ''}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                   Target Class
                 </label>
-                <select
+                <AppSelect
                   value={targetClassId}
                   onChange={(e) => setTargetClassId(e.target.value)}
-                  className="w-full text-sm rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full text-sm rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
                 >
                   {targetClasses.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.class_grade_name || c.name}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                   Target Section
                 </label>
-                <select
+                <AppSelect
                   value={targetSectionId}
                   onChange={(e) => setTargetSectionId(e.target.value)}
                   disabled={targetSections.length === 0}
-                  className="w-full text-sm rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden disabled:bg-slate-100"
+                  className="w-full text-sm rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden disabled:bg-muted"
                 >
                   {targetSections.length === 0 && <option value="">No eligible sections</option>}
                   {targetSections.map((s) => (
@@ -253,7 +254,7 @@ export default function CopyTimetableModal({
                       Section {s.name}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
             </div>
 
@@ -262,7 +263,7 @@ export default function CopyTimetableModal({
                 type="button"
                 onClick={handlePreview}
                 disabled={!targetSectionId || loadingPreview}
-                className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary/90 disabled:opacity-50 rounded-lg shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {loadingPreview ? 'Analyzing Conflicts...' : 'Preview Copy & Conflicts'}
               </button>
@@ -274,33 +275,33 @@ export default function CopyTimetableModal({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-semibold text-slate-800">
+                  <span className="text-xs font-semibold text-foreground">
                     Preview Entries ({previewData.preview_items?.length || 0})
                   </span>
-                  <span className="text-xs text-emerald-700 font-semibold">
+                  <span className="text-xs text-primary font-semibold">
                     ✓ {previewData.valid_count} ready
                   </span>
                   {previewData.conflict_count > 0 && (
-                    <span className="text-xs text-red-600 font-semibold">
+                    <span className="text-xs text-destructive font-semibold">
                       ⚠ {previewData.conflict_count} with conflicts
                     </span>
                   )}
                 </div>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
                   <input
                     type="checkbox"
                     checked={overwrite}
                     onChange={(e) => setOverwrite(e.target.checked)}
-                    className="rounded text-indigo-600 focus:ring-indigo-500"
+                    className="rounded text-primary focus:ring-ring"
                   />
                   Overwrite existing occupied slots
                 </label>
               </div>
 
-              <div className="border border-slate-200 rounded-lg overflow-hidden max-h-64 overflow-y-auto">
+              <div className="border border-border rounded-lg overflow-hidden max-h-64 overflow-y-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider sticky top-0 border-b border-slate-200">
+                  <thead className="bg-muted/50 text-muted-foreground font-semibold uppercase tracking-wider sticky top-0 border-b border-border">
                     <tr>
                       <th className="py-2.5 px-3 w-10 text-center">Select</th>
                       <th className="py-2.5 px-3">Slot</th>
@@ -313,7 +314,7 @@ export default function CopyTimetableModal({
                     {previewData.preview_items.map((item, idx) => (
                       <tr
                         key={idx}
-                        className={!item.can_copy ? 'bg-red-50/40 text-slate-500' : 'hover:bg-slate-50'}
+                        className={!item.can_copy ? 'bg-destructive/10/40 text-muted-foreground' : 'hover:bg-muted/50'}
                       >
                         <td className="py-2.5 px-3 text-center">
                           <input
@@ -321,22 +322,22 @@ export default function CopyTimetableModal({
                             checked={Boolean(selectedItems[idx])}
                             disabled={!item.can_copy}
                             onChange={() => toggleSelect(idx)}
-                            className="rounded text-indigo-600 focus:ring-indigo-500 disabled:opacity-30 cursor-pointer"
+                            className="rounded text-primary focus:ring-ring disabled:opacity-30 cursor-pointer"
                           />
                         </td>
                         <td className="py-2.5 px-3 font-medium">
                           {item.day_name} - {item.source_period_name}
                         </td>
-                        <td className="py-2.5 px-3 font-semibold text-slate-800">
+                        <td className="py-2.5 px-3 font-semibold text-foreground">
                           {item.subject_code} ({item.subject_name})
                         </td>
                         <td className="py-2.5 px-3">
-                          {item.target_teacher_name || <span className="text-red-500 italic">None assigned</span>}
+                          {item.target_teacher_name || <span className="text-destructive italic">None assigned</span>}
                         </td>
                         <td className="py-2.5 px-3">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {getStatusBadge(item.status, item.message)}
-                            <span className="text-[11px] text-slate-500 truncate max-w-xs">{item.message}</span>
+                            <span className="text-[11px] text-muted-foreground truncate max-w-xs">{item.message}</span>
                           </div>
                         </td>
                       </tr>
@@ -349,8 +350,8 @@ export default function CopyTimetableModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
-          <div className="text-xs text-slate-500">
+        <div className="px-6 py-3.5 border-t border-border flex items-center justify-between bg-muted/50 shrink-0">
+          <div className="text-xs text-muted-foreground">
             {previewData ? (
               <span>
                 Selected: <strong>{Object.values(selectedItems).filter(Boolean).length}</strong> slots
@@ -361,7 +362,7 @@ export default function CopyTimetableModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground bg-muted hover:bg-muted rounded-lg transition cursor-pointer"
             >
               Cancel
             </button>
@@ -369,7 +370,7 @@ export default function CopyTimetableModal({
               type="button"
               onClick={handleConfirm}
               disabled={!previewData || Object.values(selectedItems).filter(Boolean).length === 0 || submitting}
-              className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 disabled:opacity-50 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
             >
               {submitting ? 'Applying Copy...' : 'Confirm & Apply Copy'}
             </button>

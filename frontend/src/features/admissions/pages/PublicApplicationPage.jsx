@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import admissionsApi from '../api/admissionsApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 const ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.webp']
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 
@@ -240,22 +241,22 @@ export default function PublicApplicationPage() {
       <div className="max-w-3xl mx-auto">
         {/* School Branding Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-lg shadow-indigo-200 mb-4">
+          <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-primary text-white font-bold text-2xl shadow-lg shadow-indigo-200 mb-4">
             {school.name ? school.name.charAt(0) : 'S'}
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-3xl font-extrabold text-foreground tracking-tight">
             {school.name || 'School ERP Admissions'}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted-foreground">
             {school.address ? `${school.address} • Tel: ${school.contact_number}` : 'Official Admission Application Portal'}
           </p>
           <div className="mt-3 flex justify-center items-center space-x-3 text-xs">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-primary/15 text-primary">
               Direct Application Form
             </span>
             <Link
               to="/admissions/enquiry"
-              className="text-indigo-600 hover:text-indigo-800 font-semibold underline underline-offset-2"
+              className="text-primary hover:text-primary font-semibold underline underline-offset-2"
             >
               Just Inquiring? Submit Enquiry Form &rarr;
             </Link>
@@ -264,44 +265,44 @@ export default function PublicApplicationPage() {
 
         {/* Success Confirmation Card */}
         {submittedData ? (
-          <div className="bg-white rounded-3xl shadow-xl border border-emerald-100 p-8 text-center space-y-6 animate-fade-in">
-            <div className="h-16 w-16 bg-emerald-100 text-emerald-600 rounded-2xl mx-auto flex items-center justify-center">
+          <div className="bg-background rounded-3xl shadow-xl border border-emerald-100 p-8 text-center space-y-6 animate-fade-in">
+            <div className="h-16 w-16 bg-primary/15 text-primary rounded-2xl mx-auto flex items-center justify-center">
               <svg className="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
               </svg>
             </div>
 
             <div>
-              <span className="text-xs uppercase tracking-widest font-bold text-emerald-600">
+              <span className="text-xs uppercase tracking-widest font-bold text-primary">
                 Application Submitted Successfully
               </span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+              <h2 className="text-2xl font-bold text-foreground mt-1">
                 Thank You, {submittedData.applicant_full_name}!
               </h2>
-              <p className="text-sm text-slate-600 mt-2 max-w-md mx-auto">
+              <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">
                 {submittedData.message ||
                   'Your application has been received and queued for review by the school administration.'}
               </p>
             </div>
 
             {/* Application Reference Number Box */}
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 max-w-md mx-auto text-center">
-              <span className="text-xs font-semibold uppercase text-slate-500 tracking-wider">
+            <div className="bg-muted/50 border border-border rounded-2xl p-5 max-w-md mx-auto text-center">
+              <span className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">
                 Application Reference Number
               </span>
-              <div className="text-3xl font-extrabold text-indigo-600 tracking-tight mt-1 font-mono">
+              <div className="text-3xl font-extrabold text-primary tracking-tight mt-1 font-mono">
                 {submittedData.application_number}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Status: <span className="font-semibold text-amber-600 uppercase">Submitted / Under Review</span>
               </p>
               <div className="mt-3">
                 <button
                   type="button"
                   onClick={copyApplicationNumber}
-                  className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg shadow-2xs transition"
+                  className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-background border border-border hover:bg-muted/50 text-foreground text-xs font-semibold rounded-lg shadow-2xs transition"
                 >
-                  <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -315,28 +316,28 @@ export default function PublicApplicationPage() {
             </div>
 
             {/* Submission Summary */}
-            <div className="bg-slate-50/50 border border-slate-100 rounded-xl p-4 max-w-md mx-auto text-left text-xs space-y-2 text-slate-600">
+            <div className="bg-muted/50 border border-border rounded-xl p-4 max-w-md mx-auto text-left text-xs space-y-2 text-muted-foreground">
               <div className="flex justify-between">
-                <span className="text-slate-400">Class Applied:</span>
-                <span className="font-semibold text-slate-800">{submittedData.requested_class_name}</span>
+                <span className="text-muted-foreground">Class Applied:</span>
+                <span className="font-semibold text-foreground">{submittedData.requested_class_name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Academic Year:</span>
-                <span className="font-semibold text-slate-800">{submittedData.academic_year_name}</span>
+                <span className="text-muted-foreground">Academic Year:</span>
+                <span className="font-semibold text-foreground">{submittedData.academic_year_name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Attached Documents:</span>
-                <span className="font-semibold text-slate-800">
+                <span className="text-muted-foreground">Attached Documents:</span>
+                <span className="font-semibold text-foreground">
                   {submittedData.uploaded_documents_count || 0} file(s) uploaded
                 </span>
               </div>
             </div>
 
-            <div className="border-t border-slate-100 pt-6">
+            <div className="border-t border-border pt-6">
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-6 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition"
+                className="px-6 py-2.5 rounded-xl border border-border text-foreground text-sm font-semibold hover:bg-muted/50 transition"
               >
                 Submit Another Application
               </button>
@@ -344,10 +345,10 @@ export default function PublicApplicationPage() {
           </div>
         ) : (
           /* Application Form */
-          <div className="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-10">
-            <div className="mb-6 pb-6 border-b border-slate-100">
-              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Admission Application Form</h2>
-              <p className="text-xs text-slate-500 mt-1">
+          <div className="bg-background rounded-3xl shadow-xl border border-border/80 p-6 sm:p-10">
+            <div className="mb-6 pb-6 border-b border-border">
+              <h2 className="text-2xl font-bold text-foreground tracking-tight">Admission Application Form</h2>
+              <p className="text-xs text-muted-foreground mt-1">
                 Please complete all required fields (<span className="text-rose-500">*</span>) and upload supporting documents.
               </p>
             </div>
@@ -362,8 +363,8 @@ export default function PublicApplicationPage() {
             )}
 
             {loading ? (
-              <div className="py-16 text-center text-slate-500 space-y-3">
-                <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="py-16 text-center text-muted-foreground space-y-3">
+                <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
                 <p className="text-sm">Loading application form...</p>
               </div>
             ) : (
@@ -382,80 +383,80 @@ export default function PublicApplicationPage() {
 
                 {/* Section 1: Academic Target */}
                 <div className="space-y-4">
-                  <div className="flex items-center space-x-2 text-indigo-600 font-bold text-sm uppercase tracking-wider">
-                    <span className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-xs">1</span>
+                  <div className="flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
+                    <span className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-xs">1</span>
                     <span>Academic Placement & Category</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Academic Year <span className="text-rose-500">*</span>
                       </label>
-                      <select
+                      <AppSelect
                         name="academic_year"
                         required
                         value={formData.academic_year}
                         onChange={handleChange}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm bg-background focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       >
                         {options?.academic_years?.map((y) => (
                           <option key={y.id} value={y.id}>
                             {y.name} {y.is_active ? '(Active)' : ''}
                           </option>
                         ))}
-                      </select>
+                      </AppSelect>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Requested Class <span className="text-rose-500">*</span>
                       </label>
-                      <select
+                      <AppSelect
                         name="requested_class"
                         required
                         value={formData.requested_class}
                         onChange={handleChange}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm bg-background focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       >
                         {options?.classes?.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.name}
                           </option>
                         ))}
-                      </select>
+                      </AppSelect>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Admission Category
                       </label>
-                      <select
+                      <AppSelect
                         name="admission_category"
                         value={formData.admission_category}
                         onChange={handleChange}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm bg-background focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       >
                         {options?.admission_categories?.map((cat) => (
                           <option key={cat.value} value={cat.value}>
                             {cat.label}
                           </option>
                         ))}
-                      </select>
+                      </AppSelect>
                     </div>
                   </div>
                 </div>
 
                 {/* Section 2: Student Demographic Details */}
-                <div className="space-y-4 pt-4 border-t border-slate-100">
-                  <div className="flex items-center space-x-2 text-indigo-600 font-bold text-sm uppercase tracking-wider">
-                    <span className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-xs">2</span>
+                <div className="space-y-4 pt-4 border-t border-border">
+                  <div className="flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
+                    <span className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-xs">2</span>
                     <span>Student Information</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         First Name <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -465,12 +466,12 @@ export default function PublicApplicationPage() {
                         value={formData.first_name}
                         onChange={handleChange}
                         placeholder="e.g. Aarav"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Middle Name
                       </label>
                       <input
@@ -479,12 +480,12 @@ export default function PublicApplicationPage() {
                         value={formData.middle_name}
                         onChange={handleChange}
                         placeholder="e.g. Kumar"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Last Name <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -494,14 +495,14 @@ export default function PublicApplicationPage() {
                         value={formData.last_name}
                         onChange={handleChange}
                         placeholder="e.g. Sharma"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Date of Birth <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -510,51 +511,51 @@ export default function PublicApplicationPage() {
                         required
                         value={formData.date_of_birth}
                         onChange={handleChange}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Gender <span className="text-rose-500">*</span>
                       </label>
-                      <select
+                      <AppSelect
                         name="gender"
                         value={formData.gender}
                         onChange={handleChange}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm bg-background focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       >
                         {options?.gender_choices?.map((g) => (
                           <option key={g.value} value={g.value}>
                             {g.label}
                           </option>
                         ))}
-                      </select>
+                      </AppSelect>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Blood Group
                       </label>
-                      <select
+                      <AppSelect
                         name="blood_group"
                         value={formData.blood_group}
                         onChange={handleChange}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm bg-background focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       >
                         {options?.blood_group_choices?.map((bg) => (
                           <option key={bg.value} value={bg.value}>
                             {bg.label}
                           </option>
                         ))}
-                      </select>
+                      </AppSelect>
                     </div>
                   </div>
 
                   {/* Address */}
                   <div className="space-y-3 pt-2">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Residential Address
                       </label>
                       <input
@@ -563,7 +564,7 @@ export default function PublicApplicationPage() {
                         value={formData.address_line1}
                         onChange={handleChange}
                         placeholder="House / Flat No., Building, Street"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
 
@@ -575,7 +576,7 @@ export default function PublicApplicationPage() {
                           value={formData.city}
                           onChange={handleChange}
                           placeholder="City"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                          className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                         />
                       </div>
                       <div>
@@ -585,7 +586,7 @@ export default function PublicApplicationPage() {
                           value={formData.state}
                           onChange={handleChange}
                           placeholder="State"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                          className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                         />
                       </div>
                       <div>
@@ -595,7 +596,7 @@ export default function PublicApplicationPage() {
                           value={formData.postal_code}
                           onChange={handleChange}
                           placeholder="PIN / Postal Code"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                          className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                         />
                       </div>
                     </div>
@@ -604,7 +605,7 @@ export default function PublicApplicationPage() {
                   {/* Previous Schooling */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Previous School Attended (If any)
                       </label>
                       <input
@@ -613,11 +614,11 @@ export default function PublicApplicationPage() {
                         value={formData.previous_school}
                         onChange={handleChange}
                         placeholder="e.g. St. Xavier's Academy"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Last Class / Grade Passed
                       </label>
                       <input
@@ -626,22 +627,22 @@ export default function PublicApplicationPage() {
                         value={formData.previous_class}
                         onChange={handleChange}
                         placeholder="e.g. UKG / Class 1"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Section 3: Parent & Guardian Details */}
-                <div className="space-y-4 pt-4 border-t border-slate-100">
-                  <div className="flex items-center space-x-2 text-indigo-600 font-bold text-sm uppercase tracking-wider">
-                    <span className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-xs">3</span>
+                <div className="space-y-4 pt-4 border-t border-border">
+                  <div className="flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
+                    <span className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-xs">3</span>
                     <span>Parent / Guardian Information</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Primary Guardian Full Name <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -651,32 +652,32 @@ export default function PublicApplicationPage() {
                         value={formData.primary_guardian_name}
                         onChange={handleChange}
                         placeholder="e.g. Vikram Sharma"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Relationship to Student <span className="text-rose-500">*</span>
                       </label>
-                      <select
+                      <AppSelect
                         name="primary_guardian_relation"
                         value={formData.primary_guardian_relation}
                         onChange={handleChange}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm bg-background focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       >
                         {options?.guardian_relation_choices?.map((rel) => (
                           <option key={rel.value} value={rel.value}>
                             {rel.label}
                           </option>
                         ))}
-                      </select>
+                      </AppSelect>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Mobile Telephone <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -686,12 +687,12 @@ export default function PublicApplicationPage() {
                         value={formData.primary_guardian_phone}
                         onChange={handleChange}
                         placeholder="e.g. 9876543210"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Email Address
                       </label>
                       <input
@@ -700,12 +701,12 @@ export default function PublicApplicationPage() {
                         value={formData.primary_guardian_email}
                         onChange={handleChange}
                         placeholder="e.g. vikram@example.com"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase text-foreground mb-1.5">
                         Occupation
                       </label>
                       <input
@@ -714,14 +715,14 @@ export default function PublicApplicationPage() {
                         value={formData.primary_guardian_occupation}
                         onChange={handleChange}
                         placeholder="e.g. Software Engineer"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                       />
                     </div>
                   </div>
 
                   {/* Secondary Guardian (Optional) */}
                   <div className="pt-2">
-                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                       Secondary Guardian (Mother / Other — Optional)
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -732,7 +733,7 @@ export default function PublicApplicationPage() {
                           value={formData.secondary_guardian_name}
                           onChange={handleChange}
                           placeholder="Secondary Guardian Name"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                          className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                         />
                       </div>
                       <div>
@@ -742,7 +743,7 @@ export default function PublicApplicationPage() {
                           value={formData.secondary_guardian_relation}
                           onChange={handleChange}
                           placeholder="Relation (e.g. Mother)"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                          className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                         />
                       </div>
                       <div>
@@ -752,7 +753,7 @@ export default function PublicApplicationPage() {
                           value={formData.secondary_guardian_phone}
                           onChange={handleChange}
                           placeholder="Contact Phone"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                          className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary"
                         />
                       </div>
                     </div>
@@ -760,25 +761,25 @@ export default function PublicApplicationPage() {
                 </div>
 
                 {/* Section 4: Document Uploads */}
-                <div className="space-y-4 pt-4 border-t border-slate-100">
-                  <div className="flex items-center space-x-2 text-indigo-600 font-bold text-sm uppercase tracking-wider">
-                    <span className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-xs">4</span>
+                <div className="space-y-4 pt-4 border-t border-border">
+                  <div className="flex items-center space-x-2 text-primary font-bold text-sm uppercase tracking-wider">
+                    <span className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-xs">4</span>
                     <span>Upload Supporting Documents</span>
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Supported formats: PDF, PNG, JPG, JPEG (Max 5MB each). Documents can also be submitted offline if unavailable.
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Birth Certificate */}
-                    <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div className="p-4 rounded-xl border border-dashed border-border bg-muted/50 hover:bg-muted/50 transition">
                       <div className="flex justify-between items-center mb-1.5">
-                        <span className="text-xs font-semibold text-slate-800">Birth Certificate</span>
-                        <span className="text-[10px] text-slate-400">PDF / Image</span>
+                        <span className="text-xs font-semibold text-foreground">Birth Certificate</span>
+                        <span className="text-[10px] text-muted-foreground">PDF / Image</span>
                       </div>
                       {files.BIRTH_CERTIFICATE ? (
-                        <div className="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs">
-                          <span className="truncate max-w-[180px] font-medium text-slate-700">
+                        <div className="flex items-center justify-between bg-background px-3 py-1.5 rounded-lg border border-border text-xs">
+                          <span className="truncate max-w-[180px] font-medium text-foreground">
                             {files.BIRTH_CERTIFICATE.name}
                           </span>
                           <button
@@ -794,20 +795,20 @@ export default function PublicApplicationPage() {
                           type="file"
                           accept=".pdf,.png,.jpg,.jpeg,.webp"
                           onChange={(e) => handleFileChange('BIRTH_CERTIFICATE', e)}
-                          className="text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                          className="text-xs text-muted-foreground file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15 cursor-pointer"
                         />
                       )}
                     </div>
 
                     {/* Applicant Photo */}
-                    <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div className="p-4 rounded-xl border border-dashed border-border bg-muted/50 hover:bg-muted/50 transition">
                       <div className="flex justify-between items-center mb-1.5">
-                        <span className="text-xs font-semibold text-slate-800">Applicant Photo</span>
-                        <span className="text-[10px] text-slate-400">PNG / JPG</span>
+                        <span className="text-xs font-semibold text-foreground">Applicant Photo</span>
+                        <span className="text-[10px] text-muted-foreground">PNG / JPG</span>
                       </div>
                       {files.PHOTO ? (
-                        <div className="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs">
-                          <span className="truncate max-w-[180px] font-medium text-slate-700">
+                        <div className="flex items-center justify-between bg-background px-3 py-1.5 rounded-lg border border-border text-xs">
+                          <span className="truncate max-w-[180px] font-medium text-foreground">
                             {files.PHOTO.name}
                           </span>
                           <button
@@ -823,20 +824,20 @@ export default function PublicApplicationPage() {
                           type="file"
                           accept=".png,.jpg,.jpeg,.webp"
                           onChange={(e) => handleFileChange('PHOTO', e)}
-                          className="text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                          className="text-xs text-muted-foreground file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15 cursor-pointer"
                         />
                       )}
                     </div>
 
                     {/* Previous Marksheet */}
-                    <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div className="p-4 rounded-xl border border-dashed border-border bg-muted/50 hover:bg-muted/50 transition">
                       <div className="flex justify-between items-center mb-1.5">
-                        <span className="text-xs font-semibold text-slate-800">Previous Marksheet / TC</span>
-                        <span className="text-[10px] text-slate-400">PDF / Image</span>
+                        <span className="text-xs font-semibold text-foreground">Previous Marksheet / TC</span>
+                        <span className="text-[10px] text-muted-foreground">PDF / Image</span>
                       </div>
                       {files.PREVIOUS_MARKSHEET ? (
-                        <div className="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs">
-                          <span className="truncate max-w-[180px] font-medium text-slate-700">
+                        <div className="flex items-center justify-between bg-background px-3 py-1.5 rounded-lg border border-border text-xs">
+                          <span className="truncate max-w-[180px] font-medium text-foreground">
                             {files.PREVIOUS_MARKSHEET.name}
                           </span>
                           <button
@@ -852,20 +853,20 @@ export default function PublicApplicationPage() {
                           type="file"
                           accept=".pdf,.png,.jpg,.jpeg,.webp"
                           onChange={(e) => handleFileChange('PREVIOUS_MARKSHEET', e)}
-                          className="text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                          className="text-xs text-muted-foreground file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15 cursor-pointer"
                         />
                       )}
                     </div>
 
                     {/* Address Proof */}
-                    <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 hover:bg-slate-50 transition">
+                    <div className="p-4 rounded-xl border border-dashed border-border bg-muted/50 hover:bg-muted/50 transition">
                       <div className="flex justify-between items-center mb-1.5">
-                        <span className="text-xs font-semibold text-slate-800">Address Proof / Aadhaar</span>
-                        <span className="text-[10px] text-slate-400">PDF / Image</span>
+                        <span className="text-xs font-semibold text-foreground">Address Proof / Aadhaar</span>
+                        <span className="text-[10px] text-muted-foreground">PDF / Image</span>
                       </div>
                       {files.ADDRESS_PROOF ? (
-                        <div className="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs">
-                          <span className="truncate max-w-[180px] font-medium text-slate-700">
+                        <div className="flex items-center justify-between bg-background px-3 py-1.5 rounded-lg border border-border text-xs">
+                          <span className="truncate max-w-[180px] font-medium text-foreground">
                             {files.ADDRESS_PROOF.name}
                           </span>
                           <button
@@ -881,7 +882,7 @@ export default function PublicApplicationPage() {
                           type="file"
                           accept=".pdf,.png,.jpg,.jpeg,.webp"
                           onChange={(e) => handleFileChange('ADDRESS_PROOF', e)}
-                          className="text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                          className="text-xs text-muted-foreground file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15 cursor-pointer"
                         />
                       )}
                     </div>
@@ -889,7 +890,7 @@ export default function PublicApplicationPage() {
                 </div>
 
                 {/* Section 5: Declaration & Submit */}
-                <div className="pt-4 border-t border-slate-100 space-y-4">
+                <div className="pt-4 border-t border-border space-y-4">
                   <div className="flex items-start space-x-3">
                     <input
                       type="checkbox"
@@ -898,9 +899,9 @@ export default function PublicApplicationPage() {
                       required
                       checked={formData.declaration}
                       onChange={handleChange}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-ring"
                     />
-                    <label htmlFor="declaration" className="text-xs text-slate-600 leading-relaxed cursor-pointer">
+                    <label htmlFor="declaration" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
                       I declare that all information, demographics, and documents provided in this application are accurate and genuine. I understand that false or misleading information may lead to rejection or cancellation of admission.
                     </label>
                   </div>
@@ -908,7 +909,7 @@ export default function PublicApplicationPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center space-x-2 disabled:opacity-50"
+                    className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary/90 active:bg-indigo-800 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center space-x-2 disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -931,11 +932,11 @@ export default function PublicApplicationPage() {
         )}
 
         {/* Footer */}
-        <div className="mt-8 text-center text-xs text-slate-500">
+        <div className="mt-8 text-center text-xs text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} {school.name || 'School ERP'}. All rights reserved.</p>
           <p className="mt-1">
             Need assistance? Contact Admissions Office at{' '}
-            <span className="font-semibold text-slate-700">{school.contact_number || school.email || 'the school'}</span>
+            <span className="font-semibold text-foreground">{school.contact_number || school.email || 'the school'}</span>
           </p>
         </div>
       </div>

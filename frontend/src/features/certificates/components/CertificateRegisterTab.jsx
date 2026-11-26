@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
 import { api } from '../../../services/api'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 import IssueCertificateModal from './IssueCertificateModal'
 import BulkIssueModal from './BulkIssueModal'
 import CertificateDetailModal from './CertificateDetailModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function CertificateRegisterTab() {
   const [typeFilter, setTypeFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
@@ -71,17 +72,17 @@ export default function CertificateRegisterTab() {
       {/* Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold text-slate-900">Certificate Register</h3>
-          <p className="text-sm text-slate-500">Official auditable institutional register of issued certificates.</p>
+          <h3 className="text-lg font-bold text-foreground">Certificate Register</h3>
+          <p className="text-sm text-muted-foreground">Official auditable institutional register of issued certificates.</p>
         </div>
 
         <div className="flex items-center space-x-2">
           <button
             type="button"
             onClick={handleExportCSV}
-            className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition shadow-2xs flex items-center space-x-1.5"
+            className="px-3.5 py-2 text-xs font-semibold text-foreground bg-background border border-border hover:bg-muted/50 rounded-xl transition shadow-2xs flex items-center space-x-1.5"
           >
-            <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             <span>Export CSV</span>
@@ -89,14 +90,14 @@ export default function CertificateRegisterTab() {
           <button
             type="button"
             onClick={() => setBulkModalOpen(true)}
-            className="px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition"
+            className="px-3.5 py-2 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 rounded-xl transition"
           >
             Bulk Issue
           </button>
           <button
             type="button"
             onClick={() => setIssueModalOpen(true)}
-            className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-xs flex items-center space-x-1.5"
+            className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-xl transition shadow-xs flex items-center space-x-1.5"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -107,24 +108,24 @@ export default function CertificateRegisterTab() {
       </div>
 
       {/* Filter Row */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="bg-background border border-border rounded-2xl p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Search</label>
+          <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Search</label>
           <input
             type="text"
             placeholder="Search number, student, admission no..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
           />
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Certificate Type</label>
-          <select
+          <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Certificate Type</label>
+          <AppSelect
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-1.5 text-xs border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             <option value="">All Certificate Types</option>
             {types.map((t) => (
@@ -132,28 +133,28 @@ export default function CertificateRegisterTab() {
                 {t.display_name} ({t.code})
               </option>
             ))}
-          </select>
+          </AppSelect>
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Status</label>
-          <select
+          <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Status</label>
+          <AppSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-1.5 text-xs border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             <option value="">All Statuses</option>
             <option value="ISSUED">Issued & Active</option>
             <option value="CANCELLED">Cancelled</option>
-          </select>
+          </AppSelect>
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Academic Year</label>
-          <select
+          <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Academic Year</label>
+          <AppSelect
             value={academicYearFilter}
             onChange={(e) => setAcademicYearFilter(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-1.5 text-xs border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             <option value="">All Academic Years</option>
             {years.map((y) => (
@@ -161,21 +162,21 @@ export default function CertificateRegisterTab() {
                 {y.name}
               </option>
             ))}
-          </select>
+          </AppSelect>
         </div>
       </div>
 
       {/* Register Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-background border border-border rounded-2xl shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="py-12 text-center text-xs text-slate-400">Loading certificate register...</div>
+          <div className="py-12 text-center text-xs text-muted-foreground">Loading certificate register...</div>
         ) : certificates.length === 0 ? (
-          <div className="py-12 text-center text-xs text-slate-400">No certificates match the selected filters.</div>
+          <div className="py-12 text-center text-xs text-muted-foreground">No certificates match the selected filters.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/75 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+                <tr className="bg-muted/50 border-b border-border text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
                   <th className="py-3 px-4">Certificate No</th>
                   <th className="py-3 px-4">Type</th>
                   <th className="py-3 px-4">Student</th>
@@ -188,49 +189,49 @@ export default function CertificateRegisterTab() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {certificates.map((cert) => (
-                  <tr key={cert.id} className="hover:bg-slate-50/60 transition">
+                  <tr key={cert.id} className="hover:bg-muted/50 transition">
                     <td className="py-3 px-4">
                       <button
                         type="button"
                         onClick={() => setSelectedCertId(cert.id)}
-                        className="font-mono font-bold text-indigo-600 hover:text-indigo-800 hover:underline"
+                        className="font-mono font-bold text-primary hover:text-primary hover:underline"
                       >
                         {cert.number}
                       </button>
-                      <div className="text-[10px] text-slate-400 font-mono">Code: {cert.verification_code}</div>
+                      <div className="text-[10px] text-muted-foreground font-mono">Code: {cert.verification_code}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="font-semibold text-slate-800">{cert.certificate_type_name}</span>
-                      <span className="block text-[10px] text-slate-400 font-mono">{cert.certificate_type_code}</span>
+                      <span className="font-semibold text-foreground">{cert.certificate_type_name}</span>
+                      <span className="block text-[10px] text-muted-foreground font-mono">{cert.certificate_type_code}</span>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900">{cert.student_name}</div>
-                      <div className="text-[11px] text-slate-400 font-mono">{cert.admission_number}</div>
+                      <div className="font-semibold text-foreground">{cert.student_name}</div>
+                      <div className="text-[11px] text-muted-foreground font-mono">{cert.admission_number}</div>
                     </td>
-                    <td className="py-3 px-4 text-slate-600">{cert.academic_year_name}</td>
+                    <td className="py-3 px-4 text-muted-foreground">{cert.academic_year_name}</td>
                     <td className="py-3 px-4">
                       <Badge variant={cert.status === 'ISSUED' ? (cert.is_expired ? 'warning' : 'success') : 'danger'}>
                         {cert.status === 'ISSUED' ? (cert.is_expired ? 'Expired' : 'Active') : 'Cancelled'}
                       </Badge>
                     </td>
-                    <td className="py-3 px-4 text-slate-600">
-                      {cert.valid_until ? cert.valid_until : <span className="text-slate-400">Permanent</span>}
+                    <td className="py-3 px-4 text-muted-foreground">
+                      {cert.valid_until ? cert.valid_until : <span className="text-muted-foreground">Permanent</span>}
                     </td>
-                    <td className="py-3 px-4 text-slate-600">
+                    <td className="py-3 px-4 text-muted-foreground">
                       {cert.issued_at ? cert.issued_at.slice(0, 10) : '-'}
                     </td>
                     <td className="py-3 px-4 text-right space-x-2">
                       <button
                         type="button"
                         onClick={() => setSelectedCertId(cert.id)}
-                        className="px-2.5 py-1 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition"
+                        className="px-2.5 py-1 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 rounded-lg transition"
                       >
                         View & Actions
                       </button>
                       <button
                         type="button"
                         onClick={() => certificatesApi.downloadCertificatePdf(cert.id, cert.number)}
-                        className="px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+                        className="px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted rounded-lg transition"
                         title="Download PDF"
                       >
                         PDF

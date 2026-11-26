@@ -35,12 +35,12 @@ export default function PortalNoticesPage({ isAlumniNews = false }) {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {isAlumniNews ? 'School News & Announcements' : 'Notice Board'}
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             {isAlumniNews
               ? 'Stay connected with official school newsletters, institutional milestones, and campus updates.'
               : 'Official school broadcasts, academic circulars, and departmental announcements.'}
@@ -57,9 +57,9 @@ export default function PortalNoticesPage({ isAlumniNews = false }) {
               setSearch(e.target.value)
               setPage(1)
             }}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition bg-white"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition bg-background"
           />
-          <svg className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-4 h-4 text-muted-foreground absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
@@ -67,15 +67,15 @@ export default function PortalNoticesPage({ isAlumniNews = false }) {
 
       {/* Feed Listing */}
       {isLoading ? (
-        <div className="p-12 text-center text-xs text-slate-400">Loading notices...</div>
+        <div className="p-12 text-center text-xs text-muted-foreground">Loading notices...</div>
       ) : notices.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3 shadow-2xs">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto text-2xl">
+        <div className="bg-background rounded-2xl border border-border p-12 text-center space-y-3 shadow-2xs">
+          <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto text-2xl">
             📢
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-slate-900">No Announcements</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <h3 className="text-base font-bold text-foreground">No Announcements</h3>
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
               {search
                 ? 'No notices match your search term. Try adjusting your query.'
                 : 'There are currently no active announcements published for you.'}
@@ -88,12 +88,12 @@ export default function PortalNoticesPage({ isAlumniNews = false }) {
             <div
               key={notice.id}
               onClick={() => handleOpenNotice(notice)}
-              className="group bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs hover:border-indigo-300 hover:shadow-xs transition cursor-pointer"
+              className="group bg-background rounded-2xl border border-border p-5 shadow-2xs hover:border-primary/30 hover:shadow-xs transition cursor-pointer"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-semibold text-slate-500">
+                    <span className="text-xs font-semibold text-muted-foreground">
                       {new Date(notice.publish_at).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
@@ -101,27 +101,27 @@ export default function PortalNoticesPage({ isAlumniNews = false }) {
                       })}
                     </span>
                     {notice.is_edited && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary border border-primary/30">
                         Edited
                       </span>
                     )}
                     {notice.attachment_count > 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-muted text-muted-foreground flex items-center gap-1">
                         📎 {notice.attachment_count} {notice.attachment_count === 1 ? 'file' : 'files'}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition leading-snug">
+                  <h3 className="text-base font-bold text-foreground group-hover:text-primary transition leading-snug">
                     {notice.title}
                   </h3>
 
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                     {notice.body_preview}
                   </p>
                 </div>
 
-                <div className="shrink-0 p-2 rounded-xl bg-slate-50 group-hover:bg-indigo-50 text-slate-400 group-hover:text-indigo-600 transition">
+                <div className="shrink-0 p-2 rounded-xl bg-muted/50 group-hover:bg-primary/10 text-muted-foreground group-hover:text-primary transition">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>

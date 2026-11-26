@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import libraryApi from '../api/libraryApi'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function BorrowerPortalPage() {
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState('loans')
@@ -139,8 +140,8 @@ export default function BorrowerPortalPage() {
 
   if (profileLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] text-slate-500">
-        <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+      <div className="flex flex-col items-center justify-center min-h-[50vh] text-muted-foreground">
+        <div className="w-10 h-10 border-4 border-primary/30 border-t-indigo-600 rounded-full animate-spin"></div>
         <p className="mt-4 text-sm font-medium">Loading your library profile...</p>
       </div>
     )
@@ -148,18 +149,18 @@ export default function BorrowerPortalPage() {
 
   if (profileError || !profile) {
     return (
-      <div className="max-w-3xl mx-auto my-12 p-8 bg-white border border-slate-200 rounded-xl shadow-xs text-center space-y-4">
+      <div className="max-w-3xl mx-auto my-12 p-8 bg-background border border-border rounded-xl shadow-xs text-center space-y-4">
         <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-xl mx-auto flex items-center justify-center border border-amber-200">
           <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
         </div>
-        <h2 className="text-xl font-bold text-slate-900">Borrower Profile Not Linked</h2>
-        <p className="text-sm text-slate-600 max-w-lg mx-auto">
+        <h2 className="text-xl font-bold text-foreground">Borrower Profile Not Linked</h2>
+        <p className="text-sm text-muted-foreground max-w-lg mx-auto">
           No Student or Staff borrower profile is currently linked to your user account. Self-service
           borrowing, active loans, and fine tracking are enabled for users with active Student or Staff records.
         </p>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-muted-foreground">
           If you believe this is in error, please contact the school library administrator or registrar.
         </p>
       </div>
@@ -172,7 +173,7 @@ export default function BorrowerPortalPage() {
     <div className="space-y-6 pb-12">
       {/* Notifications Alert Banner if books ready for pickup */}
       {readyReservations.length > 0 && (
-        <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex items-center justify-between shadow-xs">
+        <div className="bg-primary/10 border border-emerald-300 rounded-xl p-4 flex items-center justify-between shadow-xs">
           <div className="flex items-center space-x-3">
             <span className="flex h-3 w-3 relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -182,14 +183,14 @@ export default function BorrowerPortalPage() {
               <p className="text-sm font-bold text-emerald-900">
                 You have {readyReservations.length} book{readyReservations.length > 1 ? 's' : ''} ready for collection!
               </p>
-              <p className="text-xs text-emerald-700">
+              <p className="text-xs text-primary">
                 Please collect your reserved copy at the library circulation desk before the pickup deadline.
               </p>
             </div>
           </div>
           <button
             onClick={() => setActiveTab('reservations')}
-            className="px-3 py-1.5 bg-emerald-600 text-white font-medium text-xs rounded-xl hover:bg-emerald-700 transition"
+            className="px-3 py-1.5 bg-primary text-white font-medium text-xs rounded-xl hover:bg-emerald-700 transition"
           >
             View Details
           </button>
@@ -198,14 +199,14 @@ export default function BorrowerPortalPage() {
 
       {/* Dismissible Feedback Banners */}
       {actionMessage && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm flex items-center justify-between">
+        <div className="bg-primary/10 border border-primary/30 text-primary px-4 py-3 rounded-xl text-sm flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <svg className="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+            <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
             <span>{actionMessage}</span>
           </div>
-          <button onClick={() => setActionMessage(null)} className="text-emerald-600 hover:text-emerald-800 text-sm font-semibold">✕</button>
+          <button onClick={() => setActionMessage(null)} className="text-primary hover:text-primary text-sm font-semibold">✕</button>
         </div>
       )}
 
@@ -222,22 +223,22 @@ export default function BorrowerPortalPage() {
       )}
 
       {/* Profile Header & Summary Cards */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+      <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-5">
           <div className="flex items-center space-x-4">
-            <div className="h-14 w-14 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-xs">
+            <div className="h-14 w-14 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-xl shadow-xs">
               {profile.name.charAt(0).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center space-x-2.5">
-                <h1 className="text-2xl font-bold text-slate-900">{profile.name}</h1>
+                <h1 className="text-2xl font-bold text-foreground">{profile.name}</h1>
                 <Badge variant="primary">{profile.borrower_type.replace('_', ' ')}</Badge>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Identifier / ID: <span className="font-semibold text-slate-700">{profile.identifier}</span>
+              <p className="text-xs text-muted-foreground mt-1">
+                Identifier / ID: <span className="font-semibold text-foreground">{profile.identifier}</span>
                 {eligibility && (
                   <span className="ml-3">
-                    Borrowing Limit: <span className="font-semibold text-slate-700">{eligibility.active_loans_count} / {eligibility.max_active_books} books</span>
+                    Borrowing Limit: <span className="font-semibold text-foreground">{eligibility.active_loans_count} / {eligibility.max_active_books} books</span>
                   </span>
                 )}
               </p>
@@ -246,7 +247,7 @@ export default function BorrowerPortalPage() {
 
           <div className="flex items-center gap-2">
             {eligibility?.is_eligible ? (
-              <span className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-semibold bg-primary/10 text-primary border border-primary/30">
                 ✓ Borrowing Active & Eligible
               </span>
             ) : (
@@ -259,31 +260,31 @@ export default function BorrowerPortalPage() {
 
         {/* Quick Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
-            <p className="text-xs font-medium text-slate-500">Active Books Issued</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">
+          <div className="p-4 bg-muted/50 border border-border rounded-xl">
+            <p className="text-xs font-medium text-muted-foreground">Active Books Issued</p>
+            <p className="text-2xl font-bold text-foreground mt-1">
               {activeLoans.length}
-              <span className="text-xs font-normal text-slate-500 ml-1">/ {eligibility?.max_active_books || '—'}</span>
+              <span className="text-xs font-normal text-muted-foreground ml-1">/ {eligibility?.max_active_books || '—'}</span>
             </p>
           </div>
 
-          <div className={`p-4 border rounded-xl ${overdueLoans.length > 0 ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-slate-50 border-slate-200'}`}>
-            <p className="text-xs font-medium text-slate-500">Overdue Books</p>
-            <p className={`text-2xl font-bold mt-1 ${overdueLoans.length > 0 ? 'text-rose-600' : 'text-slate-900'}`}>
+          <div className={`p-4 border rounded-xl ${overdueLoans.length > 0 ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-muted/50 border-border'}`}>
+            <p className="text-xs font-medium text-muted-foreground">Overdue Books</p>
+            <p className={`text-2xl font-bold mt-1 ${overdueLoans.length > 0 ? 'text-rose-600' : 'text-foreground'}`}>
               {overdueLoans.length}
             </p>
           </div>
 
-          <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
-            <p className="text-xs font-medium text-slate-500">Active Reservations</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">
+          <div className="p-4 bg-muted/50 border border-border rounded-xl">
+            <p className="text-xs font-medium text-muted-foreground">Active Reservations</p>
+            <p className="text-2xl font-bold text-foreground mt-1">
               {myReservations.filter((r) => ['PENDING', 'READY_FOR_COLLECTION'].includes(r.status)).length}
             </p>
           </div>
 
-          <div className={`p-4 border rounded-xl ${outstandingFineBalance > 0 ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`}>
-            <p className="text-xs font-medium text-slate-500">Outstanding Fines</p>
-            <p className={`text-2xl font-bold mt-1 ${outstandingFineBalance > 0 ? 'text-amber-700' : 'text-slate-900'}`}>
+          <div className={`p-4 border rounded-xl ${outstandingFineBalance > 0 ? 'bg-amber-50 border-amber-200' : 'bg-muted/50 border-border'}`}>
+            <p className="text-xs font-medium text-muted-foreground">Outstanding Fines</p>
+            <p className={`text-2xl font-bold mt-1 ${outstandingFineBalance > 0 ? 'text-amber-700' : 'text-foreground'}`}>
               ${outstandingFineBalance.toFixed(2)}
             </p>
           </div>
@@ -291,7 +292,7 @@ export default function BorrowerPortalPage() {
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-border">
         <nav className="flex space-x-6 overflow-x-auto custom-scrollbar" aria-label="Tabs">
           {[
             { id: 'loans', label: `1. Borrowed Books (${activeLoans.length})` },
@@ -306,8 +307,8 @@ export default function BorrowerPortalPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-indigo-600 text-indigo-600 font-semibold'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  ? 'border-primary text-primary font-semibold'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
               {tab.label}
@@ -318,23 +319,23 @@ export default function BorrowerPortalPage() {
 
       {/* Tab 1: My Borrowed Books */}
       {activeTab === 'loans' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+        <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">Currently Borrowed Books</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-lg font-bold text-foreground">Currently Borrowed Books</h2>
+            <p className="text-xs text-muted-foreground">
               Self-renewals allowed: <span className="font-semibold">{settings?.allow_self_renew ? 'Yes' : 'No (Visit Desk)'}</span>
             </p>
           </div>
 
           {loansLoading ? (
-            <div className="text-center py-12 text-slate-400">Loading your loans...</div>
+            <div className="text-center py-12 text-muted-foreground">Loading your loans...</div>
           ) : activeLoans.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 space-y-2">
+            <div className="text-center py-12 text-muted-foreground space-y-2">
               <p className="text-sm font-semibold">You have no books currently checked out.</p>
-              <p className="text-xs text-slate-400">Browse the catalogue below to reserve your next reading title.</p>
+              <p className="text-xs text-muted-foreground">Browse the catalogue below to reserve your next reading title.</p>
               <button
                 onClick={() => setActiveTab('catalogue')}
-                className="mt-3 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition"
+                className="mt-3 px-4 py-2 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary/90 transition"
               >
                 Browse Books Catalogue
               </button>
@@ -343,7 +344,7 @@ export default function BorrowerPortalPage() {
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-600 text-xs font-semibold uppercase">
+                  <tr className="bg-muted/50 text-muted-foreground text-xs font-semibold uppercase">
                     <th className="py-3 px-4">Book Details</th>
                     <th className="py-3 px-4">Accession / Barcode</th>
                     <th className="py-3 px-4">Issue Date</th>
@@ -358,20 +359,20 @@ export default function BorrowerPortalPage() {
                     const canRenew = settings?.allow_self_renew && !isOverdue && loan.renewal_count < loan.max_renewals_allowed
 
                     return (
-                      <tr key={loan.id} className="hover:bg-slate-50/60 transition">
+                      <tr key={loan.id} className="hover:bg-muted/50 transition">
                         <td className="py-3.5 px-4">
-                          <p className="font-semibold text-slate-900">{loan.book_copy?.book?.title}</p>
-                          <p className="text-xs text-slate-500">{loan.book_copy?.book?.isbn || 'No ISBN'}</p>
+                          <p className="font-semibold text-foreground">{loan.book_copy?.book?.title}</p>
+                          <p className="text-xs text-muted-foreground">{loan.book_copy?.book?.isbn || 'No ISBN'}</p>
                         </td>
                         <td className="py-3.5 px-4 font-mono text-xs">
                           {loan.book_copy?.accession_number}
-                          <span className="block text-slate-400 font-sans">{loan.book_copy?.barcode}</span>
+                          <span className="block text-muted-foreground font-sans">{loan.book_copy?.barcode}</span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 text-xs">
+                        <td className="py-3.5 px-4 text-muted-foreground text-xs">
                           {new Date(loan.issue_date).toLocaleDateString()}
                         </td>
                         <td className="py-3.5 px-4 text-xs">
-                          <span className={isOverdue ? 'text-rose-600 font-bold' : 'text-slate-800 font-medium'}>
+                          <span className={isOverdue ? 'text-rose-600 font-bold' : 'text-foreground font-medium'}>
                             {new Date(loan.due_date).toLocaleDateString()}
                           </span>
                           {isOverdue && (
@@ -380,7 +381,7 @@ export default function BorrowerPortalPage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-600">
+                        <td className="py-3.5 px-4 text-xs text-muted-foreground">
                           {loan.renewal_count} / {loan.max_renewals_allowed}
                         </td>
                         <td className="py-3.5 px-4 text-right">
@@ -389,8 +390,8 @@ export default function BorrowerPortalPage() {
                             onClick={() => renewMutation.mutate(loan.id)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                               canRenew
-                                ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200'
-                                : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                ? 'bg-primary/10 text-primary hover:bg-primary/15 border border-primary/30'
+                                : 'bg-muted text-muted-foreground cursor-not-allowed'
                             }`}
                             title={
                               !settings?.allow_self_renew
@@ -417,22 +418,22 @@ export default function BorrowerPortalPage() {
 
       {/* Tab 2: My Reservations */}
       {activeTab === 'reservations' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+        <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">My Book Reservations</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-lg font-bold text-foreground">My Book Reservations</h2>
+            <p className="text-xs text-muted-foreground">
               Hold duration for pickup: <span className="font-semibold">{settings?.reservation_hold_days || 3} days</span>
             </p>
           </div>
 
           {resLoading ? (
-            <div className="text-center py-12 text-slate-400">Loading your reservations...</div>
+            <div className="text-center py-12 text-muted-foreground">Loading your reservations...</div>
           ) : myReservations.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 space-y-2">
+            <div className="text-center py-12 text-muted-foreground space-y-2">
               <p className="text-sm font-semibold">You have no active or pending reservations.</p>
               <button
                 onClick={() => setActiveTab('catalogue')}
-                className="mt-3 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition"
+                className="mt-3 px-4 py-2 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary/90 transition"
               >
                 Browse Catalogue to Reserve
               </button>
@@ -441,7 +442,7 @@ export default function BorrowerPortalPage() {
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-600 text-xs font-semibold uppercase">
+                  <tr className="bg-muted/50 text-muted-foreground text-xs font-semibold uppercase">
                     <th className="py-3 px-4">Book Title</th>
                     <th className="py-3 px-4">Reserved Date</th>
                     <th className="py-3 px-4">Queue Position</th>
@@ -456,14 +457,14 @@ export default function BorrowerPortalPage() {
                     const canCancel = ['PENDING', 'READY_FOR_COLLECTION'].includes(res.status)
 
                     return (
-                      <tr key={res.id} className="hover:bg-slate-50/60 transition">
-                        <td className="py-3.5 px-4 font-semibold text-slate-900">
+                      <tr key={res.id} className="hover:bg-muted/50 transition">
+                        <td className="py-3.5 px-4 font-semibold text-foreground">
                           {res.book?.title}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-600">
+                        <td className="py-3.5 px-4 text-xs text-muted-foreground">
                           {new Date(res.reserved_at).toLocaleDateString()}
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-bold text-indigo-700">
+                        <td className="py-3.5 px-4 text-xs font-bold text-primary">
                           {res.status === 'PENDING' ? `#${res.queue_position} in line` : '—'}
                         </td>
                         <td className="py-3.5 px-4 text-xs">
@@ -479,7 +480,7 @@ export default function BorrowerPortalPage() {
                         </td>
                         <td className="py-3.5 px-4 text-xs">
                           {res.collection_deadline ? (
-                            <span className={isReady ? 'text-emerald-700 font-bold' : 'text-slate-600'}>
+                            <span className={isReady ? 'text-primary font-bold' : 'text-muted-foreground'}>
                               {new Date(res.collection_deadline).toLocaleString()}
                             </span>
                           ) : (
@@ -509,32 +510,32 @@ export default function BorrowerPortalPage() {
 
       {/* Tab 3: Fines & Financial Ledger */}
       {activeTab === 'fines' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-6">
+          <div className="flex items-center justify-between border-b border-border pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Fines & Payment Ledger</h2>
-              <p className="text-xs text-slate-500">Fine payments can be settled at the school library counter or bursar.</p>
+              <h2 className="text-lg font-bold text-foreground">Fines & Payment Ledger</h2>
+              <p className="text-xs text-muted-foreground">Fine payments can be settled at the school library counter or bursar.</p>
             </div>
             <div className="text-right">
-              <span className="text-xs text-slate-500 block">Total Balance Due</span>
-              <span className={`text-xl font-bold ${outstandingFineBalance > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+              <span className="text-xs text-muted-foreground block">Total Balance Due</span>
+              <span className={`text-xl font-bold ${outstandingFineBalance > 0 ? 'text-amber-600' : 'text-primary'}`}>
                 ${outstandingFineBalance.toFixed(2)}
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-              <p className="text-xs text-slate-400">Total Assessed</p>
-              <p className="text-lg font-bold text-slate-800">${totalAssessedFines.toFixed(2)}</p>
+            <div className="p-3 bg-muted/50 rounded-xl border border-border">
+              <p className="text-xs text-muted-foreground">Total Assessed</p>
+              <p className="text-lg font-bold text-foreground">${totalAssessedFines.toFixed(2)}</p>
             </div>
-            <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-              <p className="text-xs text-emerald-600">Total Paid</p>
-              <p className="text-lg font-bold text-emerald-700">${totalPaidFines.toFixed(2)}</p>
+            <div className="p-3 bg-primary/10 rounded-xl border border-emerald-100">
+              <p className="text-xs text-primary">Total Paid</p>
+              <p className="text-lg font-bold text-primary">${totalPaidFines.toFixed(2)}</p>
             </div>
-            <div className="p-3 bg-indigo-50 rounded-xl border border-indigo-100">
-              <p className="text-xs text-indigo-600">Total Waived</p>
-              <p className="text-lg font-bold text-indigo-700">${totalWaivedFines.toFixed(2)}</p>
+            <div className="p-3 bg-primary/10 rounded-xl border border-primary/30">
+              <p className="text-xs text-primary">Total Waived</p>
+              <p className="text-lg font-bold text-primary">${totalWaivedFines.toFixed(2)}</p>
             </div>
             <div className="p-3 bg-rose-50 rounded-xl border border-rose-100">
               <p className="text-xs text-rose-600">Outstanding Balance</p>
@@ -543,16 +544,16 @@ export default function BorrowerPortalPage() {
           </div>
 
           {finesLoading ? (
-            <div className="text-center py-12 text-slate-400">Loading fine ledger...</div>
+            <div className="text-center py-12 text-muted-foreground">Loading fine ledger...</div>
           ) : myFines.length === 0 ? (
-            <div className="text-center py-8 text-emerald-600 font-medium text-sm">
+            <div className="text-center py-8 text-primary font-medium text-sm">
               ✓ Good news! You have no library fines or overdue charges on record.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-600 text-xs font-semibold uppercase">
+                  <tr className="bg-muted/50 text-muted-foreground text-xs font-semibold uppercase">
                     <th className="py-3 px-4">Book Title</th>
                     <th className="py-3 px-4">Fine Reason</th>
                     <th className="py-3 px-4">Assessed</th>
@@ -564,20 +565,20 @@ export default function BorrowerPortalPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {myFines.map((f) => (
-                    <tr key={f.id} className="hover:bg-slate-50/60 transition">
-                      <td className="py-3.5 px-4 font-semibold text-slate-900">
+                    <tr key={f.id} className="hover:bg-muted/50 transition">
+                      <td className="py-3.5 px-4 font-semibold text-foreground">
                         {f.loan?.book_copy?.book?.title || 'Library Item'}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600">
+                      <td className="py-3.5 px-4 text-xs text-muted-foreground">
                         {f.reason}
                       </td>
-                      <td className="py-3.5 px-4 text-xs font-medium text-slate-800">
+                      <td className="py-3.5 px-4 text-xs font-medium text-foreground">
                         ${parseFloat(f.assessed_amount).toFixed(2)}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-emerald-700 font-medium">
+                      <td className="py-3.5 px-4 text-xs text-primary font-medium">
                         ${parseFloat(f.paid_amount).toFixed(2)}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-indigo-700 font-medium">
+                      <td className="py-3.5 px-4 text-xs text-primary font-medium">
                         ${parseFloat(f.waived_amount).toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-xs font-bold text-rose-600">
@@ -603,15 +604,15 @@ export default function BorrowerPortalPage() {
 
       {/* Tab 4: Borrowing History */}
       {activeTab === 'history' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
-          <h2 className="text-lg font-bold text-slate-900">Past Borrowing History</h2>
+        <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-4">
+          <h2 className="text-lg font-bold text-foreground">Past Borrowing History</h2>
           {historyLoans.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">No past returned loans found.</div>
+            <div className="text-center py-12 text-muted-foreground">No past returned loans found.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-600 text-xs font-semibold uppercase">
+                  <tr className="bg-muted/50 text-muted-foreground text-xs font-semibold uppercase">
                     <th className="py-3 px-4">Book Title</th>
                     <th className="py-3 px-4">Accession No</th>
                     <th className="py-3 px-4">Issue Date</th>
@@ -622,20 +623,20 @@ export default function BorrowerPortalPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {historyLoans.map((loan) => (
-                    <tr key={loan.id} className="hover:bg-slate-50/60 transition">
-                      <td className="py-3.5 px-4 font-semibold text-slate-900">
+                    <tr key={loan.id} className="hover:bg-muted/50 transition">
+                      <td className="py-3.5 px-4 font-semibold text-foreground">
                         {loan.book_copy?.book?.title}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-slate-600">
+                      <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground">
                         {loan.book_copy?.accession_number}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600">
+                      <td className="py-3.5 px-4 text-xs text-muted-foreground">
                         {new Date(loan.issue_date).toLocaleDateString()}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600">
+                      <td className="py-3.5 px-4 text-xs text-muted-foreground">
                         {loan.return_date ? new Date(loan.return_date).toLocaleDateString() : '—'}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-700">
+                      <td className="py-3.5 px-4 text-xs text-foreground">
                         {loan.condition_on_return || 'Good'}
                       </td>
                       <td className="py-3.5 px-4 text-xs">
@@ -652,11 +653,11 @@ export default function BorrowerPortalPage() {
 
       {/* Tab 5: Catalogue Search & Reserve */}
       {activeTab === 'catalogue' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-6">
+        <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">School Book Catalogue</h2>
-              <p className="text-xs text-slate-500">Explore library titles and reserve books directly.</p>
+              <h2 className="text-lg font-bold text-foreground">School Book Catalogue</h2>
+              <p className="text-xs text-muted-foreground">Explore library titles and reserve books directly.</p>
             </div>
             <div className="flex items-center gap-3">
               <input
@@ -664,52 +665,52 @@ export default function BorrowerPortalPage() {
                 placeholder="Search title, ISBN, author..."
                 value={bookSearch}
                 onChange={(e) => setBookSearch(e.target.value)}
-                className="px-3.5 py-2 border border-slate-200 rounded-xl text-xs w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="px-3.5 py-2 border border-border rounded-xl text-xs w-64 focus:outline-none focus:ring-2 focus:ring-ring"
               />
-              <select
+              <AppSelect
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="px-3.5 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="px-3.5 py-2 border border-border rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">All Categories</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
           </div>
 
           {booksLoading ? (
-            <div className="text-center py-12 text-slate-400">Loading catalogue...</div>
+            <div className="text-center py-12 text-muted-foreground">Loading catalogue...</div>
           ) : books.length === 0 ? (
-            <div className="text-center py-12 text-slate-500">No books found matching your query.</div>
+            <div className="text-center py-12 text-muted-foreground">No books found matching your query.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {books.map((book) => {
                 const isAvailable = book.available_copies_count > 0
 
                 return (
-                  <div key={book.id} className="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-sm transition bg-white">
+                  <div key={book.id} className="border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-sm transition bg-background">
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-bold text-slate-900 text-sm line-clamp-1">{book.title}</h3>
+                        <h3 className="font-bold text-foreground text-sm line-clamp-1">{book.title}</h3>
                         <Badge variant={isAvailable ? 'success' : 'warning'}>
                           {isAvailable ? `${book.available_copies_count} Available` : 'Reserved/Out'}
                         </Badge>
                       </div>
-                      <p className="text-xs text-slate-600 line-clamp-1">
+                      <p className="text-xs text-muted-foreground line-clamp-1">
                         Authors: {book.authors?.map((a) => a.name).join(', ') || 'Unknown'}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-muted-foreground">
                         Category: {book.category?.name || 'General'} • ISBN: {book.isbn || 'N/A'}
                       </p>
                       {book.description && (
-                        <p className="text-xs text-slate-500 line-clamp-2 mt-2">{book.description}</p>
+                        <p className="text-xs text-muted-foreground line-clamp-2 mt-2">{book.description}</p>
                       )}
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-xs text-slate-400">
+                    <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">
                         Total {book.total_copies_count} physical {book.total_copies_count === 1 ? 'copy' : 'copies'}
                       </span>
                       <button
@@ -717,7 +718,7 @@ export default function BorrowerPortalPage() {
                           setReserveModalBook(book)
                           setReserveNotes('')
                         }}
-                        className="px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-xl hover:bg-indigo-100 transition border border-indigo-200"
+                        className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-semibold rounded-xl hover:bg-primary/15 transition border border-primary/30"
                       >
                         Reserve Book
                       </button>
@@ -732,41 +733,41 @@ export default function BorrowerPortalPage() {
 
       {/* Tab 6: Notifications Center */}
       {activeTab === 'notifications' && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+        <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">Library Notifications & Alerts</h2>
-            <p className="text-xs text-slate-500">Stay updated on due dates, reservations, and holds.</p>
+            <h2 className="text-lg font-bold text-foreground">Library Notifications & Alerts</h2>
+            <p className="text-xs text-muted-foreground">Stay updated on due dates, reservations, and holds.</p>
           </div>
 
           {notifsLoading ? (
-            <div className="text-center py-12 text-slate-400">Loading notifications...</div>
+            <div className="text-center py-12 text-muted-foreground">Loading notifications...</div>
           ) : myNotifications.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">No library alerts or notifications.</div>
+            <div className="text-center py-12 text-muted-foreground">No library alerts or notifications.</div>
           ) : (
             <div className="divide-y divide-slate-100">
               {myNotifications.map((notif) => (
                 <div
                   key={notif.id}
                   className={`py-4 flex items-start justify-between gap-4 transition ${
-                    !notif.is_read ? 'bg-indigo-50/40 px-3 rounded-xl' : ''
+                    !notif.is_read ? 'bg-primary/10/40 px-3 rounded-xl' : ''
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2">
-                      <span className="font-semibold text-slate-900 text-sm">{notif.title}</span>
+                      <span className="font-semibold text-foreground text-sm">{notif.title}</span>
                       {!notif.is_read && (
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-white">
                           NEW
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600">{notif.message}</p>
-                    <p className="text-[10px] text-slate-400">{new Date(notif.created_at).toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{notif.message}</p>
+                    <p className="text-[10px] text-muted-foreground">{new Date(notif.created_at).toLocaleString()}</p>
                   </div>
                   {!notif.is_read && (
                     <button
                       onClick={() => markReadMutation.mutate(notif.id)}
-                      className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg shadow-2xs transition"
+                      className="px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground bg-background border border-border rounded-lg shadow-2xs transition"
                     >
                       Mark as Read
                     </button>
@@ -780,15 +781,15 @@ export default function BorrowerPortalPage() {
 
       {/* Reserve Book Modal */}
       {reserveModalBook && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl space-y-4 border border-slate-200">
-            <h3 className="text-lg font-bold text-slate-900">Reserve "{reserveModalBook.title}"</h3>
-            <p className="text-xs text-slate-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="bg-background rounded-xl max-w-md w-full p-6 shadow-xl space-y-4 border border-border">
+            <h3 className="text-lg font-bold text-foreground">Reserve "{reserveModalBook.title}"</h3>
+            <p className="text-xs text-muted-foreground">
               When confirmed, you will be placed in the reservation queue. Once a copy becomes available,
               you will receive an in-app notice with a collection deadline.
             </p>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Optional Notes for Librarian
               </label>
               <textarea
@@ -796,13 +797,13 @@ export default function BorrowerPortalPage() {
                 value={reserveNotes}
                 onChange={(e) => setReserveNotes(e.target.value)}
                 placeholder="e.g. For upcoming science term paper"
-                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                className="w-full px-3 py-2 border border-border rounded-xl text-xs focus:ring-2 focus:ring-ring focus:outline-none"
               />
             </div>
             <div className="flex justify-end space-x-2 pt-2">
               <button
                 onClick={() => setReserveModalBook(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+                className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted rounded-xl transition"
               >
                 Cancel
               </button>
@@ -814,7 +815,7 @@ export default function BorrowerPortalPage() {
                     notes: reserveNotes,
                   })
                 }
-                className="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition"
+                className="px-4 py-2 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary/90 transition"
               >
                 {reserveMutation.isPending ? 'Reserving...' : 'Confirm Reservation'}
               </button>

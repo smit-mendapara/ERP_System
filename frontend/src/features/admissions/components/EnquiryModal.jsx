@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import Modal from '../../../components/ui/Modal'
+import Modal from '@/components/ui/AppModal'
 import { admissionsApi } from '../api/admissionsApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 const SOURCE_OPTIONS = [
   { value: 'WALK_IN', label: 'Walk-in' },
   { value: 'PHONE', label: 'Phone Call' },
@@ -122,7 +123,7 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Prospective Student Name *
             </label>
             <input
@@ -132,12 +133,12 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
               value={formData.student_name}
               onChange={handleChange}
               placeholder="e.g. Aarav Mehta"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Parent / Guardian Name *
             </label>
             <input
@@ -147,12 +148,12 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
               value={formData.parent_name}
               onChange={handleChange}
               placeholder="e.g. Suresh Mehta"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Contact Phone / Mobile *
             </label>
             <input
@@ -162,12 +163,12 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
               value={formData.contact_number}
               onChange={handleChange}
               placeholder="e.g. 9876543210"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Email Address
             </label>
             <input
@@ -176,20 +177,20 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
               value={formData.email}
               onChange={handleChange}
               placeholder="e.g. suresh@example.com"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Academic Year *
             </label>
-            <select
+            <AppSelect
               name="academic_year"
               required
               value={formData.academic_year}
               onChange={handleChange}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">Select Academic Year</option>
               {academicYears.map((y) => (
@@ -197,19 +198,19 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
                   {y.name} {y.is_active ? '(Current)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Target Class Grade *
             </label>
-            <select
+            <AppSelect
               name="requested_class"
               required
               value={formData.requested_class}
               onChange={handleChange}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">Select Class Grade</option>
               {classGrades.map((g) => (
@@ -217,29 +218,29 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
                   {g.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Enquiry Source
             </label>
-            <select
+            <AppSelect
               name="enquiry_source"
               value={formData.enquiry_source}
               onChange={handleChange}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               {SOURCE_OPTIONS.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Enquiry Date
             </label>
             <input
@@ -247,30 +248,30 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
               name="enquiry_date"
               value={formData.enquiry_date}
               onChange={handleChange}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Status
             </label>
-            <select
+            <AppSelect
               name="status"
               value={formData.status}
               onChange={handleChange}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               {STATUS_OPTIONS.map((st) => (
                 <option key={st.value} value={st.value}>
                   {st.label}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Follow-up Date
             </label>
             <input
@@ -278,13 +279,13 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
               name="follow_up_date"
               value={formData.follow_up_date}
               onChange={handleChange}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-foreground mb-1">
             Discussion Summary & Remarks
           </label>
           <textarea
@@ -293,22 +294,22 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
             value={formData.remarks}
             onChange={handleChange}
             placeholder="Parent query details, transport needs, past performance..."
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-2 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
           />
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex justify-end gap-3 pt-3 border-t border-border">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition cursor-pointer"
+            className="px-4 py-2 text-sm font-medium border border-border bg-background text-foreground rounded-lg hover:bg-muted/50 transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition cursor-pointer shadow-xs disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium bg-primary text-white rounded-lg hover:bg-primary/90 transition cursor-pointer shadow-xs disabled:opacity-50"
           >
             {saving ? 'Saving...' : enquiry ? 'Update Enquiry' : 'Create Enquiry'}
           </button>

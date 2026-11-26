@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/context/AuthContext'
 import { useChild } from '../../auth/context/ChildContext'
 import dashboardApi from '../api/dashboardApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 const formatPaise = (paise) => {
   const num = Number(paise || 0) / 100
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(num)
@@ -14,14 +15,14 @@ function WidgetCard({ title, value, trend, link }) {
   return (
     <Link
       to={link || '/'}
-      className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-300 transition-all flex flex-col justify-between gap-3"
+      className="bg-background p-5 rounded-2xl border border-border shadow-xs hover:border-primary/30 transition-all flex flex-col justify-between gap-3"
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{title}</span>
-        <span className="text-xs font-semibold text-indigo-600">Open →</span>
+        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{title}</span>
+        <span className="text-xs font-semibold text-primary">Open →</span>
       </div>
-      <div className="text-2xl font-extrabold text-slate-900">{value ?? '—'}</div>
-      <div className="text-xs text-slate-500">{trend || 'No data'}</div>
+      <div className="text-2xl font-extrabold text-foreground">{value ?? '—'}</div>
+      <div className="text-xs text-muted-foreground">{trend || 'No data'}</div>
     </Link>
   )
 }
@@ -38,7 +39,7 @@ export function OverviewPage() {
   })
 
   if (isLoading) {
-    return <div className="p-8 text-xs text-slate-500">Loading dashboard aggregates...</div>
+    return <div className="p-8 text-xs text-muted-foreground">Loading dashboard aggregates...</div>
   }
 
   if (isError || !data) {
@@ -55,32 +56,32 @@ export function OverviewPage() {
   if (role === 'alumni_portal') {
     return (
       <div className="space-y-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-          <h1 className="text-2xl font-extrabold text-slate-900">Welcome, {displayName}</h1>
-          <p className="text-xs text-slate-500 mt-1">Alumni Portal — Notices, Events &amp; Certificate Requests</p>
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs">
+          <h1 className="text-2xl font-extrabold text-foreground">Welcome, {displayName}</h1>
+          <p className="text-xs text-muted-foreground mt-1">Alumni Portal — Notices, Events &amp; Certificate Requests</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <WidgetCard title="Certificates" value="Request Certificate" trend={w['certificates.shortcut']?.trend} link="/my-certificates" />
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+          <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-slate-500 uppercase">Latest Notices</span>
-              <Link to="/portal/notices" className="text-xs font-semibold text-indigo-600">Open →</Link>
+              <span className="text-xs font-semibold text-muted-foreground uppercase">Latest Notices</span>
+              <Link to="/portal/notices" className="text-xs font-semibold text-primary">Open →</Link>
             </div>
             {(w['notices.latest_3']?.value || []).length === 0 ? (
-              <p className="text-xs text-slate-400">No published notices.</p>
+              <p className="text-xs text-muted-foreground">No published notices.</p>
             ) : (
-              w['notices.latest_3'].value.map((n) => <div key={n.id} className="text-xs text-slate-700 truncate">• {n.title}</div>)
+              w['notices.latest_3'].value.map((n) => <div key={n.id} className="text-xs text-foreground truncate">• {n.title}</div>)
             )}
           </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+          <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-slate-500 uppercase">Upcoming Events</span>
-              <Link to="/portal/events" className="text-xs font-semibold text-indigo-600">Open →</Link>
+              <span className="text-xs font-semibold text-muted-foreground uppercase">Upcoming Events</span>
+              <Link to="/portal/events" className="text-xs font-semibold text-primary">Open →</Link>
             </div>
             {(w['events.upcoming_3']?.value || []).length === 0 ? (
-              <p className="text-xs text-slate-400">No upcoming events.</p>
+              <p className="text-xs text-muted-foreground">No upcoming events.</p>
             ) : (
-              w['events.upcoming_3'].value.map((ev) => <div key={ev.id} className="text-xs text-slate-700 truncate">• {ev.title}</div>)
+              w['events.upcoming_3'].value.map((ev) => <div key={ev.id} className="text-xs text-foreground truncate">• {ev.title}</div>)
             )}
           </div>
         </div>
@@ -96,35 +97,35 @@ export function OverviewPage() {
 
     return (
       <div className="space-y-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">Welcome, {displayName}</h1>
-            <p className="text-xs text-slate-500 mt-1">Parent Portal — Child Academic, Attendance &amp; Fee Summary</p>
+            <h1 className="text-2xl font-extrabold text-foreground">Welcome, {displayName}</h1>
+            <p className="text-xs text-muted-foreground mt-1">Parent Portal — Child Academic, Attendance &amp; Fee Summary</p>
           </div>
           {portalChildren.length > 1 && (
-            <select
+            <AppSelect
               value={selectedChildId}
               onChange={(e) => setSelectedChildId(e.target.value)}
-              className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white"
+              className="px-3 py-2 text-xs font-semibold border border-border rounded-xl bg-background"
             >
               <option value="">All Children ({children.length})</option>
               {portalChildren.map((c) => (
                 <option key={c.id} value={c.id}>{c.full_name} ({c.admission_number})</option>
               ))}
-            </select>
+            </AppSelect>
           )}
         </div>
 
         {visibleChildren.map((child) => {
           const cw = child.widgets || {}
           return (
-            <div key={child.student_id} className="bg-slate-50/70 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div key={child.student_id} className="bg-muted/50 p-5 rounded-2xl border border-border space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">{child.student_name}</h2>
-                  <p className="text-xs text-slate-500">{child.admission_number} • {child.class_name}</p>
+                  <h2 className="text-base font-bold text-foreground">{child.student_name}</h2>
+                  <p className="text-xs text-muted-foreground">{child.admission_number} • {child.class_name}</p>
                 </div>
-                <Link to={`/reports/student-360?student_id=${child.student_id}`} className="text-xs font-semibold text-indigo-600 hover:underline">
+                <Link to={`/reports/student-360?student_id=${child.student_id}`} className="text-xs font-semibold text-primary hover:underline">
                   Student 360° →
                 </Link>
               </div>
@@ -140,26 +141,26 @@ export function OverviewPage() {
         })}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+          <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-slate-500 uppercase">Latest Notices</span>
-              <Link to="/portal/notices" className="text-xs font-semibold text-indigo-600">Open →</Link>
+              <span className="text-xs font-semibold text-muted-foreground uppercase">Latest Notices</span>
+              <Link to="/portal/notices" className="text-xs font-semibold text-primary">Open →</Link>
             </div>
             {(w['notices.latest_3']?.value || []).length === 0 ? (
-              <p className="text-xs text-slate-400">No published notices.</p>
+              <p className="text-xs text-muted-foreground">No published notices.</p>
             ) : (
-              w['notices.latest_3'].value.map((n) => <div key={n.id} className="text-xs text-slate-700">• {n.title}</div>)
+              w['notices.latest_3'].value.map((n) => <div key={n.id} className="text-xs text-foreground">• {n.title}</div>)
             )}
           </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+          <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-slate-500 uppercase">Upcoming Events</span>
-              <Link to="/portal/events" className="text-xs font-semibold text-indigo-600">Open →</Link>
+              <span className="text-xs font-semibold text-muted-foreground uppercase">Upcoming Events</span>
+              <Link to="/portal/events" className="text-xs font-semibold text-primary">Open →</Link>
             </div>
             {(w['events.upcoming_3']?.value || []).length === 0 ? (
-              <p className="text-xs text-slate-400">No upcoming events.</p>
+              <p className="text-xs text-muted-foreground">No upcoming events.</p>
             ) : (
-              w['events.upcoming_3'].value.map((ev) => <div key={ev.id} className="text-xs text-slate-700">• {ev.title}</div>)
+              w['events.upcoming_3'].value.map((ev) => <div key={ev.id} className="text-xs text-foreground">• {ev.title}</div>)
             )}
           </div>
         </div>
@@ -170,9 +171,9 @@ export function OverviewPage() {
   if (role === 'student_portal') {
     return (
       <div className="space-y-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-          <h1 className="text-2xl font-extrabold text-slate-900">Welcome, {displayName}</h1>
-          <p className="text-xs text-slate-500 mt-1">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs">
+          <h1 className="text-2xl font-extrabold text-foreground">Welcome, {displayName}</h1>
+          <p className="text-xs text-muted-foreground mt-1">
             Student Portal {data.student ? `• ${data.student.admission_number} • ${data.student.class_name}` : ''}
           </p>
         </div>
@@ -228,16 +229,16 @@ export function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30">
             {primaryRole}
           </span>
-          <h1 className="text-2xl font-extrabold text-slate-900 mt-2">Welcome back, {displayName}</h1>
-          <p className="text-xs text-slate-500 mt-1">Read-only overview (cached up to 60s). Click any card to open its module.</p>
+          <h1 className="text-2xl font-extrabold text-foreground mt-2">Welcome back, {displayName}</h1>
+          <p className="text-xs text-muted-foreground mt-1">Read-only overview (cached up to 60s). Click any card to open its module.</p>
         </div>
         {role !== 'librarian' && (
-          <Link to="/reports" className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700">
+          <Link to="/reports" className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-primary/90">
             Open Centralised Reports →
           </Link>
         )}
@@ -250,10 +251,10 @@ export function OverviewPage() {
       </div>
 
       {trendData.length > 0 && (
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="bg-background p-5 rounded-2xl border border-border shadow-xs">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-bold text-slate-800">7-Day Attendance Trend (%)</h2>
-            <Link to="/attendance" className="text-xs font-semibold text-indigo-600">Open Attendance →</Link>
+            <h2 className="text-sm font-bold text-foreground">7-Day Attendance Trend (%)</h2>
+            <Link to="/attendance" className="text-xs font-semibold text-primary">Open Attendance →</Link>
           </div>
           <div className="h-48 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -271,30 +272,30 @@ export function OverviewPage() {
       {(w['notices.latest'] || w['events.upcoming'] || w['activity.latest']) && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {w['notices.latest'] && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-slate-700 uppercase">Latest Notices</span>
-                <Link to={w['notices.latest'].link} className="text-xs font-semibold text-indigo-600">Open →</Link>
+                <span className="text-xs font-bold text-foreground uppercase">Latest Notices</span>
+                <Link to={w['notices.latest'].link} className="text-xs font-semibold text-primary">Open →</Link>
               </div>
-              {w['notices.latest'].value.length === 0 ? <p className="text-xs text-slate-400">No notices.</p> : w['notices.latest'].value.map((n) => <div key={n.id} className="text-xs text-slate-700 truncate">• {n.title}</div>)}
+              {w['notices.latest'].value.length === 0 ? <p className="text-xs text-muted-foreground">No notices.</p> : w['notices.latest'].value.map((n) => <div key={n.id} className="text-xs text-foreground truncate">• {n.title}</div>)}
             </div>
           )}
           {w['events.upcoming'] && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-slate-700 uppercase">Upcoming Events</span>
-                <Link to={w['events.upcoming'].link} className="text-xs font-semibold text-indigo-600">Open →</Link>
+                <span className="text-xs font-bold text-foreground uppercase">Upcoming Events</span>
+                <Link to={w['events.upcoming'].link} className="text-xs font-semibold text-primary">Open →</Link>
               </div>
-              {w['events.upcoming'].value.length === 0 ? <p className="text-xs text-slate-400">No upcoming events.</p> : w['events.upcoming'].value.map((ev) => <div key={ev.id} className="text-xs text-slate-700 truncate">• {ev.title}</div>)}
+              {w['events.upcoming'].value.length === 0 ? <p className="text-xs text-muted-foreground">No upcoming events.</p> : w['events.upcoming'].value.map((ev) => <div key={ev.id} className="text-xs text-foreground truncate">• {ev.title}</div>)}
             </div>
           )}
           {w['activity.latest'] && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-slate-700 uppercase">Latest Activity</span>
-                <Link to={w['activity.latest'].link} className="text-xs font-semibold text-indigo-600">Open →</Link>
+                <span className="text-xs font-bold text-foreground uppercase">Latest Activity</span>
+                <Link to={w['activity.latest'].link} className="text-xs font-semibold text-primary">Open →</Link>
               </div>
-              {w['activity.latest'].value.length === 0 ? <p className="text-xs text-slate-400">No recent activity.</p> : w['activity.latest'].value.map((a) => <div key={a.id} className="text-xs text-slate-600 truncate">• {a.description}</div>)}
+              {w['activity.latest'].value.length === 0 ? <p className="text-xs text-muted-foreground">No recent activity.</p> : w['activity.latest'].value.map((a) => <div key={a.id} className="text-xs text-muted-foreground truncate">• {a.description}</div>)}
             </div>
           )}
         </div>

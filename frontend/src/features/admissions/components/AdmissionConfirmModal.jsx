@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import Modal from '../../../components/ui/Modal'
+import Modal from '@/components/ui/AppModal'
 import { admissionsApi } from '../api/admissionsApi'
 import { academicsApi } from '../../academics/api/academicsApi'
 import { guardiansApi } from '../../guardians/api/guardiansApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export function AdmissionConfirmModal({
   isOpen,
   onClose,
@@ -158,24 +159,24 @@ export function AdmissionConfirmModal({
     return (
       <Modal isOpen={isOpen} onClose={onClose} title="Admission Confirmed Successfully!" maxWidth="max-w-lg">
         <div className="space-y-5 text-center py-2">
-          <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+          <div className="w-14 h-14 bg-primary/15 text-primary rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
             ✓
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="text-lg font-bold text-foreground">
               {application?.applicant_full_name} is Now Enrolled!
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Generated Admission Number:{' '}
-              <span className="font-mono font-bold text-indigo-700 text-sm">
+              <span className="font-mono font-bold text-primary text-sm">
                 {confirmationSuccess.admission_number}
               </span>
             </p>
           </div>
 
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-left space-y-2 text-xs">
-            <div className="font-semibold text-slate-800">Student Portal Onboarding Invitation:</div>
-            <p className="text-slate-600">
+          <div className="bg-muted/50 p-4 rounded-xl border border-border text-left space-y-2 text-xs">
+            <div className="font-semibold text-foreground">Student Portal Onboarding Invitation:</div>
+            <p className="text-muted-foreground">
               A 24-hour single-use onboarding link has been generated. Provide this link to the student to set their username and password.
             </p>
             <div className="flex items-center gap-2 pt-2">
@@ -183,12 +184,12 @@ export function AdmissionConfirmModal({
                 type="text"
                 readOnly
                 value={`${window.location.origin}/student-invite/${confirmationSuccess.invitation_token}`}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded font-mono text-slate-700"
+                className="w-full px-2.5 py-1.5 text-xs bg-background border border-border rounded font-mono text-foreground"
               />
               <button
                 type="button"
                 onClick={handleCopyInviteLink}
-                className="px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded hover:bg-indigo-700 whitespace-nowrap cursor-pointer shadow-xs"
+                className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded hover:bg-primary/90 whitespace-nowrap cursor-pointer shadow-xs"
               >
                 {copiedLink ? 'Copied!' : 'Copy Link'}
               </button>
@@ -224,15 +225,15 @@ export function AdmissionConfirmModal({
         )}
 
         {/* Section 1: Target Placement Summary & Section Selection */}
-        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+        <div className="bg-muted/50 p-4 rounded-xl border border-border space-y-3">
           <div className="flex flex-wrap items-center justify-between text-xs">
             <div>
-              <span className="text-slate-500">Academic Year:</span>{' '}
-              <strong className="text-slate-800">{application?.academic_year_name}</strong>
+              <span className="text-muted-foreground">Academic Year:</span>{' '}
+              <strong className="text-foreground">{application?.academic_year_name}</strong>
             </div>
             <div>
-              <span className="text-slate-500">Requested Class:</span>{' '}
-              <strong className="text-slate-800">{application?.requested_class_name}</strong>
+              <span className="text-muted-foreground">Requested Class:</span>{' '}
+              <strong className="text-foreground">{application?.requested_class_name}</strong>
             </div>
           </div>
 
@@ -242,7 +243,7 @@ export function AdmissionConfirmModal({
               className={`p-2.5 rounded-lg border text-xs flex items-center justify-between ${
                 capacityStatus.is_full
                   ? 'bg-amber-50 border-amber-200 text-amber-900'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-primary/10 border-primary/30 text-primary'
               }`}
             >
               <span>
@@ -257,35 +258,35 @@ export function AdmissionConfirmModal({
 
           {/* Section Selection */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Assign Section Cohort *
             </label>
             {loadingSections ? (
-              <div className="text-xs text-slate-500">Loading sections...</div>
+              <div className="text-xs text-muted-foreground">Loading sections...</div>
             ) : sections.length === 0 ? (
               <div className="text-xs text-rose-600 font-medium">
                 No sections found for this class in {application?.academic_year_name}. Please configure sections in Academic Management first.
               </div>
             ) : (
-              <select
+              <AppSelect
                 required
                 value={sectionId}
                 onChange={(e) => setSectionId(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-2 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 {sections.map((s) => (
                   <option key={s.id} value={s.id}>
                     Section {s.name}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             )}
           </div>
         </div>
 
         {/* Section 2: Family & Sibling Association */}
         <div className="space-y-3">
-          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
             Family & Guardian Association
           </h4>
 
@@ -295,12 +296,12 @@ export function AdmissionConfirmModal({
               onClick={() => setFamilyWorkflow('NEW')}
               className={`p-3 text-left rounded-lg border transition cursor-pointer text-xs ${
                 familyWorkflow === 'NEW'
-                  ? 'border-indigo-600 bg-indigo-50/50 text-indigo-900 font-semibold'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-primary bg-primary/10/50 text-primary font-semibold'
+                  : 'border-border bg-background text-foreground hover:bg-muted/50'
               }`}
             >
               <div className="font-bold">Create New Family</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-muted-foreground mt-0.5">
                 New household with {application?.primary_guardian_name} as primary guardian.
               </div>
             </button>
@@ -310,12 +311,12 @@ export function AdmissionConfirmModal({
               onClick={() => setFamilyWorkflow('EXISTING')}
               className={`p-3 text-left rounded-lg border transition cursor-pointer text-xs ${
                 familyWorkflow === 'EXISTING'
-                  ? 'border-indigo-600 bg-indigo-50/50 text-indigo-900 font-semibold'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-primary bg-primary/10/50 text-primary font-semibold'
+                  : 'border-border bg-background text-foreground hover:bg-muted/50'
               }`}
             >
               <div className="font-bold">Existing Family (Sibling)</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-muted-foreground mt-0.5">
                 Link this applicant to an existing family unit with enrolled siblings.
               </div>
             </button>
@@ -323,7 +324,7 @@ export function AdmissionConfirmModal({
 
           {familyWorkflow === 'NEW' ? (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Family Household Label
               </label>
               <input
@@ -331,12 +332,12 @@ export function AdmissionConfirmModal({
                 value={familyLabel}
                 onChange={(e) => setFamilyLabel(e.target.value)}
                 placeholder="e.g. Kapoor Household"
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
           ) : (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
-              <label className="block text-xs font-semibold text-slate-700">
+            <div className="bg-muted/50 p-3 rounded-lg border border-border space-y-2">
+              <label className="block text-xs font-semibold text-foreground">
                 Search Sibling's Family
               </label>
               <div className="flex gap-2">
@@ -345,36 +346,36 @@ export function AdmissionConfirmModal({
                   value={siblingSearchQuery}
                   onChange={(e) => setSiblingSearchQuery(e.target.value)}
                   placeholder="Guardian name, phone, or family label..."
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-1.5 text-xs bg-background border border-border rounded-lg"
                 />
                 <button
                   type="button"
                   onClick={handleSearchFamilies}
                   disabled={searchingFamilies}
-                  className="px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 text-xs bg-primary text-white rounded-lg font-medium hover:bg-primary/90 cursor-pointer disabled:opacity-50"
                 >
                   {searchingFamilies ? 'Searching...' : 'Search'}
                 </button>
               </div>
 
               {familySearchResults.length > 0 && (
-                <div className="max-h-36 overflow-y-auto divide-y divide-slate-200 border border-slate-200 rounded-lg bg-white mt-2">
+                <div className="max-h-36 overflow-y-auto divide-y divide-slate-200 border border-border rounded-lg bg-background mt-2">
                   {familySearchResults.map((fam) => (
                     <div
                       key={fam.id}
                       onClick={() => setSelectedFamily(fam)}
                       className={`p-2 text-xs cursor-pointer flex items-center justify-between ${
-                        selectedFamily?.id === fam.id ? 'bg-indigo-50 font-semibold text-indigo-900' : 'hover:bg-slate-50'
+                        selectedFamily?.id === fam.id ? 'bg-primary/10 font-semibold text-primary' : 'hover:bg-muted/50'
                       }`}
                     >
                       <div>
                         <div>{fam.display_name || fam.family_label}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-muted-foreground">
                           Primary: {fam.primary_guardian?.full_name} ({fam.primary_guardian?.mobile_number})
                         </div>
                       </div>
                       {selectedFamily?.id === fam.id && (
-                        <span className="text-indigo-600 font-bold">Selected</span>
+                        <span className="text-primary font-bold">Selected</span>
                       )}
                     </div>
                   ))}
@@ -382,7 +383,7 @@ export function AdmissionConfirmModal({
               )}
 
               {selectedFamily && (
-                <div className="p-2 bg-indigo-50 text-indigo-900 text-xs rounded border border-indigo-200">
+                <div className="p-2 bg-primary/10 text-primary text-xs rounded border border-primary/30">
                   Selected Family: <strong>{selectedFamily.display_name || selectedFamily.family_label}</strong>
                 </div>
               )}
@@ -399,7 +400,7 @@ export function AdmissionConfirmModal({
                 id="capacity_override"
                 checked={capacityOverride}
                 onChange={(e) => setCapacityOverride(e.target.checked)}
-                className="mt-1 h-4 w-4 text-indigo-600 rounded border-slate-300"
+                className="mt-1 h-4 w-4 text-primary rounded border-border"
               />
               <label htmlFor="capacity_override" className="text-xs font-semibold text-amber-900 cursor-pointer">
                 Authorize Class Capacity Override
@@ -416,7 +417,7 @@ export function AdmissionConfirmModal({
                   value={capacityOverrideReason}
                   onChange={(e) => setCapacityOverrideReason(e.target.value)}
                   placeholder="Specify official reason / principal sanction for exceeding sanctioned class capacity..."
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-amber-300 rounded-lg text-slate-900 focus:outline-hidden"
+                  className="w-full px-3 py-1.5 text-xs bg-background border border-amber-300 rounded-lg text-foreground focus:outline-hidden"
                 />
               </div>
             )}
@@ -424,18 +425,18 @@ export function AdmissionConfirmModal({
         )}
 
         {/* Buttons */}
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex justify-end gap-3 pt-3 border-t border-border">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition cursor-pointer"
+            className="px-4 py-2 text-sm font-medium border border-border bg-background text-foreground rounded-lg hover:bg-muted/50 transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={confirming || !sectionId || sections.length === 0}
-            className="px-4 py-2 text-sm font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition cursor-pointer shadow-xs disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium bg-primary text-white rounded-lg hover:bg-emerald-700 transition cursor-pointer shadow-xs disabled:opacity-50"
           >
             {confirming ? 'Enrolling Student...' : 'Confirm Admission & Enrol'}
           </button>

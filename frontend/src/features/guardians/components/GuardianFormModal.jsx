@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
 import guardiansApi from '../api/guardiansApi'
 
 export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess }) {
@@ -134,12 +134,12 @@ export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess 
         />
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Residential Address
           </label>
           <textarea
             rows={3}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary"
             placeholder="Street address, house/flat number, city, postal code..."
             value={address}
             onChange={(e) => setAddress(e.target.value)}
@@ -152,14 +152,14 @@ export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess 
             id="guardian_is_active"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+            className="h-4 w-4 rounded border-border text-primary focus:ring-ring cursor-pointer"
           />
-          <label htmlFor="guardian_is_active" className="text-sm font-medium text-slate-700 cursor-pointer">
+          <label htmlFor="guardian_is_active" className="text-sm font-medium text-foreground cursor-pointer">
             Active Guardian Profile
           </label>
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="flex justify-end gap-3 pt-3 border-t border-border">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>

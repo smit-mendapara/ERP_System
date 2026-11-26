@@ -3,9 +3,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import feesApi from '../api/feesApi'
 import academicsApi from '../../academics/api/academicsApi'
 import { formatPaise, rupeesInputToPaise } from '../utils/money'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function FeeStructuresTab({ canEdit }) {
   const queryClient = useQueryClient()
   const [editingStructure, setEditingStructure] = useState(null)
@@ -161,21 +162,21 @@ export default function FeeStructuresTab({ canEdit }) {
   return (
     <div className="space-y-6">
       {feedback && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800">
+        <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl text-xs font-semibold text-primary">
           {feedback}
         </div>
       )}
 
       {canEdit && (
-        <form onSubmit={handleSaveStructure} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <form onSubmit={handleSaveStructure} className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 text-sm">
+            <h3 className="font-bold text-foreground text-sm">
               {editingStructure
                 ? `Edit Fee Structure (${editingStructure.class_name} — publishes new version)`
                 : 'Create / Publish New Versioned Fee Structure'}
             </h3>
             {editingStructure && (
-              <button type="button" onClick={resetForm} className="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+              <button type="button" onClick={resetForm} className="text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer">
                 Cancel Edit
               </button>
             )}
@@ -183,64 +184,64 @@ export default function FeeStructuresTab({ canEdit }) {
           {error && <p className="text-xs text-rose-600">{error}</p>}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <select
+            <AppSelect
               value={yearId}
               disabled={Boolean(editingStructure)}
               onChange={(e) => {
                 setYearId(e.target.value)
                 setClassId('')
               }}
-              className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white disabled:bg-slate-100"
+              className="px-3 py-2 text-xs border border-border rounded-lg bg-background disabled:bg-muted"
             >
               <option value="">Select Academic Year</option>
               {years.map((y) => (
                 <option key={y.id} value={y.id}>{y.name}</option>
               ))}
-            </select>
-            <select
+            </AppSelect>
+            <AppSelect
               value={classId}
               onChange={(e) => setClassId(e.target.value)}
               disabled={!yearId || Boolean(editingStructure)}
-              className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white disabled:bg-slate-100"
+              className="px-3 py-2 text-xs border border-border rounded-lg bg-background disabled:bg-muted"
             >
               <option value="">Select Class</option>
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>{c.class_grade_name || c.name}</option>
               ))}
-            </select>
+            </AppSelect>
             <input
               type="text"
               placeholder="Version Notes (optional)"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              className="px-3 py-2 text-xs border border-border rounded-lg"
             />
           </div>
 
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+          <div className="p-3 bg-muted/50 rounded-xl border border-border space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-              <select
+              <AppSelect
                 value={feeHeadId}
                 onChange={(e) => setFeeHeadId(e.target.value)}
-                className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                className="px-3 py-2 text-xs border border-border rounded-lg bg-background"
               >
                 <option value="">Select Fee Head</option>
                 {heads.filter((h) => h.is_active).map((h) => (
                   <option key={h.id} value={h.id}>{h.name}</option>
                 ))}
-              </select>
+              </AppSelect>
               <input
                 type="text"
                 placeholder="Annual Amount (₹)"
                 value={amountRupees}
                 onChange={(e) => setAmountRupees(e.target.value)}
-                className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                className="px-3 py-2 text-xs border border-border rounded-lg"
               />
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                className="px-3 py-2 text-xs border border-border rounded-lg"
               />
               <Button type="button" variant="secondary" onClick={addDraftItem}>
                 + Add Line
@@ -250,7 +251,7 @@ export default function FeeStructuresTab({ canEdit }) {
             {draftItems.length > 0 && (
               <div className="space-y-1">
                 {draftItems.map((it, idx) => (
-                  <div key={idx} className="flex items-center justify-between text-xs bg-white px-3 py-2 rounded border border-slate-200">
+                  <div key={idx} className="flex items-center justify-between text-xs bg-background px-3 py-2 rounded border border-border">
                     <span className="font-semibold">{it.fee_head_name}</span>
                     <div className="flex items-center gap-3">
                       <span>{formatPaise(it.amount_paise)} (Due {it.instalment_schedule?.[0]?.due_date})</span>
@@ -278,12 +279,12 @@ export default function FeeStructuresTab({ canEdit }) {
         </form>
       )}
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-background rounded-2xl border border-border shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="p-8 text-center text-xs text-slate-500">Loading fee structures...</div>
+          <div className="p-8 text-center text-xs text-muted-foreground">Loading fee structures...</div>
         ) : (
-          <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-slate-50 border-b border-slate-200 uppercase text-[11px] font-bold text-slate-500">
+          <table className="w-full text-left text-xs text-foreground">
+            <thead className="bg-muted/50 border-b border-border uppercase text-[11px] font-bold text-muted-foreground">
               <tr>
                 <th className="py-3 px-4">Academic Year</th>
                 <th className="py-3 px-4">Class</th>
@@ -297,7 +298,7 @@ export default function FeeStructuresTab({ canEdit }) {
               {structures.map((s) => (
                 <tr key={s.id}>
                   <td className="py-3 px-4">{s.academic_year_name}</td>
-                  <td className="py-3 px-4 font-semibold text-slate-900">{s.class_name}</td>
+                  <td className="py-3 px-4 font-semibold text-foreground">{s.class_name}</td>
                   <td className="py-3 px-4 font-mono">v{s.version}</td>
                   <td className="py-3 px-4 font-semibold">{formatPaise(s.total_annual_paise)}</td>
                   <td className="py-3 px-4">
@@ -311,7 +312,7 @@ export default function FeeStructuresTab({ canEdit }) {
                         <button
                           type="button"
                           onClick={() => handleStartEdit(s)}
-                          className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                          className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
                         >
                           Edit
                         </button>
@@ -319,7 +320,7 @@ export default function FeeStructuresTab({ canEdit }) {
                           <button
                             type="button"
                             onClick={() => activateMutation.mutate(s.id)}
-                            className="text-xs font-semibold text-emerald-600 hover:text-emerald-800 cursor-pointer"
+                            className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
                           >
                             Activate
                           </button>

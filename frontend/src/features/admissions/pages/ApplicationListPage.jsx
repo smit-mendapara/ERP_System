@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { admissionsApi } from '../api/admissionsApi'
 import { academicsApi } from '../../academics/api/academicsApi'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 import ApplicationFormModal from '../components/ApplicationFormModal'
 import AdmissionConfirmModal from '../components/AdmissionConfirmModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 function getStatusBadgeVariant(status) {
   switch (status) {
     case 'DRAFT':
@@ -161,12 +162,12 @@ export function ApplicationListPage() {
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Admission Applications
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Screen applications, verify documents, evaluate assessments, and confirm student admissions.
           </p>
         </div>
@@ -179,10 +180,10 @@ export function ApplicationListPage() {
               setCopiedPublicAppUrl(true)
               setTimeout(() => setCopiedPublicAppUrl(false), 2000)
             }}
-            className="inline-flex items-center px-3 py-2 border border-emerald-200 rounded-lg text-sm font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 shadow-2xs transition cursor-pointer"
+            className="inline-flex items-center px-3 py-2 border border-primary/30 rounded-lg text-sm font-medium bg-primary/10 text-primary hover:bg-primary/15 shadow-2xs transition cursor-pointer"
             title="Copy shareable link for parents to submit admission applications online"
           >
-            <svg className="w-4 h-4 mr-1.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 mr-1.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
             </svg>
             {copiedPublicAppUrl ? 'Copied Public Link!' : 'Share Public Form'}
@@ -191,14 +192,14 @@ export function ApplicationListPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={exporting || loading}
-            className="inline-flex items-center px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white text-slate-700 hover:bg-slate-50 shadow-2xs transition cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center px-3.5 py-2 border border-border rounded-lg text-sm font-medium bg-background text-foreground hover:bg-muted/50 shadow-2xs transition cursor-pointer disabled:opacity-50"
           >
             {exporting ? 'Exporting...' : 'Export CSV'}
           </button>
           <button
             type="button"
             onClick={() => setIsFormModalOpen(true)}
-            className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-xs transition cursor-pointer"
+            className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 shadow-xs transition cursor-pointer"
           >
             + New Application
           </button>
@@ -206,7 +207,7 @@ export function ApplicationListPage() {
       </div>
 
       {/* Status Filter Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 text-xs">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-border text-xs">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.value}
@@ -214,8 +215,8 @@ export function ApplicationListPage() {
             onClick={() => handleFilterChange('status', tab.value)}
             className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition cursor-pointer ${
               filters.status === tab.value
-                ? 'bg-indigo-600 text-white shadow-2xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-primary text-white shadow-2xs'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             {tab.label}
@@ -224,24 +225,24 @@ export function ApplicationListPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="bg-background rounded-xl border border-border p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Search</label>
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">Search</label>
           <input
             type="text"
             value={filters.search}
             onChange={(e) => handleFilterChange('search', e.target.value)}
             placeholder="Applicant, App No, Parent..."
-            className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Academic Year</label>
-          <select
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">Academic Year</label>
+          <AppSelect
             value={filters.academic_year}
             onChange={(e) => handleFilterChange('academic_year', e.target.value)}
-            className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             <option value="">All Academic Years</option>
             {academicYears.map((y) => (
@@ -249,15 +250,15 @@ export function ApplicationListPage() {
                 {y.name} {y.is_active ? '(Active)' : ''}
               </option>
             ))}
-          </select>
+          </AppSelect>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Target Class</label>
-          <select
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">Target Class</label>
+          <AppSelect
             value={filters.requested_class}
             onChange={(e) => handleFilterChange('requested_class', e.target.value)}
-            className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             <option value="">All Classes</option>
             {classGrades.map((g) => (
@@ -265,16 +266,16 @@ export function ApplicationListPage() {
                 {g.name}
               </option>
             ))}
-          </select>
+          </AppSelect>
         </div>
 
         <div className="flex items-end justify-between gap-2">
           <div className="w-full">
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Quota / Category</label>
-            <select
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">Quota / Category</label>
+            <AppSelect
               value={filters.admission_category}
               onChange={(e) => handleFilterChange('admission_category', e.target.value)}
-              className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">All Categories</option>
               <option value="GENERAL">General</option>
@@ -282,12 +283,12 @@ export function ApplicationListPage() {
               <option value="MANAGEMENT">Management Quota</option>
               <option value="SIBLING">Sibling Preference</option>
               <option value="STAFF_CHILD">Staff Ward</option>
-            </select>
+            </AppSelect>
           </div>
           <button
             type="button"
             onClick={handleResetFilters}
-            className="px-3 py-1.5 text-xs text-slate-600 hover:text-indigo-600 font-medium whitespace-nowrap cursor-pointer transition"
+            className="px-3 py-1.5 text-xs text-muted-foreground hover:text-primary font-medium whitespace-nowrap cursor-pointer transition"
           >
             Reset
           </button>
@@ -295,17 +296,17 @@ export function ApplicationListPage() {
       </div>
 
       {/* Applications Table Card */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-background rounded-xl border border-border overflow-hidden shadow-xs">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading applications...</div>
+          <div className="p-8 text-center text-sm text-muted-foreground">Loading applications...</div>
         ) : applications.length === 0 ? (
-          <div className="p-12 text-center text-sm text-slate-500">
+          <div className="p-12 text-center text-sm text-muted-foreground">
             No admission applications found matching current criteria.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <table className="w-full text-left text-sm text-foreground">
+              <thead className="bg-muted/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border">
                 <tr>
                   <th className="py-3 px-4">App No</th>
                   <th className="py-3 px-4">Applicant Name</th>
@@ -319,30 +320,30 @@ export function ApplicationListPage() {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {applications.map((app) => (
-                  <tr key={app.id} className="hover:bg-slate-50/70 transition">
-                    <td className="py-3 px-4 font-mono font-medium text-xs text-indigo-700 whitespace-nowrap">
+                  <tr key={app.id} className="hover:bg-muted/50 transition">
+                    <td className="py-3 px-4 font-mono font-medium text-xs text-primary whitespace-nowrap">
                       <Link to={`/admissions/applications/${app.id}`} className="hover:underline">
                         {app.application_number}
                       </Link>
                     </td>
                     <td className="py-3 px-4">
-                      <Link to={`/admissions/applications/${app.id}`} className="font-semibold text-slate-900 hover:text-indigo-600 block">
+                      <Link to={`/admissions/applications/${app.id}`} className="font-semibold text-foreground hover:text-primary block">
                         {app.applicant_full_name}
                       </Link>
-                      <span className="text-[11px] text-slate-400 block">
+                      <span className="text-[11px] text-muted-foreground block">
                         DOB: {app.date_of_birth} ({app.gender})
                       </span>
                     </td>
                     <td className="py-3 px-4 text-xs">
-                      <span className="font-medium text-slate-900 block">{app.requested_class_name}</span>
-                      <span className="text-slate-500 block text-[11px]">{app.academic_year_name}</span>
+                      <span className="font-medium text-foreground block">{app.requested_class_name}</span>
+                      <span className="text-muted-foreground block text-[11px]">{app.academic_year_name}</span>
                     </td>
                     <td className="py-3 px-4 text-xs">
-                      <span className="font-medium text-slate-900 block">{app.primary_guardian_name}</span>
-                      <span className="text-slate-500 block">{app.primary_guardian_phone}</span>
+                      <span className="font-medium text-foreground block">{app.primary_guardian_name}</span>
+                      <span className="text-muted-foreground block">{app.primary_guardian_phone}</span>
                     </td>
                     <td className="py-3 px-4 text-xs whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] border border-slate-200">
+                      <span className="px-2 py-0.5 rounded bg-muted text-foreground text-[11px] border border-border">
                         {app.category_display || app.admission_category}
                       </span>
                     </td>
@@ -353,11 +354,11 @@ export function ApplicationListPage() {
                     </td>
                     <td className="py-3 px-4 text-xs whitespace-nowrap">
                       {app.status === 'ADMITTED' && app.student_admission_number ? (
-                        <span className="font-mono text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                        <span className="font-mono text-primary font-semibold bg-primary/10 px-2 py-0.5 rounded border border-primary/30">
                           {app.student_admission_number}
                         </span>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-muted-foreground">—</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap text-xs space-x-2">
@@ -368,14 +369,14 @@ export function ApplicationListPage() {
                             setConfirmApp(app)
                             setIsConfirmModalOpen(true)
                           }}
-                          className="px-2.5 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition cursor-pointer"
+                          className="px-2.5 py-1 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 border border-primary/30 rounded-md transition cursor-pointer"
                         >
                           Confirm Admission
                         </button>
                       )}
                       <Link
                         to={`/admissions/applications/${app.id}`}
-                        className="inline-block px-2.5 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-md transition cursor-pointer"
+                        className="inline-block px-2.5 py-1 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 border border-primary/30 rounded-md transition cursor-pointer"
                       >
                         Review Console
                       </Link>

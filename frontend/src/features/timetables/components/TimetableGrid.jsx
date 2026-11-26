@@ -30,15 +30,15 @@ export default function TimetableGrid({
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden print:border-none print:shadow-none">
+    <div className="bg-background rounded-xl shadow-xs border border-border overflow-hidden print:border-none print:shadow-none">
       {/* Schedule Header for Print / Display */}
       {(title || subtitle) && (
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-6 py-4 border-b border-border bg-muted/50 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-            {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+            <h3 className="text-base font-semibold text-foreground">{title}</h3>
+            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
-          <div className="text-xs text-slate-400 print:text-slate-600 font-medium">
+          <div className="text-xs text-muted-foreground print:text-muted-foreground font-medium">
             Academic Schedule
           </div>
         </div>
@@ -47,11 +47,11 @@ export default function TimetableGrid({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[700px]">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
-              <th className="py-3 px-4 w-36 border-r border-slate-200">Timing & Period</th>
+            <tr className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <th className="py-3 px-4 w-36 border-r border-border">Timing & Period</th>
               {workingDays.map((wd) => (
-                <th key={wd.day} className="py-3 px-4 text-center border-r border-slate-200 last:border-r-0">
-                  <span className="block text-slate-700 font-semibold">{wd.name}</span>
+                <th key={wd.day} className="py-3 px-4 text-center border-r border-border last:border-r-0">
+                  <span className="block text-foreground font-semibold">{wd.name}</span>
                 </th>
               ))}
             </tr>
@@ -59,7 +59,7 @@ export default function TimetableGrid({
           <tbody className="divide-y divide-slate-200 text-sm">
             {periods.length === 0 ? (
               <tr>
-                <td colSpan={workingDays.length + 1} className="py-12 text-center text-slate-500">
+                <td colSpan={workingDays.length + 1} className="py-12 text-center text-muted-foreground">
                   No period structure configured for this schedule.
                 </td>
               </tr>
@@ -89,11 +89,11 @@ export default function TimetableGrid({
                 }
 
                 return (
-                  <tr key={period.id} className="hover:bg-slate-50/50 transition">
+                  <tr key={period.id} className="hover:bg-muted/50 transition">
                     {/* Period Time Column */}
-                    <td className="py-3 px-4 bg-slate-50/75 border-r border-slate-200 align-top">
-                      <div className="text-xs font-semibold text-slate-800">{period.name}</div>
-                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                    <td className="py-3 px-4 bg-muted/50 border-r border-border align-top">
+                      <div className="text-xs font-semibold text-foreground">{period.name}</div>
+                      <div className="text-[11px] text-muted-foreground font-mono mt-0.5">
                         {period.start_time} - {period.end_time}
                       </div>
                     </td>
@@ -107,43 +107,43 @@ export default function TimetableGrid({
                         <td
                           key={wd.day}
                           onClick={() => isClickable && onSlotClick(wd.day, period, entry)}
-                          className={`py-2 px-3 border-r border-slate-200 last:border-r-0 align-top transition ${
-                            isClickable ? 'cursor-pointer hover:bg-indigo-50/50 group' : ''
+                          className={`py-2 px-3 border-r border-border last:border-r-0 align-top transition ${
+                            isClickable ? 'cursor-pointer hover:bg-primary/10/50 group' : ''
                           }`}
                         >
                           {entry ? (
-                            <div className="p-2.5 rounded-lg bg-white border border-slate-200 shadow-2xs hover:shadow-xs transition space-y-1">
+                            <div className="p-2.5 rounded-lg bg-background border border-border shadow-2xs hover:shadow-xs transition space-y-1">
                               <div className="flex items-center justify-between gap-1">
-                                <span className="font-semibold text-xs text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md tracking-wide">
+                                <span className="font-semibold text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-md tracking-wide">
                                   {entry.subject_details?.code || entry.subject_details?.name || 'Subject'}
                                 </span>
                                 {entry.room_details && (
-                                  <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
+                                  <span className="text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
                                     {entry.room_details.name}
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs font-semibold text-slate-900 line-clamp-1">
+                              <div className="text-xs font-semibold text-foreground line-clamp-1">
                                 {entry.subject_details?.name}
                               </div>
-                              <div className="text-[11px] text-slate-500 flex items-center gap-1">
-                                <svg className="w-3 h-3 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                                <svg className="w-3 h-3 text-muted-foreground shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
                                 <span className="truncate">{entry.teacher_details?.full_name || 'Staff'}</span>
                               </div>
                               {entry.remarks && (
-                                <div className="text-[10px] text-slate-400 italic truncate pt-0.5">
+                                <div className="text-[10px] text-muted-foreground italic truncate pt-0.5">
                                   {entry.remarks}
                                 </div>
                               )}
                             </div>
                           ) : isClickable ? (
-                            <div className="h-full min-h-[58px] rounded-lg border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 group-hover:border-indigo-400 group-hover:text-indigo-600 transition p-2">
+                            <div className="h-full min-h-[58px] rounded-lg border border-dashed border-border flex flex-col items-center justify-center text-muted-foreground group-hover:border-indigo-400 group-hover:text-primary transition p-2">
                               <span className="text-xs font-medium">+ Assign</span>
                             </div>
                           ) : (
-                            <div className="h-full min-h-[58px] flex items-center justify-center text-slate-300 text-xs">
+                            <div className="h-full min-h-[58px] flex items-center justify-center text-muted-foreground/70 text-xs">
                               -
                             </div>
                           )}

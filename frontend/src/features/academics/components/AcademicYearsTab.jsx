@@ -4,11 +4,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import academicsApi from '../api/academicsApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Badge from '../../../components/ui/Badge'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Badge from '@/components/ui/AppBadge'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 
 const yearSchema = z.object({
   name: z.string().min(2, 'Name is required (e.g. 2026–2027)'),
@@ -96,8 +96,8 @@ export function AcademicYearsTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">Academic Years</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h3 className="text-base font-semibold text-foreground">Academic Years</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Manage academic sessions. Only one year can be active at a time.
           </p>
         </div>
@@ -113,20 +113,20 @@ export function AcademicYearsTab() {
       )}
 
       {isLoading ? (
-        <div className="p-8 text-center text-sm text-slate-500">Loading academic years...</div>
+        <div className="p-8 text-center text-sm text-muted-foreground">Loading academic years...</div>
       ) : isError ? (
         <Alert type="error" title="Error Loading Years">
           {error?.response?.data?.detail || 'Could not retrieve academic years.'}
         </Alert>
       ) : years.length === 0 ? (
-        <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-xl">
-          <p className="text-sm font-medium text-slate-700">No academic years found.</p>
-          <p className="text-xs text-slate-500 mt-1">Get started by creating your first academic year session.</p>
+        <div className="p-12 text-center border-2 border-dashed border-border rounded-xl">
+          <p className="text-sm font-medium text-foreground">No academic years found.</p>
+          <p className="text-xs text-muted-foreground mt-1">Get started by creating your first academic year session.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-xs">
+        <div className="overflow-x-auto border border-border rounded-xl bg-background shadow-xs">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+            <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">Year Name</th>
                 <th className="px-4 py-3">Duration</th>
@@ -138,13 +138,13 @@ export function AcademicYearsTab() {
             </thead>
             <tbody className="divide-y divide-slate-200">
               {years.map((year) => (
-                <tr key={year.id} className="hover:bg-slate-50/50 transition">
-                  <td className="px-4 py-3 font-semibold text-slate-900">{year.name}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">
+                <tr key={year.id} className="hover:bg-muted/50 transition">
+                  <td className="px-4 py-3 font-semibold text-foreground">{year.name}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
                     {year.start_date} to {year.end_date}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{year.term_count || 0}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{year.class_count || 0}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{year.term_count || 0}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{year.class_count || 0}</td>
                   <td className="px-4 py-3">
                     {year.is_active ? (
                       <Badge variant="success">Active Session</Badge>
@@ -213,14 +213,14 @@ export function AcademicYearsTab() {
               type="checkbox"
               id="is_active_cb"
               {...register('is_active')}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-border text-primary focus:ring-ring"
             />
-            <label htmlFor="is_active_cb" className="text-sm text-slate-700">
+            <label htmlFor="is_active_cb" className="text-sm text-foreground">
               Set as currently active academic year
             </label>
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-border">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function HolidayListTab({
   holidays = [],
   isLoading = false,
@@ -94,11 +95,11 @@ export default function HolidayListTab({
       )}
 
       {/* Filter and Action Bar */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+      <div className="bg-background p-5 rounded-xl border border-border shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-800">Holiday Directory</h3>
-            <p className="text-sm text-slate-500">
+            <h3 className="text-base font-semibold text-foreground">Holiday Directory</h3>
+            <p className="text-sm text-muted-foreground">
               Manage single-day and multi-day school holidays and observe working day integration.
             </p>
           </div>
@@ -123,10 +124,10 @@ export default function HolidayListTab({
         </div>
 
         {/* Filters Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-2 border-t border-border">
           {/* Search */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Search
             </label>
             <input
@@ -134,19 +135,19 @@ export default function HolidayListTab({
               placeholder="Search holiday name..."
               value={filters.search}
               onChange={(e) => onFilterChange('search', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 focus:ring-2 focus:ring-ring"
             />
           </div>
 
           {/* Academic Year */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Academic Year
             </label>
-            <select
+            <AppSelect
               value={filters.academicYear}
               onChange={(e) => onFilterChange('academicYear', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">All Academic Years</option>
               {academicYears.map((y) => (
@@ -154,18 +155,18 @@ export default function HolidayListTab({
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* Month Filter */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Month
             </label>
-            <select
+            <AppSelect
               value={filters.month || ''}
               onChange={(e) => onFilterChange('month', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">All Months</option>
               <option value="1">January</option>
@@ -180,18 +181,18 @@ export default function HolidayListTab({
               <option value="10">October</option>
               <option value="11">November</option>
               <option value="12">December</option>
-            </select>
+            </AppSelect>
           </div>
 
           {/* Category */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Category
             </label>
-            <select
+            <AppSelect
               value={filters.category}
               onChange={(e) => onFilterChange('category', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -199,23 +200,23 @@ export default function HolidayListTab({
                   {c.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* Status */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Status
             </label>
-            <select
+            <AppSelect
               value={filters.status}
               onChange={(e) => onFilterChange('status', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">All Statuses</option>
               <option value="active">Active Only</option>
               <option value="inactive">Inactive Only</option>
-            </select>
+            </AppSelect>
           </div>
 
           {/* Reset Filters */}
@@ -239,35 +240,35 @@ export default function HolidayListTab({
         </div>
 
         {/* Stats Badges */}
-        <div className="flex items-center gap-3 pt-2 text-xs text-slate-500">
+        <div className="flex items-center gap-3 pt-2 text-xs text-muted-foreground">
           <span>
-            Total Holidays: <strong className="text-slate-900">{totalCount}</strong>
+            Total Holidays: <strong className="text-foreground">{totalCount}</strong>
           </span>
           <span>•</span>
           <span>
-            Active: <strong className="text-emerald-700">{activeCount}</strong>
+            Active: <strong className="text-primary">{activeCount}</strong>
           </span>
           <span>•</span>
           <span>
-            Multi-Day: <strong className="text-indigo-700">{multiDayCount}</strong>
+            Multi-Day: <strong className="text-primary">{multiDayCount}</strong>
           </span>
         </div>
       </div>
 
       {/* Holidays Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-background rounded-xl border border-border shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="py-16 text-center text-slate-500">
-            <div className="inline-block animate-spin h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full mb-2"></div>
+          <div className="py-16 text-center text-muted-foreground">
+            <div className="inline-block animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mb-2"></div>
             <p className="text-sm">Loading holidays...</p>
           </div>
         ) : holidays.length === 0 ? (
-          <div className="py-16 text-center text-slate-500 space-y-3">
-            <svg className="w-12 h-12 mx-auto text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="py-16 text-center text-muted-foreground space-y-3">
+            <svg className="w-12 h-12 mx-auto text-muted-foreground/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            <p className="text-base font-medium text-slate-700">No holidays found</p>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="text-base font-medium text-foreground">No holidays found</p>
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
               There are no declared holidays matching your current filter criteria.
             </p>
             {isSchoolAdmin && (
@@ -281,7 +282,7 @@ export default function HolidayListTab({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
                 <tr>
                   <th className="p-4">Holiday Name</th>
                   <th className="p-4">Category</th>
@@ -296,11 +297,11 @@ export default function HolidayListTab({
                   const isSingle = h.start_date === h.end_date
 
                   return (
-                    <tr key={h.id} className="hover:bg-slate-50/80 transition">
+                    <tr key={h.id} className="hover:bg-muted/50 transition">
                       <td className="p-4">
-                        <div className="font-semibold text-slate-900">{h.name}</div>
+                        <div className="font-semibold text-foreground">{h.name}</div>
                         {h.description && (
-                          <div className="text-xs text-slate-500 line-clamp-1 max-w-md">
+                          <div className="text-xs text-muted-foreground line-clamp-1 max-w-md">
                             {h.description}
                           </div>
                         )}
@@ -308,20 +309,20 @@ export default function HolidayListTab({
                       <td className="p-4">
                         <Badge variant="default">{h.category_name || 'Uncategorized'}</Badge>
                       </td>
-                      <td className="p-4 text-xs font-medium text-slate-700">
+                      <td className="p-4 text-xs font-medium text-foreground">
                         {h.academic_year_name}
                       </td>
                       <td className="p-4">
-                        <div className="text-xs font-semibold text-slate-800">
+                        <div className="text-xs font-semibold text-foreground">
                           {isSingle ? (
                             h.start_date
                           ) : (
                             <span>
-                              {h.start_date} <span className="text-slate-400">→</span> {h.end_date}
+                              {h.start_date} <span className="text-muted-foreground">→</span> {h.end_date}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-muted-foreground">
                           {h.duration_days} day{h.duration_days > 1 ? 's' : ''}
                         </div>
                       </td>
@@ -349,7 +350,7 @@ export default function HolidayListTab({
                               className={`text-xs ${
                                 h.is_active
                                   ? 'text-amber-700 hover:bg-amber-50'
-                                  : 'text-emerald-700 hover:bg-emerald-50'
+                                  : 'text-primary hover:bg-primary/10'
                               }`}
                             >
                               {h.is_active ? 'Deactivate' : 'Activate'}
@@ -383,7 +384,7 @@ export default function HolidayListTab({
           title="Attendance Records Exist on Holiday Dates"
         >
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted-foreground">
               There are existing attendance records recorded on dates covered by{' '}
               <strong>{toggleWarning.holiday.name}</strong>:
             </p>
@@ -395,11 +396,11 @@ export default function HolidayListTab({
                 • Staff attendance records: <strong>{toggleWarning.staffCount}</strong>
               </div>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Deactivating or reactivating this holiday will alter working-day validation and
               attendance percentage calculations. Existing attendance entries will remain preserved.
             </p>
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
               <Button variant="secondary" onClick={() => setToggleWarning(null)}>
                 Cancel
               </Button>
@@ -422,15 +423,15 @@ export default function HolidayListTab({
           title="Confirm Delete Holiday"
         >
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted-foreground">
               Are you sure you want to delete holiday{' '}
               <strong>"{confirmDeleteHoliday.name}"</strong>?
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               This action cannot be undone. Dates covered by this holiday will revert to standard
               weekly working days.
             </p>
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
               <Button variant="secondary" onClick={() => setConfirmDeleteHoliday(null)}>
                 Cancel
               </Button>

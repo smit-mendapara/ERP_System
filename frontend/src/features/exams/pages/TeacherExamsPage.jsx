@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import examsApi from '../api/examsApi'
 import PaginationBar from '../components/PaginationBar'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function TeacherExamsPage() {
   const qc = useQueryClient()
   const [selectedExamId, setSelectedExamId] = useState('')
@@ -86,38 +87,38 @@ export default function TeacherExamsPage() {
     }
   }
 
-  if (isLoading) return <div className="p-6 text-xs text-slate-500">Loading assigned exams...</div>
+  if (isLoading) return <div className="p-6 text-xs text-muted-foreground">Loading assigned exams...</div>
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-background p-5 rounded-2xl border border-border flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">My Exams &amp; Marks Entry</h1>
-          <p className="text-xs text-slate-500">Enter marks for your assigned subjects or class-teacher sections, and mark sections Done</p>
+          <h1 className="text-xl font-bold text-foreground">My Exams &amp; Marks Entry</h1>
+          <p className="text-xs text-muted-foreground">Enter marks for your assigned subjects or class-teacher sections, and mark sections Done</p>
         </div>
-        <select
+        <AppSelect
           value={activeExamId}
           onChange={(e) => { setSelectedExamId(e.target.value); setSelectedSubjectKey('') }}
-          className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-semibold"
+          className="px-3 py-2 text-xs border border-border rounded-lg bg-background font-semibold"
         >
           {exams.map((ex) => (
             <option key={ex.id} value={ex.id}>{ex.name} ({ex.academic_year_name})</option>
           ))}
-        </select>
+        </AppSelect>
       </div>
 
-      {feedback && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">{feedback}</div>}
+      {feedback && <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 text-xs text-primary font-medium">{feedback}</div>}
       {errorMsg && <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">{errorMsg}</div>}
 
       {currentExam?.class_teacher_sections?.length > 0 && (
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-          <h2 className="text-sm font-bold text-slate-800">Class Teacher — Section Done Panel</h2>
+        <div className="bg-background p-5 rounded-2xl border border-border space-y-3">
+          <h2 className="text-sm font-bold text-foreground">Class Teacher — Section Done Panel</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {currentExam.class_teacher_sections.map((sec) => (
-              <div key={sec.section_id} className="p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div key={sec.section_id} className="p-4 rounded-xl border border-border flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-bold text-slate-800">{sec.class_name} — Section {sec.section_name}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">Status: <span className="font-semibold text-indigo-600">{sec.status}</span></div>
+                  <div className="text-xs font-bold text-foreground">{sec.class_name} — Section {sec.section_name}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">Status: <span className="font-semibold text-primary">{sec.status}</span></div>
                 </div>
                 {sec.status === 'IN_PROGRESS' && (
                   <button
@@ -125,7 +126,7 @@ export default function TeacherExamsPage() {
                     onClick={async () => {
                       try { await examsApi.markSectionDone(activeExamId, sec.section_id); qc.invalidateQueries(['teacher-exams']); notify(`Section ${sec.section_name} marked Done.`) } catch (e) { fail(e) }
                     }}
-                    className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg"
+                    className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg"
                   >
                     Mark Done
                   </button>
@@ -148,12 +149,12 @@ export default function TeacherExamsPage() {
       )}
 
       {currentExam && (
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+        <div className="bg-background p-5 rounded-2xl border border-border space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <select
+            <AppSelect
               value={selectedSubjectKey}
               onChange={(e) => setSelectedSubjectKey(e.target.value)}
-              className="px-3 py-2 text-xs border border-slate-300 rounded-lg font-semibold"
+              className="px-3 py-2 text-xs border border-border rounded-lg font-semibold"
             >
               <option value="">Select Class &amp; Subject</option>
               {currentExam.subjects.map((s) => (
@@ -161,14 +162,14 @@ export default function TeacherExamsPage() {
                   {s.class_name} — {s.subject_name} ({s.subject_code}){s.is_class_teacher ? ' [Class Teacher]' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
             {classId && subjectId && (
               <>
-                <label className="px-3 py-2 text-xs font-semibold bg-slate-100 border border-slate-300 rounded-lg cursor-pointer">
+                <label className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg cursor-pointer">
                   Import CSV
                   <input type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
                 </label>
-                <button type="button" onClick={() => saveMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg ml-auto">
+                <button type="button" onClick={() => saveMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg ml-auto">
                   Save Marks
                 </button>
               </>
@@ -184,7 +185,7 @@ export default function TeacherExamsPage() {
 
           {marksGrid?.rows && (
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+              <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
                 <tr>
                   <th className="py-2 px-3">Adm No</th>
                   <th className="py-2 px-3">Student</th>
@@ -251,10 +252,10 @@ export default function TeacherExamsPage() {
       )}
 
       {classResults?.rows?.length > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div className="px-4 py-3 border-b text-xs font-bold text-slate-700">Published Class Results — {classResults.class_name}</div>
+        <div className="bg-background rounded-2xl border border-border overflow-hidden">
+          <div className="px-4 py-3 border-b text-xs font-bold text-foreground">Published Class Results — {classResults.class_name}</div>
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+            <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
               <tr>
                 <th className="py-2 px-4">Adm No</th>
                 <th className="py-2 px-4">Student</th>

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { admissionsApi } from '../api/admissionsApi'
-import Badge from '../../../components/ui/Badge'
-import Modal from '../../../components/ui/Modal'
+import Badge from '@/components/ui/AppBadge'
+import Modal from '@/components/ui/AppModal'
 import ApplicationFormModal from '../components/ApplicationFormModal'
 import AdmissionConfirmModal from '../components/AdmissionConfirmModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 function getStatusBadgeVariant(status) {
   switch (status) {
     case 'DRAFT':
@@ -269,24 +270,24 @@ export function ApplicationDetailPage() {
   }
 
   if (loading || !application) {
-    return <div className="p-12 text-center text-sm text-slate-500">Loading applicant dossier...</div>
+    return <div className="p-12 text-center text-sm text-muted-foreground">Loading applicant dossier...</div>
   }
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Top Breadcrumb & Action Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-border pb-5">
         <div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
-            <Link to="/admissions/applications" className="hover:text-indigo-600 transition">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+            <Link to="/admissions/applications" className="hover:text-primary transition">
               ← Back to Applications
             </Link>
             <span>/</span>
-            <span className="font-mono text-indigo-700">{application.application_number}</span>
+            <span className="font-mono text-primary">{application.application_number}</span>
           </div>
 
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
               {application.applicant_full_name}
             </h1>
             <Badge variant={getStatusBadgeVariant(application.status)}>
@@ -298,7 +299,7 @@ export function ApplicationDetailPage() {
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Targeting <strong>{application.requested_class_name}</strong> in {application.academic_year_name} (Category: {application.category_display})
           </p>
         </div>
@@ -310,14 +311,14 @@ export function ApplicationDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 shadow-2xs transition cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium border border-border bg-background text-foreground rounded-lg hover:bg-muted/50 shadow-2xs transition cursor-pointer"
               >
                 Edit Form
               </button>
               <button
                 type="button"
                 onClick={handleSubmitApplication}
-                className="px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-xs transition cursor-pointer"
+                className="px-3.5 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 shadow-xs transition cursor-pointer"
               >
                 Submit Application
               </button>
@@ -339,7 +340,7 @@ export function ApplicationDetailPage() {
               <button
                 type="button"
                 onClick={() => handleDecision('ACCEPTED')}
-                className="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-xs transition cursor-pointer"
+                className="px-3.5 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg hover:bg-emerald-700 shadow-xs transition cursor-pointer"
               >
                 Accept Application
               </button>
@@ -364,7 +365,7 @@ export function ApplicationDetailPage() {
             <button
               type="button"
               onClick={() => setIsConfirmModalOpen(true)}
-              className="px-4 py-2 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm transition cursor-pointer"
+              className="px-4 py-2 text-xs font-bold bg-primary text-white rounded-lg hover:bg-emerald-700 shadow-sm transition cursor-pointer"
             >
               ✓ Confirm Admission & Enrol
             </button>
@@ -373,7 +374,7 @@ export function ApplicationDetailPage() {
           {application.status === 'ADMITTED' && application.student && (
             <Link
               to={`/students/${application.student}`}
-              className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-xs transition cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 shadow-xs transition cursor-pointer"
             >
               View Student Dossier ({application.student_admission_number})
             </Link>
@@ -382,14 +383,14 @@ export function ApplicationDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 flex gap-4 text-sm font-medium">
+      <div className="border-b border-border flex gap-4 text-sm font-medium">
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
           className={`pb-2.5 transition cursor-pointer ${
             activeTab === 'overview'
-              ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold'
-              : 'text-slate-500 hover:text-slate-800'
+              ? 'border-b-2 border-primary text-primary font-semibold'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           Overview & Demographics
@@ -399,12 +400,12 @@ export function ApplicationDetailPage() {
           onClick={() => setActiveTab('documents')}
           className={`pb-2.5 transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'documents'
-              ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold'
-              : 'text-slate-500 hover:text-slate-800'
+              ? 'border-b-2 border-primary text-primary font-semibold'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           <span>Supporting Documents</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-700">
+          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-muted text-foreground">
             {application.documents?.length || 0}
           </span>
         </button>
@@ -413,12 +414,12 @@ export function ApplicationDetailPage() {
           onClick={() => setActiveTab('assessments')}
           className={`pb-2.5 transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'assessments'
-              ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold'
-              : 'text-slate-500 hover:text-slate-800'
+              ? 'border-b-2 border-primary text-primary font-semibold'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           <span>Assessments & Interviews</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-700">
+          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-muted text-foreground">
             {application.assessments?.length || 0}
           </span>
         </button>
@@ -428,8 +429,8 @@ export function ApplicationDetailPage() {
             onClick={() => setActiveTab('invitation')}
             className={`pb-2.5 transition cursor-pointer ${
               activeTab === 'invitation'
-                ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'border-b-2 border-primary text-primary font-semibold'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             Portal Onboarding Invitation
@@ -441,83 +442,83 @@ export function ApplicationDetailPage() {
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Demographic Card */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b border-slate-100 pb-2">
+          <div className="bg-background rounded-xl border border-border p-5 shadow-xs space-y-4">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider border-b border-border pb-2">
               Applicant Personal Identity
             </h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-slate-500 block">Full Name:</span>
-                <span className="font-semibold text-slate-900">{application.applicant_full_name}</span>
+                <span className="text-muted-foreground block">Full Name:</span>
+                <span className="font-semibold text-foreground">{application.applicant_full_name}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">Date of Birth:</span>
-                <span className="font-semibold text-slate-900">{application.date_of_birth}</span>
+                <span className="text-muted-foreground block">Date of Birth:</span>
+                <span className="font-semibold text-foreground">{application.date_of_birth}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">Gender:</span>
-                <span className="font-semibold text-slate-900">{application.gender_display || application.gender}</span>
+                <span className="text-muted-foreground block">Gender:</span>
+                <span className="font-semibold text-foreground">{application.gender_display || application.gender}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">Blood Group:</span>
-                <span className="font-semibold text-slate-900">{application.blood_group}</span>
+                <span className="text-muted-foreground block">Blood Group:</span>
+                <span className="font-semibold text-foreground">{application.blood_group}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">Email:</span>
-                <span className="font-semibold text-slate-900">{application.email || '—'}</span>
+                <span className="text-muted-foreground block">Email:</span>
+                <span className="font-semibold text-foreground">{application.email || '—'}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">Contact Phone:</span>
-                <span className="font-semibold text-slate-900">{application.mobile_number || '—'}</span>
+                <span className="text-muted-foreground block">Contact Phone:</span>
+                <span className="font-semibold text-foreground">{application.mobile_number || '—'}</span>
               </div>
               <div className="col-span-2">
-                <span className="text-slate-500 block">Residential Address:</span>
-                <span className="text-slate-800">
+                <span className="text-muted-foreground block">Residential Address:</span>
+                <span className="text-foreground">
                   {[application.address_line1, application.address_line2, application.city, application.state, application.postal_code].filter(Boolean).join(', ') || '—'}
                 </span>
               </div>
             </div>
 
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b border-slate-100 pb-2 pt-3">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider border-b border-border pb-2 pt-3">
               Previous Schooling
             </h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-slate-500 block">Previous School:</span>
-                <span className="font-semibold text-slate-900">{application.previous_school || '—'}</span>
+                <span className="text-muted-foreground block">Previous School:</span>
+                <span className="font-semibold text-foreground">{application.previous_school || '—'}</span>
               </div>
               <div>
-                <span className="text-slate-500 block">Last Completed Class:</span>
-                <span className="font-semibold text-slate-900">{application.previous_class || '—'}</span>
+                <span className="text-muted-foreground block">Last Completed Class:</span>
+                <span className="font-semibold text-foreground">{application.previous_class || '—'}</span>
               </div>
             </div>
           </div>
 
           {/* Guardian & Internal Remarks Card */}
           <div className="space-y-6">
-            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b border-slate-100 pb-2">
+            <div className="bg-background rounded-xl border border-border p-5 shadow-xs space-y-4">
+              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider border-b border-border pb-2">
                 Parent & Guardian Contacts
               </h3>
               <div className="space-y-3 text-xs">
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                  <div className="font-bold text-slate-900 text-sm">{application.primary_guardian_name}</div>
-                  <div className="text-slate-500 capitalize">{application.primary_guardian_relation} (Primary Guardian)</div>
-                  <div className="mt-2 text-slate-700">Phone: <strong>{application.primary_guardian_phone}</strong></div>
+                <div className="bg-muted/50 p-3 rounded-lg border border-border">
+                  <div className="font-bold text-foreground text-sm">{application.primary_guardian_name}</div>
+                  <div className="text-muted-foreground capitalize">{application.primary_guardian_relation} (Primary Guardian)</div>
+                  <div className="mt-2 text-foreground">Phone: <strong>{application.primary_guardian_phone}</strong></div>
                   {application.primary_guardian_email && (
-                    <div className="text-slate-700">Email: {application.primary_guardian_email}</div>
+                    <div className="text-foreground">Email: {application.primary_guardian_email}</div>
                   )}
                   {application.primary_guardian_occupation && (
-                    <div className="text-slate-700">Occupation: {application.primary_guardian_occupation}</div>
+                    <div className="text-foreground">Occupation: {application.primary_guardian_occupation}</div>
                   )}
                 </div>
 
                 {application.secondary_guardian_name && (
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                    <div className="font-bold text-slate-900">{application.secondary_guardian_name}</div>
-                    <div className="text-slate-500 capitalize">{application.secondary_guardian_relation || 'Secondary Guardian'}</div>
+                  <div className="bg-muted/50 p-3 rounded-lg border border-border">
+                    <div className="font-bold text-foreground">{application.secondary_guardian_name}</div>
+                    <div className="text-muted-foreground capitalize">{application.secondary_guardian_relation || 'Secondary Guardian'}</div>
                     {application.secondary_guardian_phone && (
-                      <div className="mt-1 text-slate-700">Phone: {application.secondary_guardian_phone}</div>
+                      <div className="mt-1 text-foreground">Phone: {application.secondary_guardian_phone}</div>
                     )}
                   </div>
                 )}
@@ -525,7 +526,7 @@ export function ApplicationDetailPage() {
             </div>
 
             {/* Rejection / Internal remarks */}
-            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-2 text-xs">
+            <div className="bg-background rounded-xl border border-border p-5 shadow-xs space-y-2 text-xs">
               {application.rejection_reason && (
                 <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-900 mb-3">
                   <strong className="block text-rose-950 uppercase text-[11px] mb-1">Rejection Reason:</strong>
@@ -533,8 +534,8 @@ export function ApplicationDetailPage() {
                 </div>
               )}
 
-              <h4 className="font-bold text-slate-700 uppercase tracking-wider">Administrative Notes</h4>
-              <p className="text-slate-600 whitespace-pre-line bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <h4 className="font-bold text-foreground uppercase tracking-wider">Administrative Notes</h4>
+              <p className="text-muted-foreground whitespace-pre-line bg-muted/50 p-3 rounded-lg border border-border">
                 {application.internal_remarks || 'No internal administrative remarks recorded.'}
               </p>
             </div>
@@ -546,17 +547,17 @@ export function ApplicationDetailPage() {
       {activeTab === 'documents' && (
         <div className="space-y-6">
           {/* Upload Form */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+          <div className="bg-background rounded-xl border border-border p-5 shadow-xs">
+            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3">
               Upload Supporting Document
             </h3>
             <form onSubmit={handleUploadDocument} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Document Category</label>
-                <select
+                <label className="block text-xs font-semibold text-foreground mb-1">Document Category</label>
+                <AppSelect
                   value={uploadDocType}
                   onChange={(e) => setUploadDocType(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-1.5 text-xs bg-muted/50 border border-border rounded-lg"
                 >
                   <option value="BIRTH_CERTIFICATE">Birth Certificate</option>
                   <option value="PREVIOUS_MARKSHEET">Previous Marksheet / Report Card</option>
@@ -565,27 +566,27 @@ export function ApplicationDetailPage() {
                   <option value="PHOTO">Applicant Photograph</option>
                   <option value="AADHAAR">Aadhaar / National ID</option>
                   <option value="OTHER">Other Supporting Document</option>
-                </select>
+                </AppSelect>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Title / Description</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">Title / Description</label>
                 <input
                   type="text"
                   value={uploadDocTitle}
                   onChange={(e) => setUploadDocTitle(e.target.value)}
                   placeholder="e.g. Birth Certificate Original"
-                  className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-1.5 text-xs bg-muted/50 border border-border rounded-lg"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">File (PDF, PNG, JPG, max 5MB)</label>
+                <label className="block text-xs font-semibold text-foreground mb-1">File (PDF, PNG, JPG, max 5MB)</label>
                 <input
                   type="file"
                   required
                   onChange={(e) => setUploadDocFile(e.target.files[0])}
-                  className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                  className="w-full text-xs text-muted-foreground file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15"
                 />
               </div>
 
@@ -593,7 +594,7 @@ export function ApplicationDetailPage() {
                 <button
                   type="submit"
                   disabled={uploadingDoc}
-                  className="w-full py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition cursor-pointer shadow-xs disabled:opacity-50"
+                  className="w-full py-1.5 text-xs font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 transition cursor-pointer shadow-xs disabled:opacity-50"
                 >
                   {uploadingDoc ? 'Uploading...' : '+ Upload Document'}
                 </button>
@@ -602,12 +603,12 @@ export function ApplicationDetailPage() {
           </div>
 
           {/* Document List */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-            <div className="p-4 border-b border-slate-200 font-semibold text-slate-800 text-sm">
+          <div className="bg-background rounded-xl border border-border overflow-hidden shadow-xs">
+            <div className="p-4 border-b border-border font-semibold text-foreground text-sm">
               Uploaded Documents ({application.documents?.length || 0})
             </div>
             {application.documents?.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-muted-foreground">
                 No documents uploaded yet for this application.
               </div>
             ) : (
@@ -616,8 +617,8 @@ export function ApplicationDetailPage() {
                   <div key={doc.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 text-sm">{doc.title}</span>
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] border border-slate-200">
+                        <span className="font-bold text-foreground text-sm">{doc.title}</span>
+                        <span className="px-2 py-0.5 rounded bg-muted text-foreground text-[10px] border border-border">
                           {doc.document_type_display}
                         </span>
                         <Badge
@@ -632,13 +633,13 @@ export function ApplicationDetailPage() {
                           {doc.verification_status_display}
                         </Badge>
                       </div>
-                      <div className="text-slate-400 text-[11px] mt-1">
+                      <div className="text-muted-foreground text-[11px] mt-1">
                         Size: {(doc.file_size / 1024).toFixed(1)} KB • Uploaded:{' '}
                         {new Date(doc.created_at).toLocaleDateString()}
                         {doc.verified_by_name && ` • Verified by: ${doc.verified_by_name}`}
                       </div>
                       {doc.verification_remarks && (
-                        <div className="mt-1 text-slate-600 italic">
+                        <div className="mt-1 text-muted-foreground italic">
                           Remarks: {doc.verification_remarks}
                         </div>
                       )}
@@ -649,7 +650,7 @@ export function ApplicationDetailPage() {
                         href={`/api/v1/admissions/documents/${doc.id}/download/`}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-3 py-1 bg-slate-100 text-slate-700 rounded border border-slate-300 hover:bg-slate-200 font-medium"
+                        className="px-3 py-1 bg-muted text-foreground rounded border border-border hover:bg-muted font-medium"
                       >
                         Download / View
                       </a>
@@ -660,7 +661,7 @@ export function ApplicationDetailPage() {
                           setVerifyStatus('VERIFIED')
                           setVerifyRemarks('')
                         }}
-                        className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded border border-emerald-300 hover:bg-emerald-100 font-medium"
+                        className="px-3 py-1 bg-primary/10 text-primary rounded border border-emerald-300 hover:bg-primary/15 font-medium"
                       >
                         Verify / Reject
                       </button>
@@ -676,15 +677,15 @@ export function ApplicationDetailPage() {
       {/* Tab 3: Assessments */}
       {activeTab === 'assessments' && (
         <div className="space-y-6">
-          <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex justify-between items-center bg-background p-4 rounded-xl border border-border shadow-xs">
             <div>
-              <h3 className="font-bold text-slate-800 text-sm">Entrance Tests & Interviews</h3>
-              <p className="text-xs text-slate-500">Optional assessments scheduled for this applicant.</p>
+              <h3 className="font-bold text-foreground text-sm">Entrance Tests & Interviews</h3>
+              <p className="text-xs text-muted-foreground">Optional assessments scheduled for this applicant.</p>
             </div>
             <button
               type="button"
               onClick={() => setIsAssessmentModalOpen(true)}
-              className="px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-xs cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 shadow-xs cursor-pointer"
             >
               + Schedule Assessment
             </button>
@@ -692,16 +693,16 @@ export function ApplicationDetailPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {application.assessments?.length === 0 ? (
-              <div className="col-span-2 p-12 text-center text-sm text-slate-500 bg-white rounded-xl border border-slate-200">
+              <div className="col-span-2 p-12 text-center text-sm text-muted-foreground bg-background rounded-xl border border-border">
                 No entrance evaluations or interviews scheduled.
               </div>
             ) : (
               application.assessments.map((asmt) => (
-                <div key={asmt.id} className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3 text-xs">
+                <div key={asmt.id} className="bg-background rounded-xl border border-border p-4 shadow-xs space-y-3 text-xs">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm">{asmt.title}</h4>
-                      <span className="text-slate-500">{asmt.assessment_type_display}</span>
+                      <h4 className="font-bold text-foreground text-sm">{asmt.title}</h4>
+                      <span className="text-muted-foreground">{asmt.assessment_type_display}</span>
                     </div>
                     <Badge
                       variant={
@@ -716,33 +717,33 @@ export function ApplicationDetailPage() {
                     </Badge>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                  <div className="grid grid-cols-2 gap-2 text-foreground bg-muted/50 p-2.5 rounded-lg border border-border">
                     <div>
-                      <span className="text-slate-400 block text-[11px]">Scheduled Date:</span>
+                      <span className="text-muted-foreground block text-[11px]">Scheduled Date:</span>
                       <strong>{asmt.scheduled_date} {asmt.scheduled_time || ''}</strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[11px]">Score / Marks:</span>
+                      <span className="text-muted-foreground block text-[11px]">Score / Marks:</span>
                       <strong>
                         {asmt.marks_obtained !== null ? `${asmt.marks_obtained} / ${asmt.max_marks || 'N/A'}` : 'Not Graded'}
                       </strong>
                     </div>
                     {asmt.conducted_by && (
                       <div className="col-span-2">
-                        <span className="text-slate-400 block text-[11px]">Examiner / Interviewer:</span>
+                        <span className="text-muted-foreground block text-[11px]">Examiner / Interviewer:</span>
                         <span>{asmt.conducted_by}</span>
                       </div>
                     )}
                     {asmt.qualitative_result && (
                       <div className="col-span-2">
-                        <span className="text-slate-400 block text-[11px]">Qualitative Summary:</span>
+                        <span className="text-muted-foreground block text-[11px]">Qualitative Summary:</span>
                         <span>{asmt.qualitative_result}</span>
                       </div>
                     )}
                   </div>
 
                   {asmt.remarks && (
-                    <p className="text-slate-600 italic bg-white p-2 border border-slate-100 rounded">
+                    <p className="text-muted-foreground italic bg-background p-2 border border-border rounded">
                       Feedback: {asmt.remarks}
                     </p>
                   )}
@@ -757,7 +758,7 @@ export function ApplicationDetailPage() {
                         setEvalQualitative(asmt.qualitative_result || '')
                         setEvalRemarks(asmt.remarks || '')
                       }}
-                      className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded border border-indigo-200 hover:bg-indigo-100 font-semibold"
+                      className="px-3 py-1 bg-primary/10 text-primary rounded border border-primary/30 hover:bg-primary/15 font-semibold"
                     >
                       Record / Update Outcome
                     </button>
@@ -771,25 +772,25 @@ export function ApplicationDetailPage() {
 
       {/* Tab 4: Student Portal Invitation */}
       {activeTab === 'invitation' && application.status === 'ADMITTED' && (
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-6 max-w-2xl">
+        <div className="bg-background rounded-xl border border-border p-6 shadow-xs space-y-6 max-w-2xl">
           <div>
-            <h3 className="font-bold text-slate-900 text-base">Student Portal Onboarding Invitation</h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <h3 className="font-bold text-foreground text-base">Student Portal Onboarding Invitation</h3>
+            <p className="text-xs text-muted-foreground mt-1">
               Issue or manage secure single-use access links for the student to establish their portal account.
             </p>
           </div>
 
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 text-xs">
+          <div className="bg-muted/50 p-4 rounded-xl border border-border space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-slate-500 block">Invitation Status:</span>
-                <strong className="text-slate-900 capitalize">
+                <span className="text-muted-foreground block">Invitation Status:</span>
+                <strong className="text-foreground capitalize">
                   {invitationData?.status || 'No invitation issued yet'}
                 </strong>
               </div>
               {invitationData?.expires_at && (
                 <div>
-                  <span className="text-slate-500 block">Expires:</span>
+                  <span className="text-muted-foreground block">Expires:</span>
                   <strong>{new Date(invitationData.expires_at).toLocaleString()}</strong>
                 </div>
               )}
@@ -797,13 +798,13 @@ export function ApplicationDetailPage() {
 
             {invitationData?.raw_token && (
               <div className="pt-2 space-y-1">
-                <span className="font-semibold text-slate-700">Active Invitation Link:</span>
+                <span className="font-semibold text-foreground">Active Invitation Link:</span>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     readOnly
                     value={`${window.location.origin}/student-invite/${invitationData.raw_token}`}
-                    className="w-full px-2.5 py-1 text-xs bg-white border border-slate-300 rounded font-mono"
+                    className="w-full px-2.5 py-1 text-xs bg-background border border-border rounded font-mono"
                   />
                   <button
                     type="button"
@@ -812,7 +813,7 @@ export function ApplicationDetailPage() {
                       setCopiedInvite(true)
                       setTimeout(() => setCopiedInvite(false), 3000)
                     }}
-                    className="px-3 py-1 bg-indigo-600 text-white rounded font-medium hover:bg-indigo-700 whitespace-nowrap"
+                    className="px-3 py-1 bg-primary text-white rounded font-medium hover:bg-primary/90 whitespace-nowrap"
                   >
                     {copiedInvite ? 'Copied!' : 'Copy'}
                   </button>
@@ -826,7 +827,7 @@ export function ApplicationDetailPage() {
               type="button"
               disabled={managingInvite}
               onClick={() => handleInvitationAction('generate')}
-              className="px-3.5 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-2 text-xs font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 transition cursor-pointer disabled:opacity-50"
             >
               Generate New Invitation
             </button>
@@ -834,7 +835,7 @@ export function ApplicationDetailPage() {
               type="button"
               disabled={managingInvite}
               onClick={() => handleInvitationAction('regenerate')}
-              className="px-3.5 py-2 text-xs font-medium border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-2 text-xs font-medium border border-border bg-background text-foreground rounded-lg hover:bg-muted/50 transition cursor-pointer disabled:opacity-50"
             >
               Regenerate Link
             </button>
@@ -853,11 +854,11 @@ export function ApplicationDetailPage() {
       {/* Reject Modal */}
       <Modal isOpen={isRejectModalOpen} onClose={() => setIsRejectModalOpen(false)} title="Reject Application" maxWidth="max-w-md">
         <form onSubmit={handleConfirmReject} className="space-y-4">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-muted-foreground">
             Please specify the formal reason for rejecting this admission application. This will be permanently recorded in the audit trail.
           </p>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Rejection Reason *
             </label>
             <textarea
@@ -866,14 +867,14 @@ export function ApplicationDetailPage() {
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
               placeholder="e.g. Incomplete eligibility criteria, age mismatch, entrance test score below threshold..."
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
+              className="w-full px-3 py-2 text-xs border border-border rounded-lg focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setIsRejectModalOpen(false)}
-              className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg hover:bg-slate-50"
+              className="px-3 py-1.5 text-xs border border-border rounded-lg hover:bg-muted/50"
             >
               Cancel
             </button>
@@ -893,31 +894,31 @@ export function ApplicationDetailPage() {
         <Modal isOpen={Boolean(verifyDocTarget)} onClose={() => setVerifyDocTarget(null)} title={`Verify: ${verifyDocTarget.title}`} maxWidth="max-w-md">
           <form onSubmit={handleVerifyDocument} className="space-y-4 text-xs">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Verification Status *</label>
-              <select
+              <label className="block font-semibold text-foreground mb-1">Verification Status *</label>
+              <AppSelect
                 value={verifyStatus}
                 onChange={(e) => setVerifyStatus(e.target.value)}
-                className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
+                className="w-full px-3 py-1.5 border border-border rounded-lg"
               >
                 <option value="VERIFIED">Verified (Approved)</option>
                 <option value="REJECTED">Rejected (Requires Correction)</option>
-              </select>
+              </AppSelect>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Verification Remarks</label>
+              <label className="block font-semibold text-foreground mb-1">Verification Remarks</label>
               <textarea
                 rows={2}
                 value={verifyRemarks}
                 onChange={(e) => setVerifyRemarks(e.target.value)}
                 placeholder="Optional notes or rejection explanation..."
-                className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
+                className="w-full px-3 py-1.5 border border-border rounded-lg"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setVerifyDocTarget(null)} className="px-3 py-1.5 border rounded-lg">
                 Cancel
               </button>
-              <button type="submit" disabled={verifyingDoc} className="px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg font-semibold">
+              <button type="submit" disabled={verifyingDoc} className="px-3.5 py-1.5 bg-primary text-white rounded-lg font-semibold">
                 {verifyingDoc ? 'Saving...' : 'Save Verification'}
               </button>
             </div>
@@ -930,8 +931,8 @@ export function ApplicationDetailPage() {
         <form onSubmit={handleScheduleAssessment} className="space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Assessment Type *</label>
-              <select
+              <label className="block font-semibold text-foreground mb-1">Assessment Type *</label>
+              <AppSelect
                 value={assessmentForm.assessment_type}
                 onChange={(e) => setAssessmentForm((prev) => ({ ...prev, assessment_type: e.target.value }))}
                 className="w-full px-3 py-1.5 border rounded-lg"
@@ -940,10 +941,10 @@ export function ApplicationDetailPage() {
                 <option value="INTERVIEW">Interview</option>
                 <option value="INTERACTION">Interaction</option>
                 <option value="OTHER">Other</option>
-              </select>
+              </AppSelect>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Assessment Title *</label>
+              <label className="block font-semibold text-foreground mb-1">Assessment Title *</label>
               <input
                 type="text"
                 required
@@ -954,7 +955,7 @@ export function ApplicationDetailPage() {
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Date *</label>
+              <label className="block font-semibold text-foreground mb-1">Date *</label>
               <input
                 type="date"
                 required
@@ -964,7 +965,7 @@ export function ApplicationDetailPage() {
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Time</label>
+              <label className="block font-semibold text-foreground mb-1">Time</label>
               <input
                 type="time"
                 value={assessmentForm.scheduled_time}
@@ -973,7 +974,7 @@ export function ApplicationDetailPage() {
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Max Score</label>
+              <label className="block font-semibold text-foreground mb-1">Max Score</label>
               <input
                 type="number"
                 value={assessmentForm.max_marks}
@@ -982,7 +983,7 @@ export function ApplicationDetailPage() {
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Interviewer / Examiner</label>
+              <label className="block font-semibold text-foreground mb-1">Interviewer / Examiner</label>
               <input
                 type="text"
                 value={assessmentForm.conducted_by}
@@ -996,7 +997,7 @@ export function ApplicationDetailPage() {
             <button type="button" onClick={() => setIsAssessmentModalOpen(false)} className="px-3 py-1.5 border rounded-lg">
               Cancel
             </button>
-            <button type="submit" disabled={schedulingAssessment} className="px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg font-semibold">
+            <button type="submit" disabled={schedulingAssessment} className="px-3.5 py-1.5 bg-primary text-white rounded-lg font-semibold">
               {schedulingAssessment ? 'Scheduling...' : 'Schedule'}
             </button>
           </div>
@@ -1008,8 +1009,8 @@ export function ApplicationDetailPage() {
         <Modal isOpen={Boolean(evaluatingAssessment)} onClose={() => setEvaluatingAssessment(null)} title={`Record Outcome: ${evaluatingAssessment.title}`} maxWidth="max-w-md">
           <form onSubmit={handleRecordAssessmentOutcome} className="space-y-4 text-xs">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Evaluation Outcome *</label>
-              <select
+              <label className="block font-semibold text-foreground mb-1">Evaluation Outcome *</label>
+              <AppSelect
                 value={evalOutcome}
                 onChange={(e) => setEvalOutcome(e.target.value)}
                 className="w-full px-3 py-1.5 border rounded-lg"
@@ -1019,11 +1020,11 @@ export function ApplicationDetailPage() {
                 <option value="RECOMMENDED">Recommended for Admission</option>
                 <option value="NOT_RECOMMENDED">Not Recommended</option>
                 <option value="PENDING">Pending Evaluation</option>
-              </select>
+              </AppSelect>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Score Obtained</label>
+                <label className="block font-semibold text-foreground mb-1">Score Obtained</label>
                 <input
                   type="number"
                   step="0.5"
@@ -1034,7 +1035,7 @@ export function ApplicationDetailPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Qualitative Grade</label>
+                <label className="block font-semibold text-foreground mb-1">Qualitative Grade</label>
                 <input
                   type="text"
                   value={evalQualitative}
@@ -1045,7 +1046,7 @@ export function ApplicationDetailPage() {
               </div>
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Examiner Remarks</label>
+              <label className="block font-semibold text-foreground mb-1">Examiner Remarks</label>
               <textarea
                 rows={2}
                 value={evalRemarks}
@@ -1058,7 +1059,7 @@ export function ApplicationDetailPage() {
               <button type="button" onClick={() => setEvaluatingAssessment(null)} className="px-3 py-1.5 border rounded-lg">
                 Cancel
               </button>
-              <button type="submit" disabled={savingOutcome} className="px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg font-semibold">
+              <button type="submit" disabled={savingOutcome} className="px-3.5 py-1.5 bg-primary text-white rounded-lg font-semibold">
                 {savingOutcome ? 'Saving...' : 'Save Evaluation'}
               </button>
             </div>

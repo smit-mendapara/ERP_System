@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
 
+import AppSelect from '@/components/ui/AppSelect'
 function StaffEditForm({ staff, id }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -100,23 +101,23 @@ function StaffEditForm({ staff, id }) {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
-          <Link to="/" className="hover:text-slate-800">Overview</Link>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+          <Link to="/" className="hover:text-foreground">Overview</Link>
           <span>/</span>
-          <Link to="/staff" className="hover:text-slate-800">Staff Management</Link>
+          <Link to="/staff" className="hover:text-foreground">Staff Management</Link>
           <span>/</span>
-          <Link to={`/staff/${id}`} className="hover:text-slate-800">{staff.full_name}</Link>
+          <Link to={`/staff/${id}`} className="hover:text-foreground">{staff.full_name}</Link>
           <span>/</span>
-          <span className="text-slate-800 font-semibold">Edit</span>
+          <span className="text-foreground font-semibold">Edit</span>
         </div>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Staff Profile</h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Edit Staff Profile</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
               Update personal and employment details for {staff.full_name}.
             </p>
           </div>
-          <div className="font-mono text-xs px-2.5 py-1 bg-slate-100 border border-slate-200 rounded font-bold text-slate-700">
+          <div className="font-mono text-xs px-2.5 py-1 bg-muted border border-border rounded font-bold text-foreground">
             {staff.employee_id}
           </div>
         </div>
@@ -125,20 +126,20 @@ function StaffEditForm({ staff, id }) {
       {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-4">
-          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+        <div className="bg-background p-6 rounded-xl border border-border shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-foreground border-b border-border pb-2">
             Institutional Employment Information
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Staff Category <span className="text-red-500">*</span>
+              <label className="block text-sm font-medium text-foreground mb-1">
+                Staff Category <span className="text-destructive">*</span>
               </label>
-              <select
+              <AppSelect
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+                className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
                 required
               >
                 <option value="">— Select Category —</option>
@@ -147,35 +148,35 @@ function StaffEditForm({ staff, id }) {
                     {c.name} {c.is_teaching ? '(Teaching)' : '(Non-Teaching)'}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Department</label>
-              <select
+              <label className="block text-sm font-medium text-foreground mb-1">Department</label>
+              <AppSelect
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value, designation: '' })}
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+                className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               >
                 <option value="">— Select Department —</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>{d.name} ({d.code})</option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Designation</label>
-              <select
+              <label className="block text-sm font-medium text-foreground mb-1">Designation</label>
+              <AppSelect
                 value={form.designation}
                 onChange={(e) => setForm({ ...form, designation: e.target.value })}
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+                className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               >
                 <option value="">— Select Designation —</option>
                 {designations.map((d) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
 
             <div>
@@ -189,31 +190,31 @@ function StaffEditForm({ staff, id }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Employment Type</label>
-              <select
+              <label className="block text-sm font-medium text-foreground mb-1">Employment Type</label>
+              <AppSelect
                 value={form.employment_type}
                 onChange={(e) => setForm({ ...form, employment_type: e.target.value })}
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+                className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               >
                 <option value="PERMANENT">Permanent</option>
                 <option value="CONTRACT">Contract</option>
                 <option value="PART_TIME">Part-Time</option>
                 <option value="TEMPORARY">Temporary</option>
-              </select>
+              </AppSelect>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Employment Status</label>
-              <select
+              <label className="block text-sm font-medium text-foreground mb-1">Employment Status</label>
+              <AppSelect
                 value={form.employment_status}
                 onChange={(e) => setForm({ ...form, employment_status: e.target.value })}
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+                className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               >
                 <option value="ACTIVE">Active</option>
                 <option value="ON_LEAVE">On Leave</option>
                 <option value="RESIGNED">Resigned</option>
                 <option value="TERMINATED">Terminated</option>
-              </select>
+              </AppSelect>
             </div>
           </div>
 
@@ -231,8 +232,8 @@ function StaffEditForm({ staff, id }) {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-4">
-          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+        <div className="bg-background p-6 rounded-xl border border-border shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-foreground border-b border-border pb-2">
             Personal & Contact Details
           </h2>
 
@@ -247,17 +248,17 @@ function StaffEditForm({ staff, id }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Gender</label>
-              <select
+              <label className="block text-sm font-medium text-foreground mb-1">Gender</label>
+              <AppSelect
                 value={form.gender}
                 onChange={(e) => setForm({ ...form, gender: e.target.value })}
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+                className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               >
                 <option value="NOT_SPECIFIED">Not Specified</option>
                 <option value="MALE">Male</option>
                 <option value="FEMALE">Female</option>
                 <option value="OTHER">Other</option>
-              </select>
+              </AppSelect>
             </div>
 
             <div>
@@ -289,23 +290,23 @@ function StaffEditForm({ staff, id }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Address</label>
+            <label className="block text-sm font-medium text-foreground mb-1">Address</label>
             <textarea
               rows={2}
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5"
+              className="w-full text-sm rounded-lg border border-border p-2.5"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Profile Photo</label>
+              <label className="block text-sm font-medium text-foreground mb-1">Profile Photo</label>
               <div className="flex items-center gap-4">
                 {photoPreview ? (
                   <img src={photoPreview} alt="Preview" className="w-14 h-14 rounded-full object-cover border" />
                 ) : (
-                  <div className="w-14 h-14 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-xs">
+                  <div className="w-14 h-14 rounded-full bg-muted border border-border flex items-center justify-center text-muted-foreground text-xs">
                     No photo
                   </div>
                 )}
@@ -313,7 +314,7 @@ function StaffEditForm({ staff, id }) {
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   onChange={handlePhotoChange}
-                  className="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                  className="text-xs text-muted-foreground file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15 cursor-pointer"
                 />
               </div>
             </div>
@@ -354,11 +355,11 @@ export default function StaffEditPage() {
   })
 
   if (isLoading) {
-    return <div className="py-16 text-center text-slate-400">Loading staff data...</div>
+    return <div className="py-16 text-center text-muted-foreground">Loading staff data...</div>
   }
 
   if (!staff) {
-    return <div className="py-16 text-center text-slate-400">Staff record not found.</div>
+    return <div className="py-16 text-center text-muted-foreground">Staff record not found.</div>
   }
 
   return <StaffEditForm staff={staff} id={id} />

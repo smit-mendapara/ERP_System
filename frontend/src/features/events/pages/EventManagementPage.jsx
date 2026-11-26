@@ -8,6 +8,7 @@ import CancelEventModal from '../components/CancelEventModal'
 import DeleteEventModal from '../components/DeleteEventModal'
 import CalendarView from '../components/CalendarView'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function EventManagementPage() {
   const queryClient = useQueryClient()
 
@@ -75,19 +76,19 @@ export default function EventManagementPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Events and Calendar</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-foreground">Events and Calendar</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Manage school events, parent-teacher meetings, sports, and aggregated holidays.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Table vs Calendar Toggle */}
-          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 text-xs font-semibold">
+          <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted text-xs font-semibold">
             <button
               onClick={() => setViewTab('TABLE')}
               className={`px-3 py-1.5 rounded-md transition-all ${
-                viewTab === 'TABLE' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
+                viewTab === 'TABLE' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
               }`}
             >
               List View
@@ -95,7 +96,7 @@ export default function EventManagementPage() {
             <button
               onClick={() => setViewTab('CALENDAR')}
               className={`px-3 py-1.5 rounded-md transition-all ${
-                viewTab === 'CALENDAR' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
+                viewTab === 'CALENDAR' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
               }`}
             >
               Calendar View
@@ -104,7 +105,7 @@ export default function EventManagementPage() {
 
           <button
             onClick={handleOpenCreate}
-            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition-colors flex items-center gap-1.5 shrink-0"
+            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-primary hover:bg-primary/90 shadow-xs transition-colors flex items-center gap-1.5 shrink-0"
           >
             <span>+</span> New Event
           </button>
@@ -116,7 +117,7 @@ export default function EventManagementPage() {
       ) : (
         <>
           {/* Filters Bar */}
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="bg-background rounded-xl border border-border p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             {/* Status Tabs */}
             <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
               {[
@@ -133,8 +134,8 @@ export default function EventManagementPage() {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                     statusFilter === tab.value
-                      ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200'
-                      : 'text-slate-600 hover:bg-slate-50'
+                      ? 'bg-primary/10 text-primary font-semibold border border-primary/30'
+                      : 'text-muted-foreground hover:bg-muted/50'
                   }`}
                 >
                   {tab.label}
@@ -144,13 +145,13 @@ export default function EventManagementPage() {
 
             {/* Category Filter & Search */}
             <div className="flex items-center gap-2">
-              <select
+              <AppSelect
                 value={categoryFilter}
                 onChange={(e) => {
                   setCategoryFilter(e.target.value)
                   setPage(1)
                 }}
-                className="text-xs p-2 rounded-lg border border-slate-300 bg-white text-slate-700 outline-none"
+                className="text-xs p-2 rounded-lg border border-border bg-background text-foreground outline-none"
               >
                 <option value="">All Categories</option>
                 {EVENT_CATEGORIES.map((c) => (
@@ -158,7 +159,7 @@ export default function EventManagementPage() {
                     {c.label}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
 
               <input
                 type="text"
@@ -168,16 +169,16 @@ export default function EventManagementPage() {
                   setSearch(e.target.value)
                   setPage(1)
                 }}
-                className="text-xs p-2 rounded-lg border border-slate-300 w-48 sm:w-60 outline-none"
+                className="text-xs p-2 rounded-lg border border-border w-48 sm:w-60 outline-none"
               />
             </div>
           </div>
 
           {/* Table */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="bg-background rounded-xl border border-border shadow-sm overflow-hidden">
             {isLoading ? (
-              <div className="p-16 text-center text-slate-400">
-                <div className="inline-block animate-spin h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full mb-2" />
+              <div className="p-16 text-center text-muted-foreground">
+                <div className="inline-block animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mb-2" />
                 <p className="text-xs">Loading events...</p>
               </div>
             ) : isError ? (
@@ -188,14 +189,14 @@ export default function EventManagementPage() {
                 </button>
               </div>
             ) : events.length === 0 ? (
-              <div className="p-16 text-center text-slate-500">
-                <p className="text-base font-semibold text-slate-700">No events found.</p>
-                <p className="text-xs text-slate-400 mt-1">Try adjusting filters or create a new event.</p>
+              <div className="p-16 text-center text-muted-foreground">
+                <p className="text-base font-semibold text-foreground">No events found.</p>
+                <p className="text-xs text-muted-foreground mt-1">Try adjusting filters or create a new event.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-600">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <table className="w-full text-left text-xs text-muted-foreground">
+                  <thead className="bg-muted/50 border-b border-border text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     <tr>
                       <th className="py-3 px-4">Event</th>
                       <th className="py-3 px-4">Category</th>
@@ -211,25 +212,25 @@ export default function EventManagementPage() {
                       const isCancelled = evt.status === 'CANCELLED'
 
                       return (
-                        <tr key={evt.id} className="hover:bg-slate-50/70 transition-colors">
+                        <tr key={evt.id} className="hover:bg-muted/50 transition-colors">
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2">
-                              <span className={`font-semibold text-sm ${isCancelled ? 'line-through text-slate-400' : 'text-slate-900'}`}>
+                              <span className={`font-semibold text-sm ${isCancelled ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
                                 {evt.title}
                               </span>
                               {evt.is_edited && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-500 border border-slate-200">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] bg-muted text-muted-foreground border border-border">
                                   Edited
                                 </span>
                               )}
                               {evt.attachment_count > 0 && (
-                                <span className="text-[11px] text-slate-400" title={`${evt.attachment_count} attachments`}>
+                                <span className="text-[11px] text-muted-foreground" title={`${evt.attachment_count} attachments`}>
                                   📎 {evt.attachment_count}
                                 </span>
                               )}
                             </div>
                             {evt.location && (
-                              <div className="text-[11px] text-slate-400 mt-0.5">
+                              <div className="text-[11px] text-muted-foreground mt-0.5">
                                 📍 {evt.location}
                               </div>
                             )}
@@ -242,10 +243,10 @@ export default function EventManagementPage() {
                           </td>
 
                           <td className="py-3 px-4">
-                            <div className="font-medium text-slate-800">
+                            <div className="font-medium text-foreground">
                               {new Date(evt.start_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                             </div>
-                            <div className="text-[11px] text-slate-400 font-mono">
+                            <div className="text-[11px] text-muted-foreground font-mono">
                               {evt.is_all_day ? 'All Day' : new Date(evt.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </div>
                           </td>
@@ -253,7 +254,7 @@ export default function EventManagementPage() {
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-1 flex-wrap">
                               {evt.audience_roles?.map((r) => (
-                                <span key={r} className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-600">
+                                <span key={r} className="px-1.5 py-0.5 rounded text-[10px] bg-muted text-muted-foreground">
                                   {r}
                                 </span>
                               ))}
@@ -270,7 +271,7 @@ export default function EventManagementPage() {
                                 DRAFT
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/15 text-primary border border-primary/30">
                                 PUBLISHED
                               </span>
                             )}
@@ -280,14 +281,14 @@ export default function EventManagementPage() {
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 onClick={() => setDetailEventId(evt.id)}
-                                className="px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded transition-colors"
+                                className="px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-muted rounded transition-colors"
                               >
                                 View
                               </button>
 
                               <button
                                 onClick={() => handleOpenEdit(evt.id)}
-                                className="px-2.5 py-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition-colors"
+                                className="px-2.5 py-1 text-xs font-semibold text-primary hover:text-primary hover:bg-primary/10 rounded transition-colors"
                               >
                                 Edit
                               </button>
@@ -303,7 +304,7 @@ export default function EventManagementPage() {
 
                               <button
                                 onClick={() => setEventToDelete(evt)}
-                                className="px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-rose-600 hover:bg-slate-100 rounded transition-colors"
+                                className="px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-rose-600 hover:bg-muted rounded transition-colors"
                               >
                                 Delete
                               </button>

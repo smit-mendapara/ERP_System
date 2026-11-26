@@ -14,16 +14,16 @@ export default function PromotionPreviewModal({
   const validationErrors = summary.validation_errors || []
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div className="bg-background rounded-2xl shadow-xl border border-border w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">{title}</h3>
-            <p className="text-xs text-slate-500">Verify placement breakdown before committing to database</p>
+            <h3 className="text-lg font-bold text-foreground">{title}</h3>
+            <p className="text-xs text-muted-foreground">Verify placement breakdown before committing to database</p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition"
+            className="text-muted-foreground hover:text-muted-foreground p-1.5 rounded-lg hover:bg-muted transition"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -51,13 +51,13 @@ export default function PromotionPreviewModal({
 
           {/* Breakdown Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
-              <span className="text-xs text-slate-500 font-medium">Total Students</span>
-              <p className="text-xl font-bold text-slate-800">{summary.total_students}</p>
+            <div className="p-3 bg-muted/50 border border-border rounded-xl text-center">
+              <span className="text-xs text-muted-foreground font-medium">Total Students</span>
+              <p className="text-xl font-bold text-foreground">{summary.total_students}</p>
             </div>
-            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
-              <span className="text-xs text-emerald-700 font-medium">Promoted</span>
-              <p className="text-xl font-bold text-emerald-800">{summary.promoted_count}</p>
+            <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl text-center">
+              <span className="text-xs text-primary font-medium">Promoted</span>
+              <p className="text-xl font-bold text-primary">{summary.promoted_count}</p>
             </div>
             <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-center">
               <span className="text-xs text-blue-700 font-medium">Retained</span>
@@ -80,14 +80,14 @@ export default function PromotionPreviewModal({
           {/* Destination Class Breakdown */}
           {summary.destination_class_breakdown && Object.keys(summary.destination_class_breakdown).length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Destination Cohort Distribution
               </h4>
-              <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden bg-slate-50/50">
+              <div className="divide-y divide-slate-100 border border-border rounded-xl overflow-hidden bg-muted/50">
                 {Object.entries(summary.destination_class_breakdown).map(([cohort, count]) => (
                   <div key={cohort} className="px-3 py-2 flex items-center justify-between text-xs">
-                    <span className="text-slate-700 font-medium">{cohort}</span>
-                    <span className="font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-slate-200 shadow-2xs">
+                    <span className="text-foreground font-medium">{cohort}</span>
+                    <span className="font-bold text-foreground bg-background px-2 py-0.5 rounded-md border border-border shadow-2xs">
                       {count} students
                     </span>
                   </div>
@@ -97,20 +97,20 @@ export default function PromotionPreviewModal({
           )}
 
           {/* Irreversibility notice */}
-          <div className="p-3 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-600 space-y-1">
-            <span className="font-semibold text-slate-700">Database Impact:</span>
+          <div className="p-3 bg-muted border border-border rounded-xl text-xs text-muted-foreground space-y-1">
+            <span className="font-semibold text-foreground">Database Impact:</span>
             <p>
               Confirming this promotion will create official enrolments in the destination academic year and transition source enrolments to completed states. All actions are logged to the immutable audit history.
             </p>
           </div>
         </div>
 
-        <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-end space-x-2 bg-slate-50/50">
+        <div className="px-6 py-4 border-t border-border flex items-center justify-end space-x-2 bg-muted/50">
           <button
             type="button"
             onClick={onClose}
             disabled={isConfirming}
-            className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
+            className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition"
           >
             Cancel
           </button>
@@ -118,7 +118,7 @@ export default function PromotionPreviewModal({
             type="button"
             onClick={onConfirm}
             disabled={!canConfirm || isConfirming}
-            className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-xs transition flex items-center"
+            className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-xs transition flex items-center"
           >
             {isConfirming ? (
               <>

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
-import Modal from '../../../components/ui/Modal'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
+import Modal from '@/components/ui/AppModal'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function DepartmentDesignationTab() {
   const queryClient = useQueryClient()
   const [activeSubTab, setActiveSubTab] = useState('departments') // 'departments' or 'designations'
@@ -84,8 +85,8 @@ export default function DepartmentDesignationTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Departments & Designations</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-bold text-foreground">Departments & Designations</h2>
+          <p className="text-sm text-muted-foreground">
             Manage academic and administrative departments and job designation titles. Safe deactivation preserves historical staff data.
           </p>
         </div>
@@ -119,13 +120,13 @@ export default function DepartmentDesignationTab() {
       {message.text && <Alert variant={message.type}>{message.text}</Alert>}
 
       {/* Sub-tabs */}
-      <div className="flex border-b border-slate-200 gap-4">
+      <div className="flex border-b border-border gap-4">
         <button
           onClick={() => setActiveSubTab('departments')}
           className={`py-2 px-1 text-sm font-semibold border-b-2 cursor-pointer ${
             activeSubTab === 'departments'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           Departments ({departments.length})
@@ -134,8 +135,8 @@ export default function DepartmentDesignationTab() {
           onClick={() => setActiveSubTab('designations')}
           className={`py-2 px-1 text-sm font-semibold border-b-2 cursor-pointer ${
             activeSubTab === 'designations'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           Designations ({designations.length})
@@ -143,9 +144,9 @@ export default function DepartmentDesignationTab() {
       </div>
 
       {activeSubTab === 'departments' ? (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-          <table className="w-full text-left text-sm text-slate-700">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+        <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
+          <table className="w-full text-left text-sm text-foreground">
+            <thead className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase">
               <tr>
                 <th className="px-5 py-3">Department Name</th>
                 <th className="px-5 py-3">Code</th>
@@ -157,18 +158,18 @@ export default function DepartmentDesignationTab() {
             <tbody className="divide-y divide-slate-100">
               {deptsLoading ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-slate-400">Loading...</td>
+                  <td colSpan={5} className="text-center py-8 text-muted-foreground">Loading...</td>
                 </tr>
               ) : departments.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-slate-400">No departments found.</td>
+                  <td colSpan={5} className="text-center py-8 text-muted-foreground">No departments found.</td>
                 </tr>
               ) : (
                 departments.map((d) => (
-                  <tr key={d.id} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
+                  <tr key={d.id} className="hover:bg-muted/50">
+                    <td className="px-5 py-3.5 font-medium text-foreground">
                       <div>{d.name}</div>
-                      {d.description && <div className="text-xs text-slate-400 font-normal">{d.description}</div>}
+                      {d.description && <div className="text-xs text-muted-foreground font-normal">{d.description}</div>}
                     </td>
                     <td className="px-5 py-3.5 font-mono text-xs">{d.code}</td>
                     <td className="px-5 py-3.5 font-medium">{d.staff_count ?? 0} members</td>
@@ -182,14 +183,14 @@ export default function DepartmentDesignationTab() {
                           setDeptForm({ name: d.name, code: d.code, description: d.description || '', is_active: d.is_active })
                           setDeptModalOpen(true)
                         }}
-                        className="text-indigo-600 hover:text-indigo-800 text-xs font-semibold cursor-pointer"
+                        className="text-primary hover:text-primary text-xs font-semibold cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => toggleDeptStatus.mutate({ id: d.id, is_active: !d.is_active })}
                         className={`text-xs font-semibold cursor-pointer ${
-                          d.is_active ? 'text-amber-600 hover:text-amber-800' : 'text-emerald-600 hover:text-emerald-800'
+                          d.is_active ? 'text-amber-600 hover:text-amber-800' : 'text-primary hover:text-primary'
                         }`}
                       >
                         {d.is_active ? 'Deactivate' : 'Activate'}
@@ -202,9 +203,9 @@ export default function DepartmentDesignationTab() {
           </table>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-          <table className="w-full text-left text-sm text-slate-700">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+        <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
+          <table className="w-full text-left text-sm text-foreground">
+            <thead className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase">
               <tr>
                 <th className="px-5 py-3">Designation Title</th>
                 <th className="px-5 py-3">Code</th>
@@ -217,27 +218,27 @@ export default function DepartmentDesignationTab() {
             <tbody className="divide-y divide-slate-100">
               {desigsLoading ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-slate-400">Loading...</td>
+                  <td colSpan={6} className="text-center py-8 text-muted-foreground">Loading...</td>
                 </tr>
               ) : designations.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-slate-400">No designations found.</td>
+                  <td colSpan={6} className="text-center py-8 text-muted-foreground">No designations found.</td>
                 </tr>
               ) : (
                 designations.map((desig) => (
-                  <tr key={desig.id} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
+                  <tr key={desig.id} className="hover:bg-muted/50">
+                    <td className="px-5 py-3.5 font-medium text-foreground">
                       <div>{desig.name}</div>
-                      {desig.description && <div className="text-xs text-slate-400 font-normal">{desig.description}</div>}
+                      {desig.description && <div className="text-xs text-muted-foreground font-normal">{desig.description}</div>}
                     </td>
                     <td className="px-5 py-3.5 font-mono text-xs">{desig.code || '—'}</td>
-                    <td className="px-5 py-3.5 font-medium text-slate-600">
+                    <td className="px-5 py-3.5 font-medium text-muted-foreground">
                       {desig.department_name ? (
-                        <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded text-xs font-medium text-slate-800">
+                        <span className="px-2 py-0.5 bg-muted border border-border rounded text-xs font-medium text-foreground">
                           {desig.department_name}
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400">Institution-wide</span>
+                        <span className="text-xs text-muted-foreground">Institution-wide</span>
                       )}
                     </td>
                     <td className="px-5 py-3.5 font-medium">{desig.staff_count ?? 0} members</td>
@@ -257,14 +258,14 @@ export default function DepartmentDesignationTab() {
                           })
                           setDesigModalOpen(true)
                         }}
-                        className="text-indigo-600 hover:text-indigo-800 text-xs font-semibold cursor-pointer"
+                        className="text-primary hover:text-primary text-xs font-semibold cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => toggleDesigStatus.mutate({ id: desig.id, is_active: !desig.is_active })}
                         className={`text-xs font-semibold cursor-pointer ${
-                          desig.is_active ? 'text-amber-600 hover:text-amber-800' : 'text-emerald-600 hover:text-emerald-800'
+                          desig.is_active ? 'text-amber-600 hover:text-amber-800' : 'text-primary hover:text-primary'
                         }`}
                       >
                         {desig.is_active ? 'Deactivate' : 'Activate'}
@@ -306,16 +307,16 @@ export default function DepartmentDesignationTab() {
             required
           />
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+            <label className="block text-sm font-medium text-foreground mb-1">Description</label>
             <textarea
               rows={3}
               value={deptForm.description}
               onChange={(e) => setDeptForm({ ...deptForm, description: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5"
+              className="w-full text-sm rounded-lg border border-border p-2.5"
               placeholder="Scope of department..."
             />
           </div>
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setDeptModalOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={saveDeptMutation.isPending}>
               {saveDeptMutation.isPending ? 'Saving...' : editingDept ? 'Save Changes' : 'Create Department'}
@@ -351,29 +352,29 @@ export default function DepartmentDesignationTab() {
             placeholder="e.g. SR_TCH"
           />
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Parent Department (Optional)</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Parent Department (Optional)</label>
+            <AppSelect
               value={desigForm.department}
               onChange={(e) => setDesigForm({ ...desigForm, department: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
             >
               <option value="">— None (Institution-wide) —</option>
               {departments.filter(d => d.is_active).map((d) => (
                 <option key={d.id} value={d.id}>{d.name} ({d.code})</option>
               ))}
-            </select>
+            </AppSelect>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+            <label className="block text-sm font-medium text-foreground mb-1">Description</label>
             <textarea
               rows={3}
               value={desigForm.description}
               onChange={(e) => setDesigForm({ ...desigForm, description: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5"
+              className="w-full text-sm rounded-lg border border-border p-2.5"
               placeholder="Responsibilities or eligibility..."
             />
           </div>
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setDesigModalOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={saveDesigMutation.isPending}>
               {saveDesigMutation.isPending ? 'Saving...' : editingDesig ? 'Save Changes' : 'Create Designation'}

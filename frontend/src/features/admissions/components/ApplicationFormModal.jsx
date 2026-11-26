@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import Modal from '../../../components/ui/Modal'
+import Modal from '@/components/ui/AppModal'
 import { admissionsApi } from '../api/admissionsApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 const GENDER_OPTIONS = [
   { value: 'MALE', label: 'Male' },
   { value: 'FEMALE', label: 'Female' },
@@ -188,18 +189,18 @@ export function ApplicationFormModal({
 
         {/* Section 1: Target Placement */}
         <div>
-          <h4 className="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2">
+          <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-2">
             Target Admission Placement
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-muted/50 p-3 rounded-lg border border-border">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Academic Year *</label>
-              <select
+              <label className="block text-xs font-semibold text-foreground mb-1">Academic Year *</label>
+              <AppSelect
                 name="academic_year"
                 required
                 value={formData.academic_year}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 <option value="">Select Academic Year</option>
                 {academicYears.map((y) => (
@@ -207,17 +208,17 @@ export function ApplicationFormModal({
                     {y.name} {y.is_active ? '(Active)' : ''}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Target Class Grade *</label>
-              <select
+              <label className="block text-xs font-semibold text-foreground mb-1">Target Class Grade *</label>
+              <AppSelect
                 name="requested_class"
                 required
                 value={formData.requested_class}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 <option value="">Select Grade</option>
                 {classGrades.map((g) => (
@@ -225,121 +226,121 @@ export function ApplicationFormModal({
                     {g.name}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Quota / Category</label>
-              <select
+              <label className="block text-xs font-semibold text-foreground mb-1">Quota / Category</label>
+              <AppSelect
                 name="admission_category"
                 value={formData.admission_category}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 {CATEGORY_OPTIONS.map((c) => (
                   <option key={c.value} value={c.value}>
                     {c.label}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
           </div>
         </div>
 
         {/* Section 2: Applicant Identity */}
         <div>
-          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">
             Applicant Identity & Demographics
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">First Name *</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">First Name *</label>
               <input
                 type="text"
                 name="first_name"
                 required
                 value={formData.first_name}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Middle Name</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Middle Name</label>
               <input
                 type="text"
                 name="middle_name"
                 value={formData.middle_name}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Last Name *</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Last Name *</label>
               <input
                 type="text"
                 name="last_name"
                 required
                 value={formData.last_name}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Date of Birth *</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Date of Birth *</label>
               <input
                 type="date"
                 name="date_of_birth"
                 required
                 value={formData.date_of_birth}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
-              <select
+              <label className="block text-xs font-semibold text-foreground mb-1">Gender</label>
+              <AppSelect
                 name="gender"
                 value={formData.gender}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 {GENDER_OPTIONS.map((g) => (
                   <option key={g.value} value={g.value}>{g.label}</option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Blood Group</label>
-              <select
+              <label className="block text-xs font-semibold text-foreground mb-1">Blood Group</label>
+              <AppSelect
                 name="blood_group"
                 value={formData.blood_group}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 {BLOOD_GROUPS.map((bg) => (
                   <option key={bg} value={bg}>{bg}</option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Student Contact Email</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Student Contact Email</label>
               <input
                 type="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="Optional applicant email"
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Contact Phone</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Contact Phone</label>
               <input
                 type="text"
                 name="mobile_number"
                 value={formData.mobile_number}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
           </div>
@@ -347,30 +348,30 @@ export function ApplicationFormModal({
 
         {/* Section 3: Prior Education */}
         <div>
-          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">
             Prior Academic Background
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Previous School Attended</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Previous School Attended</label>
               <input
                 type="text"
                 name="previous_school"
                 value={formData.previous_school}
                 onChange={handleChange}
                 placeholder="e.g. St. Xavier's Convent School"
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Highest Class Completed</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Highest Class Completed</label>
               <input
                 type="text"
                 name="previous_class"
                 value={formData.previous_class}
                 onChange={handleChange}
                 placeholder="e.g. Grade 4"
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
           </div>
@@ -378,12 +379,12 @@ export function ApplicationFormModal({
 
         {/* Section 4: Primary Guardian */}
         <div>
-          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">
             Primary Parent / Guardian *
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-muted/50 p-3 rounded-lg border border-border">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Guardian Full Name *</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Guardian Full Name *</label>
               <input
                 type="text"
                 name="primary_guardian_name"
@@ -391,24 +392,24 @@ export function ApplicationFormModal({
                 value={formData.primary_guardian_name}
                 onChange={handleChange}
                 placeholder="Legal guardian name"
-                className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Relationship *</label>
-              <select
+              <label className="block text-xs font-semibold text-foreground mb-1">Relationship *</label>
+              <AppSelect
                 name="primary_guardian_relation"
                 value={formData.primary_guardian_relation}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 {RELATION_OPTIONS.map((r) => (
                   <option key={r.value} value={r.value}>{r.label}</option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Guardian Mobile *</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Guardian Mobile *</label>
               <input
                 type="text"
                 name="primary_guardian_phone"
@@ -416,28 +417,28 @@ export function ApplicationFormModal({
                 value={formData.primary_guardian_phone}
                 onChange={handleChange}
                 placeholder="10-digit mobile"
-                className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Guardian Email</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Guardian Email</label>
               <input
                 type="email"
                 name="primary_guardian_email"
                 value={formData.primary_guardian_email}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Occupation / Employer</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Occupation / Employer</label>
               <input
                 type="text"
                 name="primary_guardian_occupation"
                 value={formData.primary_guardian_occupation}
                 onChange={handleChange}
                 placeholder="e.g. Software Engineer at Infosys"
-                className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
           </div>
@@ -445,49 +446,49 @@ export function ApplicationFormModal({
 
         {/* Section 5: Residential Address */}
         <div>
-          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">
             Residential Address
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Street Address</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Street Address</label>
               <input
                 type="text"
                 name="address_line1"
                 value={formData.address_line1}
                 onChange={handleChange}
                 placeholder="House / Flat / Street"
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">City</label>
               <input
                 type="text"
                 name="city"
                 value={formData.city}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">State</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">State</label>
               <input
                 type="text"
                 name="state"
                 value={formData.state}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Postal / ZIP Code</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Postal / ZIP Code</label>
               <input
                 type="text"
                 name="postal_code"
                 value={formData.postal_code}
                 onChange={handleChange}
-                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
           </div>
@@ -495,29 +496,29 @@ export function ApplicationFormModal({
 
         {/* Section 6: Internal Remarks */}
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Administrative Notes</label>
+          <label className="block text-xs font-semibold text-foreground mb-1">Administrative Notes</label>
           <textarea
             rows={2}
             name="internal_remarks"
             value={formData.internal_remarks}
             onChange={handleChange}
             placeholder="Special considerations, concessions, referral details..."
-            className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full px-3 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-ring focus:outline-hidden"
           />
         </div>
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+        <div className="flex justify-end gap-3 pt-4 border-t border-border">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 rounded-lg hover:bg-slate-50 transition cursor-pointer"
+            className="px-4 py-2 text-sm font-medium border border-border bg-background text-foreground rounded-lg hover:bg-muted/50 transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition cursor-pointer shadow-xs disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium bg-primary text-white rounded-lg hover:bg-primary/90 transition cursor-pointer shadow-xs disabled:opacity-50"
           >
             {saving ? 'Saving...' : application ? 'Update Application' : 'Create Application'}
           </button>

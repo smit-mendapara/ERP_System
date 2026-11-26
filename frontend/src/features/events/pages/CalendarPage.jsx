@@ -5,8 +5,8 @@ export default function CalendarPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">School Calendar</h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+        <h1 className="text-2xl font-bold text-foreground">School Calendar</h1>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
           View all scheduled school events, academic deadlines, meetings, and official holidays.
         </p>
       </div>

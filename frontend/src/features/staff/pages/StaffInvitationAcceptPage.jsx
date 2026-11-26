@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import staffApi from '../api/staffApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
 
 export default function StaffInvitationAcceptPage() {
   const { token } = useParams()
@@ -94,39 +94,39 @@ export default function StaffInvitationAcceptPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-muted/50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 bg-indigo-600 rounded-xl mx-auto flex items-center justify-center text-white font-bold text-xl shadow-md">
+          <div className="w-12 h-12 bg-primary rounded-xl mx-auto flex items-center justify-center text-white font-bold text-xl shadow-md">
             ERP
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Staff Portal Registration
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Set up your credentials to access the institution portal.
           </p>
         </div>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-sm rounded-2xl border border-slate-200 sm:px-10">
+        <div className="bg-background py-8 px-6 shadow-sm rounded-2xl border border-border sm:px-10">
           {loading ? (
             <div className="text-center py-10 space-y-3">
-              <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-xs text-slate-500 font-medium">Validating invitation link...</p>
+              <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-xs text-muted-foreground font-medium">Validating invitation link...</p>
             </div>
           ) : validationError ? (
             <div className="text-center space-y-4 py-4">
-              <div className="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto font-bold text-xl">
+              <div className="w-12 h-12 bg-red-100 text-destructive rounded-full flex items-center justify-center mx-auto font-bold text-xl">
                 ✕
               </div>
-              <h3 className="text-lg font-bold text-slate-900">Invalid or Expired Link</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-lg font-bold text-foreground">Invalid or Expired Link</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {validationError}
               </p>
-              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-500 text-left space-y-1">
-                <p className="font-semibold text-slate-700">Need access?</p>
+              <div className="bg-muted/50 p-3 rounded-lg border border-border text-xs text-muted-foreground text-left space-y-1">
+                <p className="font-semibold text-foreground">Need access?</p>
                 <p>
                   Invitation links expire after 24 hours and can only be used once. Please contact your School Administrator to issue a fresh invitation link.
                 </p>
@@ -141,13 +141,13 @@ export default function StaffInvitationAcceptPage() {
             </div>
           ) : success ? (
             <div className="text-center space-y-4 py-4">
-              <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto font-bold text-2xl">
+              <div className="w-14 h-14 bg-primary/15 text-primary rounded-full flex items-center justify-center mx-auto font-bold text-2xl">
                 ✓
               </div>
-              <h3 className="text-xl font-bold text-slate-900">Account Setup Complete!</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <h3 className="text-xl font-bold text-foreground">Account Setup Complete!</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Your staff portal login account has been created successfully with the username{' '}
-                <strong className="font-mono text-slate-900 bg-slate-100 px-1 py-0.5 rounded">{username}</strong>.
+                <strong className="font-mono text-foreground bg-muted px-1 py-0.5 rounded">{username}</strong>.
               </p>
               <div className="pt-4">
                 <Button onClick={() => navigate('/login')} className="w-full">
@@ -157,9 +157,9 @@ export default function StaffInvitationAcceptPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs text-indigo-900 space-y-1">
+              <div className="bg-primary/10 border border-primary/30 rounded-xl p-3 text-xs text-primary space-y-1">
                 <p className="font-semibold text-indigo-950">Welcome, {tokenInfo.staff_name}!</p>
-                <p className="text-slate-600">
+                <p className="text-muted-foreground">
                   Category: <strong>{tokenInfo.category_name}</strong>
                   {tokenInfo.designation_name && ` • ${tokenInfo.designation_name}`}
                   {tokenInfo.department_name && ` • ${tokenInfo.department_name}`}
@@ -194,7 +194,7 @@ export default function StaffInvitationAcceptPage() {
                 required
               />
 
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-muted-foreground">
                 Password must be at least 8 characters and not too common.
               </div>
 

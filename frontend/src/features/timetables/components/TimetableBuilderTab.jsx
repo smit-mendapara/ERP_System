@@ -4,6 +4,7 @@ import TimetableGrid from './TimetableGrid'
 import EditSlotModal from './EditSlotModal'
 import CopyTimetableModal from './CopyTimetableModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function TimetableBuilderTab() {
   const [academicYears, setAcademicYears] = useState([])
   const [selectedYearId, setSelectedYearId] = useState('')
@@ -256,18 +257,18 @@ export default function TimetableBuilderTab() {
   return (
     <div className="space-y-6">
       {/* Selector Control Panel */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs print:hidden">
-        <h3 className="text-base font-semibold text-slate-800 mb-4">Select Timetable Context</h3>
+      <div className="bg-background p-5 rounded-xl border border-border shadow-xs print:hidden">
+        <h3 className="text-base font-semibold text-foreground mb-4">Select Timetable Context</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* 1. Academic Year */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Academic Year
             </label>
-            <select
+            <AppSelect
               value={selectedYearId}
               onChange={(e) => setSelectedYearId(e.target.value)}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               {academicYears.length === 0 && <option value="">Loading academic years...</option>}
               {academicYears.map((y) => (
@@ -275,19 +276,19 @@ export default function TimetableBuilderTab() {
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* 2. Academic Class */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Class / Grade
             </label>
-            <select
+            <AppSelect
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
               disabled={classes.length === 0}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden disabled:bg-slate-100"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden disabled:bg-muted"
             >
               {classes.length === 0 && <option value="">No classes configured</option>}
               {classes.map((c) => (
@@ -295,19 +296,19 @@ export default function TimetableBuilderTab() {
                   {c.class_grade_name || c.name || `Class ${c.display_order || ''}`}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* 3. Section */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Section
             </label>
-            <select
+            <AppSelect
               value={selectedSectionId}
               onChange={(e) => setSelectedSectionId(e.target.value)}
               disabled={sections.length === 0}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden disabled:bg-slate-100"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden disabled:bg-muted"
             >
               {sections.length === 0 && <option value="">No sections found</option>}
               {sections.map((s) => (
@@ -315,19 +316,19 @@ export default function TimetableBuilderTab() {
                   Section {s.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* 4. Period Structure Dropdown */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Period Structure
             </label>
-            <select
+            <AppSelect
               value={selectedStructureId}
               onChange={(e) => handleStructureChange(e.target.value)}
               disabled={periodStructures.length === 0}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden disabled:bg-slate-100"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden disabled:bg-muted"
             >
               {periodStructures.length === 0 ? (
                 <option value="">No structures found for year</option>
@@ -341,16 +342,16 @@ export default function TimetableBuilderTab() {
                   ))}
                 </>
               )}
-            </select>
+            </AppSelect>
           </div>
         </div>
 
         {/* Action Toolbar */}
         {scheduleData && (
-          <div className="mt-5 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-5 pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500">
-                Active Structure: <strong className="text-slate-800">{scheduleData.period_structure?.name || 'None Assigned'}</strong>
+              <span className="text-xs text-muted-foreground">
+                Active Structure: <strong className="text-foreground">{scheduleData.period_structure?.name || 'None Assigned'}</strong>
               </span>
               {hasUnsavedChanges && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
@@ -364,9 +365,9 @@ export default function TimetableBuilderTab() {
               <button
                 type="button"
                 onClick={() => setIsCopyModalOpen(true)}
-                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 text-xs font-semibold text-foreground bg-background border border-border hover:bg-muted/50 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
               >
-                <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
                 Copy Timetable
@@ -375,9 +376,9 @@ export default function TimetableBuilderTab() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 text-xs font-semibold text-foreground bg-background border border-border hover:bg-muted/50 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
               >
-                <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
                 Print Schedule
@@ -387,7 +388,7 @@ export default function TimetableBuilderTab() {
                 type="button"
                 onClick={handleSaveTimetable}
                 disabled={!hasUnsavedChanges || saving}
-                className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary/90 disabled:opacity-50 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
               >
                 {saving ? (
                   <>
@@ -408,22 +409,22 @@ export default function TimetableBuilderTab() {
 
       {/* Alert Messages */}
       {statusMessage && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800 flex items-center justify-between">
+        <div className="p-4 bg-primary/10 border border-primary/30 rounded-xl text-xs font-semibold text-primary flex items-center justify-between">
           <span>{statusMessage}</span>
-          <button onClick={() => setStatusMessage(null)} className="text-emerald-600 hover:text-emerald-900 font-bold ml-2 cursor-pointer">✕</button>
+          <button onClick={() => setStatusMessage(null)} className="text-primary hover:text-emerald-900 font-bold ml-2 cursor-pointer">✕</button>
         </div>
       )}
       {errorMessage && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-xs font-semibold text-red-800 flex items-center justify-between">
+        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-red-800 flex items-center justify-between">
           <span>{errorMessage}</span>
-          <button onClick={() => setErrorMessage(null)} className="text-red-600 hover:text-red-900 font-bold ml-2 cursor-pointer">✕</button>
+          <button onClick={() => setErrorMessage(null)} className="text-destructive hover:text-red-900 font-bold ml-2 cursor-pointer">✕</button>
         </div>
       )}
 
       {/* Grid Content */}
       {loading ? (
-        <div className="p-16 text-center text-slate-500 bg-white rounded-xl border border-slate-200">
-          <svg className="animate-spin w-8 h-8 text-indigo-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24">
+        <div className="p-16 text-center text-muted-foreground bg-background rounded-xl border border-border">
+          <svg className="animate-spin w-8 h-8 text-primary mx-auto mb-3" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
           </svg>
@@ -447,12 +448,12 @@ export default function TimetableBuilderTab() {
           />
         </div>
       ) : (
-        <div className="p-16 text-center text-slate-400 bg-white rounded-xl border border-dashed border-slate-200">
-          <svg className="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="p-16 text-center text-muted-foreground bg-background rounded-xl border border-dashed border-border">
+          <svg className="w-12 h-12 mx-auto text-muted-foreground/70 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <p className="text-sm font-semibold text-slate-600">Select a Class and Section</p>
-          <p className="text-xs text-slate-400 mt-1">Choose an academic year, class, section, and period structure above to view or build its timetable.</p>
+          <p className="text-sm font-semibold text-muted-foreground">Select a Class and Section</p>
+          <p className="text-xs text-muted-foreground mt-1">Choose an academic year, class, section, and period structure above to view or build its timetable.</p>
         </div>
       )}
 

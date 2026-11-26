@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
 import { useChild } from '../../auth/context/ChildContext'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 import CertificateDetailModal from '../components/CertificateDetailModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function MyCertificatesPage() {
   const queryClient = useQueryClient()
   const { selectedChildId: globalChildId, setSelectedChildId: setGlobalChildId } = useChild()
@@ -102,10 +103,10 @@ export default function MyCertificatesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My Certificates</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">My Certificates</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Access and download permanently preserved official school certificates and track requests.
           </p>
         </div>
@@ -114,25 +115,25 @@ export default function MyCertificatesPage() {
           {/* Child Selector for Parents */}
           {students.length > 1 && (
             <div className="flex items-center space-x-2">
-              <label className="text-xs font-semibold text-slate-600">Student:</label>
-              <select
+              <label className="text-xs font-semibold text-muted-foreground">Student:</label>
+              <AppSelect
                 value={selectedStudentId}
                 onChange={(e) => setSelectedStudentId(e.target.value)}
-                className="px-3 py-1.5 text-xs font-semibold border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="px-3 py-1.5 text-xs font-semibold border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 {students.map((stu) => (
                   <option key={stu.id} value={stu.id}>
                     {stu.full_name} ({stu.admission_number})
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
           )}
 
           <button
             type="button"
             onClick={() => handleOpenRequestModal()}
-            className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-xs flex items-center space-x-1.5"
+            className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-xl transition shadow-xs flex items-center space-x-1.5"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -143,7 +144,7 @@ export default function MyCertificatesPage() {
       </div>
 
       {feedback.success && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl">
+        <div className="p-3 bg-primary/10 border border-primary/30 text-primary text-xs rounded-xl">
           {feedback.success}
         </div>
       )}
@@ -154,15 +155,15 @@ export default function MyCertificatesPage() {
       )}
 
       {/* Tabs */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-border">
         <nav className="flex space-x-6">
           <button
             type="button"
             onClick={() => setActiveTab('certificates')}
             className={`py-3 px-1 text-sm font-semibold border-b-2 transition ${
               activeTab === 'certificates'
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             Issued Certificates ({certificates.length})
@@ -172,8 +173,8 @@ export default function MyCertificatesPage() {
             onClick={() => setActiveTab('requests')}
             className={`py-3 px-1 text-sm font-semibold border-b-2 transition ${
               activeTab === 'requests'
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             My Requests ({requests.length})
@@ -185,9 +186,9 @@ export default function MyCertificatesPage() {
       {activeTab === 'certificates' && (
         <div className="space-y-4">
           {loadingCerts ? (
-            <div className="py-12 text-center text-xs text-slate-400">Loading your certificates...</div>
+            <div className="py-12 text-center text-xs text-muted-foreground">Loading your certificates...</div>
           ) : certificates.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200 p-8">
+            <div className="py-12 text-center text-xs text-muted-foreground bg-background rounded-2xl border border-border p-8">
               No issued certificates found. You can request an attested certificate using the button above.
             </div>
           ) : (
@@ -195,47 +196,47 @@ export default function MyCertificatesPage() {
               {certificates.map((cert) => (
                 <div
                   key={cert.id}
-                  className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition"
+                  className="bg-background border border-border rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-border transition"
                 >
                   <div>
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <span className="text-[10px] font-mono text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
+                        <span className="text-[10px] font-mono text-primary bg-primary/10 px-2 py-0.5 rounded">
                           {cert.certificate_type_code}
                         </span>
-                        <h4 className="text-base font-bold text-slate-900 mt-1">{cert.certificate_type_name}</h4>
-                        <div className="font-mono text-xs text-slate-500 font-semibold">{cert.number}</div>
+                        <h4 className="text-base font-bold text-foreground mt-1">{cert.certificate_type_name}</h4>
+                        <div className="font-mono text-xs text-muted-foreground font-semibold">{cert.number}</div>
                       </div>
                       <Badge variant={cert.status === 'ISSUED' ? (cert.is_expired ? 'warning' : 'success') : 'danger'}>
                         {cert.status === 'ISSUED' ? (cert.is_expired ? 'Expired' : 'Valid') : 'Cancelled'}
                       </Badge>
                     </div>
 
-                    <div className="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                    <div className="space-y-1.5 text-xs text-muted-foreground border-t border-border pt-3">
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Student:</span>
-                        <span className="font-semibold text-slate-800">{cert.student_name}</span>
+                        <span className="text-muted-foreground">Student:</span>
+                        <span className="font-semibold text-foreground">{cert.student_name}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Issue Date:</span>
+                        <span className="text-muted-foreground">Issue Date:</span>
                         <span>{cert.issued_at ? cert.issued_at.slice(0, 10) : '-'}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Validity:</span>
+                        <span className="text-muted-foreground">Validity:</span>
                         <span>{cert.valid_until || 'Permanent'}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Verification Code:</span>
-                        <span className="font-mono text-indigo-600">{cert.verification_code}</span>
+                        <span className="text-muted-foreground">Verification Code:</span>
+                        <span className="font-mono text-primary">{cert.verification_code}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 mt-4 flex items-center space-x-2">
+                  <div className="pt-4 border-t border-border mt-4 flex items-center space-x-2">
                     <button
                       type="button"
                       onClick={() => setSelectedCertId(cert.id)}
-                      className="flex-1 py-2 px-3 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition flex items-center justify-center space-x-1"
+                      className="flex-1 py-2 px-3 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 rounded-xl transition flex items-center justify-center space-x-1"
                     >
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -246,7 +247,7 @@ export default function MyCertificatesPage() {
                     <button
                       type="button"
                       onClick={() => certificatesApi.downloadPortalPdf(cert.id, cert.number)}
-                      className="py-2 px-3 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center justify-center space-x-1"
+                      className="py-2 px-3 text-xs font-semibold text-foreground bg-muted hover:bg-muted rounded-xl transition flex items-center justify-center space-x-1"
                       title="Download PDF"
                     >
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -273,16 +274,16 @@ export default function MyCertificatesPage() {
 
       {/* Requests Tab */}
       {activeTab === 'requests' && (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+        <div className="bg-background border border-border rounded-2xl shadow-xs overflow-hidden">
           {loadingReqs ? (
-            <div className="py-12 text-center text-xs text-slate-400">Loading requests...</div>
+            <div className="py-12 text-center text-xs text-muted-foreground">Loading requests...</div>
           ) : requests.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400">No requests submitted yet.</div>
+            <div className="py-12 text-center text-xs text-muted-foreground">No requests submitted yet.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50/75 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+                  <tr className="bg-muted/50 border-b border-border text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
                     <th className="py-3 px-4">Certificate Type</th>
                     <th className="py-3 px-4">Student</th>
                     <th className="py-3 px-4">Submitted Date</th>
@@ -293,10 +294,10 @@ export default function MyCertificatesPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {requests.map((req) => (
-                    <tr key={req.id} className="hover:bg-slate-50/60 transition">
-                      <td className="py-3 px-4 font-bold text-slate-900">{req.certificate_type_name}</td>
-                      <td className="py-3 px-4 font-medium text-slate-700">{req.student_name}</td>
-                      <td className="py-3 px-4 text-slate-500">{new Date(req.created_at).toLocaleDateString()}</td>
+                    <tr key={req.id} className="hover:bg-muted/50 transition">
+                      <td className="py-3 px-4 font-bold text-foreground">{req.certificate_type_name}</td>
+                      <td className="py-3 px-4 font-medium text-foreground">{req.student_name}</td>
+                      <td className="py-3 px-4 text-muted-foreground">{new Date(req.created_at).toLocaleDateString()}</td>
                       <td className="py-3 px-4">
                         <Badge
                           variant={
@@ -312,9 +313,9 @@ export default function MyCertificatesPage() {
                           {req.status}
                         </Badge>
                       </td>
-                      <td className="py-3 px-4 text-slate-600">
+                      <td className="py-3 px-4 text-muted-foreground">
                         {req.status === 'APPROVED' && req.issued_certificate_number && (
-                          <span className="font-mono text-indigo-600 font-semibold">
+                          <span className="font-mono text-primary font-semibold">
                             Issued: {req.issued_certificate_number}
                           </span>
                         )}
@@ -324,7 +325,7 @@ export default function MyCertificatesPage() {
                           </span>
                         )}
                         {req.status === 'PENDING' && (
-                          <span className="text-slate-400 italic">Under Administrative Review</span>
+                          <span className="text-muted-foreground italic">Under Administrative Review</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -341,7 +342,7 @@ export default function MyCertificatesPage() {
                           <button
                             type="button"
                             onClick={() => certificatesApi.downloadPortalPdf(req.issued_certificate, req.issued_certificate_number)}
-                            className="px-2.5 py-1 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition"
+                            className="px-2.5 py-1 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 rounded-lg transition"
                           >
                             Download PDF
                           </button>
@@ -359,9 +360,9 @@ export default function MyCertificatesPage() {
       {/* Request Modal */}
       {requestModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-            <h4 className="text-lg font-bold text-slate-900 mb-1">Request an Official Certificate</h4>
-            <p className="text-xs text-slate-500 mb-4">
+          <div className="bg-background rounded-2xl max-w-lg w-full p-6 shadow-xl border border-border">
+            <h4 className="text-lg font-bold text-foreground mb-1">Request an Official Certificate</h4>
+            <p className="text-xs text-muted-foreground mb-4">
               Submit a formal request for an attested document. Administration will review and issue.
             </p>
 
@@ -373,29 +374,29 @@ export default function MyCertificatesPage() {
 
             <form onSubmit={handleRequestSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Certificate Type</label>
-                <select
+                <label className="block text-xs font-semibold text-foreground mb-1">Certificate Type</label>
+                <AppSelect
                   value={selectedTypeCode || currentType?.code || ''}
                   onChange={(e) => {
                     setSelectedTypeCode(e.target.value)
                     setInputValues({})
                   }}
-                  className="w-full px-3 py-2 text-sm border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full px-3 py-2 text-sm border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
                 >
                   {types.map((t) => (
                     <option key={t.id} value={t.code}>
                       {t.display_name} ({t.code})
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
 
               {currentType?.requires_inputs?.length > 0 && (
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                  <span className="text-xs font-bold text-slate-800 block">Required Details</span>
+                <div className="p-3 bg-muted/50 rounded-xl border border-border space-y-2">
+                  <span className="text-xs font-bold text-foreground block">Required Details</span>
                   {currentType.requires_inputs.map((inp) => (
                     <div key={inp}>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-foreground mb-1">
                         {inp.replace(/_/g, ' ').toUpperCase()}
                       </label>
                       <input
@@ -403,7 +404,7 @@ export default function MyCertificatesPage() {
                         value={inputValues[inp] || ''}
                         onChange={(e) => setInputValues({ ...inputValues, [inp]: e.target.value })}
                         placeholder={`Provide ${inp}...`}
-                        className="w-full px-3 py-2 text-sm border border-slate-200 bg-white rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                        className="w-full px-3 py-2 text-sm border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
                         required
                       />
                     </div>
@@ -411,18 +412,18 @@ export default function MyCertificatesPage() {
                 </div>
               )}
 
-              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setRequestModalOpen(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800"
+                  className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitRequestMutation.isLoading}
-                  className="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-xs"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-xl transition shadow-xs"
                 >
                   {submitRequestMutation.isLoading ? 'Submitting...' : 'Submit Request'}
                 </button>

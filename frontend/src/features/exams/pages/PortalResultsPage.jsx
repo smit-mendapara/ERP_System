@@ -16,19 +16,19 @@ export default function PortalResultsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-5 rounded-2xl border border-slate-200">
-        <h1 className="text-xl font-bold text-slate-900">Examination Results &amp; Report Cards</h1>
-        <p className="text-xs text-slate-500">Published examination results across academic years</p>
+      <div className="bg-background p-5 rounded-2xl border border-border">
+        <h1 className="text-xl font-bold text-foreground">Examination Results &amp; Report Cards</h1>
+        <p className="text-xs text-muted-foreground">Published examination results across academic years</p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div className="bg-background rounded-2xl border border-border overflow-hidden">
         {isLoading ? (
-          <div className="p-6 text-xs text-slate-500">Loading published results...</div>
+          <div className="p-6 text-xs text-muted-foreground">Loading published results...</div>
         ) : results.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">No published examination results available yet.</div>
+          <div className="p-8 text-center text-xs text-muted-foreground">No published examination results available yet.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+            <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
               <tr>
                 <th className="py-3 px-4">Student</th>
                 <th className="py-3 px-4">Academic Year</th>
@@ -49,7 +49,7 @@ export default function PortalResultsPage() {
                   <td className="py-3 px-4 font-semibold">{r.percentage != null ? `${r.percentage}%` : '—'}</td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded-full font-bold text-[11px] ${
-                      r.result === 'PASS' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                      r.result === 'PASS' ? 'bg-primary/15 text-primary' : 'bg-rose-100 text-rose-700'
                     }`}>
                       {r.result}
                     </span>
@@ -61,14 +61,14 @@ export default function PortalResultsPage() {
                         const d = await examsApi.getPortalResultDetail(r.report_card_id)
                         setPreviewHtml(d.html)
                       }}
-                      className="text-indigo-600 font-semibold hover:underline"
+                      className="text-primary font-semibold hover:underline"
                     >
                       View
                     </button>
                     <button
                       type="button"
                       onClick={() => examsApi.downloadPortalResultPdf(r.report_card_id, `report-card-${r.admission_number}.pdf`)}
-                      className="text-emerald-600 font-semibold hover:underline"
+                      className="text-primary font-semibold hover:underline"
                     >
                       Download PDF ↓
                     </button>
@@ -89,11 +89,11 @@ export default function PortalResultsPage() {
       </div>
 
       {previewHtml && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-background rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-5 py-3 border-b flex items-center justify-between">
               <span className="font-bold text-sm">Official Report Card</span>
-              <button type="button" onClick={() => setPreviewHtml('')} className="text-xs font-semibold text-slate-600 hover:text-slate-900">Close ✕</button>
+              <button type="button" onClick={() => setPreviewHtml('')} className="text-xs font-semibold text-muted-foreground hover:text-foreground">Close ✕</button>
             </div>
             <iframe title="Official Report Card" srcDoc={previewHtml} className="w-full h-[75vh] border-0" />
           </div>

@@ -7,11 +7,12 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import studentsApi from '../api/studentsApi'
 import academicsApi from '../../academics/api/academicsApi'
 import guardiansApi from '../../guardians/api/guardiansApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
 import StudentOnboardingLinksModal from '../components/StudentOnboardingLinksModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 const studentCreateSchema = z.object({
   first_name: z.string().min(1, 'First name is required'),
   middle_name: z.string().optional(),
@@ -300,15 +301,15 @@ export function StudentCreatePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2 text-sm text-slate-500 mb-1">
-            <Link to="/students" className="hover:text-indigo-600 transition">
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground mb-1">
+            <Link to="/students" className="hover:text-primary transition">
               Students
             </Link>
             <span>/</span>
-            <span className="font-semibold text-slate-900">New Admission</span>
+            <span className="font-semibold text-foreground">New Admission</span>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Student Admission & Enrollment</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Student Admission & Enrollment</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Register student identity, establish family & guardian relationships, and assign initial academic placement.
           </p>
         </div>
@@ -322,21 +323,21 @@ export function StudentCreatePage() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Section 1: Personal Demographics */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-base font-bold text-slate-900">1. Student Identification & Demographics</h2>
-            <p className="text-xs text-slate-500">Official student identity details and vital records.</p>
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+          <div className="border-b border-border pb-3">
+            <h2 className="text-base font-bold text-foreground">1. Student Identification & Demographics</h2>
+            <p className="text-xs text-muted-foreground">Official student identity details and vital records.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-1 p-3.5 bg-indigo-50/50 rounded-xl border border-indigo-100 flex flex-col justify-center">
-              <span className="text-xs font-semibold text-indigo-700 uppercase tracking-wider">
+            <div className="sm:col-span-1 p-3.5 bg-primary/10/50 rounded-xl border border-primary/30 flex flex-col justify-center">
+              <span className="text-xs font-semibold text-primary uppercase tracking-wider">
                 Admission Number
               </span>
-              <span className="text-sm font-semibold text-slate-800 mt-0.5">
+              <span className="text-sm font-semibold text-foreground mt-0.5">
                 Auto-Generated
               </span>
-              <span className="text-xs text-indigo-600/80 mt-0.5">
+              <span className="text-xs text-primary/80 mt-0.5">
                 Assigned sequentially upon save based on School Settings.
               </span>
             </div>
@@ -351,16 +352,16 @@ export function StudentCreatePage() {
             </div>
 
             <div className="sm:col-span-1">
-              <label className="block text-sm font-medium text-slate-700 mb-1">Gender *</label>
-              <select
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              <label className="block text-sm font-medium text-foreground mb-1">Gender *</label>
+              <AppSelect
+                className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-hidden focus:ring-2 focus:ring-ring"
                 {...register('gender')}
               >
                 <option value="NOT_SPECIFIED">Not Specified</option>
                 <option value="MALE">Male</option>
                 <option value="FEMALE">Female</option>
                 <option value="OTHER">Other</option>
-              </select>
+              </AppSelect>
             </div>
           </div>
 
@@ -387,9 +388,9 @@ export function StudentCreatePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Blood Group</label>
-              <select
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              <label className="block text-sm font-medium text-foreground mb-1">Blood Group</label>
+              <AppSelect
+                className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-hidden focus:ring-2 focus:ring-ring"
                 {...register('blood_group')}
               >
                 <option value="UNKNOWN">Unknown / Not Tested</option>
@@ -401,7 +402,7 @@ export function StudentCreatePage() {
                 <option value="AB-">AB-</option>
                 <option value="O+">O+</option>
                 <option value="O-">O-</option>
-              </select>
+              </AppSelect>
             </div>
             <Input
               label="Student Personal Email"
@@ -420,10 +421,10 @@ export function StudentCreatePage() {
         </div>
 
         {/* Section 2: Residential Address */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-base font-bold text-slate-900">2. Residential Address</h2>
-            <p className="text-xs text-slate-500">Permanent living location for transportation and communications.</p>
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+          <div className="border-b border-border pb-3">
+            <h2 className="text-base font-bold text-foreground">2. Residential Address</h2>
+            <p className="text-xs text-muted-foreground">Permanent living location for transportation and communications.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -447,10 +448,10 @@ export function StudentCreatePage() {
         </div>
 
         {/* Section 3: Family & Guardian Details (Core Requirement) */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-base font-bold text-slate-900">3. Family & Guardian Details</h2>
-            <p className="text-xs text-slate-500">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-5">
+          <div className="border-b border-border pb-3">
+            <h2 className="text-base font-bold text-foreground">3. Family & Guardian Details</h2>
+            <p className="text-xs text-muted-foreground">
               Establish family unit membership and student-specific guardian relationships.
             </p>
 
@@ -459,8 +460,8 @@ export function StudentCreatePage() {
               <label
                 className={`flex-1 flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
                   familyWorkflow === 'NEW'
-                    ? 'border-indigo-600 bg-indigo-50/30 ring-1 ring-indigo-500'
-                    : 'border-slate-200 hover:border-slate-300'
+                    ? 'border-primary bg-primary/10/30 ring-1 ring-ring'
+                    : 'border-border hover:border-border'
                 }`}
               >
                 <input
@@ -468,13 +469,13 @@ export function StudentCreatePage() {
                   name="family_workflow"
                   checked={familyWorkflow === 'NEW'}
                   onChange={() => setFamilyWorkflow('NEW')}
-                  className="mt-0.5 text-indigo-600 focus:ring-indigo-500"
+                  className="mt-0.5 text-primary focus:ring-ring"
                 />
                 <div>
-                  <span className="font-bold text-sm text-slate-900 block">
+                  <span className="font-bold text-sm text-foreground block">
                     Option A — Create a New Family
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     For new admissions with no siblings currently enrolled in the school.
                   </span>
                 </div>
@@ -483,8 +484,8 @@ export function StudentCreatePage() {
               <label
                 className={`flex-1 flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
                   familyWorkflow === 'EXISTING'
-                    ? 'border-indigo-600 bg-indigo-50/30 ring-1 ring-indigo-500'
-                    : 'border-slate-200 hover:border-slate-300'
+                    ? 'border-primary bg-primary/10/30 ring-1 ring-ring'
+                    : 'border-border hover:border-border'
                 }`}
               >
                 <input
@@ -492,13 +493,13 @@ export function StudentCreatePage() {
                   name="family_workflow"
                   checked={familyWorkflow === 'EXISTING'}
                   onChange={() => setFamilyWorkflow('EXISTING')}
-                  className="mt-0.5 text-indigo-600 focus:ring-indigo-500"
+                  className="mt-0.5 text-primary focus:ring-ring"
                 />
                 <div>
-                  <span className="font-bold text-sm text-slate-900 block">
+                  <span className="font-bold text-sm text-foreground block">
                     Option B — Select an Existing Family (Sibling Admission)
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     Reuse registered guardians for siblings without duplicating personal records.
                   </span>
                 </div>
@@ -510,17 +511,17 @@ export function StudentCreatePage() {
           {familyWorkflow === 'NEW' && (
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Family Label / Household Name (Optional)
                 </label>
                 <input
                   type="text"
                   placeholder="e.g. Agrawal Household (admin note; search aid only)"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                   value={familyLabel}
                   onChange={(e) => setFamilyLabel(e.target.value)}
                 />
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Note: The primary guardian's full name is always used as the official family display name.
                 </p>
               </div>
@@ -528,13 +529,13 @@ export function StudentCreatePage() {
               {/* Guardians List */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                  <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
                     Guardians ({guardians.length})
                   </h3>
                   <button
                     type="button"
                     onClick={handleAddGuardian}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs rounded-lg transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 hover:bg-primary/15 text-primary font-semibold text-xs rounded-lg transition cursor-pointer"
                   >
                     + Add Another Guardian
                   </button>
@@ -545,23 +546,23 @@ export function StudentCreatePage() {
                     key={idx}
                     className={`p-4 rounded-xl border transition ${
                       primaryGuardianIndex === idx
-                        ? 'border-indigo-300 bg-indigo-50/20 ring-1 ring-indigo-200'
-                        : 'border-slate-200 bg-slate-50/50'
+                        ? 'border-primary/30 bg-primary/10/20 ring-1 ring-indigo-200'
+                        : 'border-border bg-muted/50'
                     }`}
                   >
-                    <div className="flex items-center justify-between border-b border-slate-200/60 pb-3 mb-3">
+                    <div className="flex items-center justify-between border-b border-border/60 pb-3 mb-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-200 text-slate-700">
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-muted text-foreground">
                           Guardian {idx + 1}
                         </span>
 
-                        <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-slate-800">
+                        <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-foreground">
                           <input
                             type="radio"
                             name="primary_guardian_selector"
                             checked={primaryGuardianIndex === idx}
                             onChange={() => setPrimaryGuardianIndex(idx)}
-                            className="text-indigo-600 focus:ring-indigo-500"
+                            className="text-primary focus:ring-ring"
                           />
                           <span>Primary Guardian for Family</span>
                         </label>
@@ -613,11 +614,11 @@ export function StudentCreatePage() {
                       />
 
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label className="block text-sm font-medium text-foreground mb-1">
                           Relationship to this Child *
                         </label>
-                        <select
-                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                        <AppSelect
+                          className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-hidden focus:ring-2 focus:ring-ring"
                           value={guardian.relationship_type}
                           onChange={(e) => handleGuardianFieldChange(idx, 'relationship_type', e.target.value)}
                         >
@@ -629,18 +630,18 @@ export function StudentCreatePage() {
                           <option value="GRANDFATHER">Grandfather</option>
                           <option value="GRANDMOTHER">Grandmother</option>
                           <option value="OTHER">Other Relative</option>
-                        </select>
+                        </AppSelect>
                       </div>
                     </div>
 
                     <div className="mt-3">
-                      <label className="block text-xs font-medium text-slate-600 mb-1">
+                      <label className="block text-xs font-medium text-muted-foreground mb-1">
                         Residential Address (Optional)
                       </label>
                       <input
                         type="text"
                         placeholder="Guardian address if different from student"
-                        className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-white"
+                        className="w-full px-3 py-1.5 border border-border rounded-lg text-xs focus:outline-hidden focus:ring-2 focus:ring-ring bg-background"
                         value={guardian.address}
                         onChange={(e) => handleGuardianFieldChange(idx, 'address', e.target.value)}
                       />
@@ -655,13 +656,13 @@ export function StudentCreatePage() {
           {familyWorkflow === 'EXISTING' && (
             <div className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Search Registered Families
                 </label>
                 <input
                   type="text"
                   placeholder="Search by Primary Guardian name, any guardian name, mobile number, or family label..."
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                   value={familySearchTerm}
                   onChange={(e) => setFamilySearchTerm(e.target.value)}
                 />
@@ -669,9 +670,9 @@ export function StudentCreatePage() {
 
               {/* Matched Families List */}
               {isSearchingFamilies ? (
-                <div className="p-4 text-xs text-slate-500 text-center">Searching registered families...</div>
+                <div className="p-4 text-xs text-muted-foreground text-center">Searching registered families...</div>
               ) : matchedFamilies.length === 0 ? (
-                <div className="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center text-xs text-slate-500">
+                <div className="p-4 bg-muted/50 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
                   No matching families found. Try searching by phone number or primary guardian name.
                 </div>
               ) : (
@@ -682,22 +683,22 @@ export function StudentCreatePage() {
                       onClick={() => handleSelectFamily(fam)}
                       className={`p-3.5 rounded-xl border cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                         selectedFamily?.id === fam.id
-                          ? 'border-indigo-600 bg-indigo-50/40 ring-1 ring-indigo-500'
-                          : 'border-slate-200 hover:border-slate-300 bg-white'
+                          ? 'border-primary bg-primary/10/40 ring-1 ring-ring'
+                          : 'border-border hover:border-border bg-background'
                       }`}
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-slate-900">
+                          <span className="font-bold text-sm text-foreground">
                             {fam.primary_guardian_name}
                           </span>
                           {fam.family_label && (
-                            <span className="text-xs text-slate-500 font-medium">
+                            <span className="text-xs text-muted-foreground font-medium">
                               ({fam.family_label})
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-slate-500 mt-0.5">
+                        <div className="text-xs text-muted-foreground mt-0.5">
                           {fam.other_guardian_names?.length > 0 && (
                             <span>Other guardians: {fam.other_guardian_names.join(', ')} • </span>
                           )}
@@ -709,8 +710,8 @@ export function StudentCreatePage() {
                         type="button"
                         className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition ${
                           selectedFamily?.id === fam.id
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            ? 'bg-primary text-white'
+                            : 'bg-muted text-foreground hover:bg-muted'
                         }`}
                       >
                         {selectedFamily?.id === fam.id ? 'Selected' : 'Select Family'}
@@ -722,13 +723,13 @@ export function StudentCreatePage() {
 
               {/* Selected Family Guardians Configuration */}
               {selectedFamily && (
-                <div className="p-4 bg-indigo-50/40 border border-indigo-200 rounded-xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-indigo-100 pb-2">
+                <div className="p-4 bg-primary/10/40 border border-primary/30 rounded-xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-primary/30 pb-2">
                     <div>
-                      <h4 className="font-bold text-sm text-indigo-900">
+                      <h4 className="font-bold text-sm text-primary">
                         Selected Family: {selectedFamily.primary_guardian_name}
                       </h4>
-                      <p className="text-xs text-indigo-700">
+                      <p className="text-xs text-primary">
                         Choose which existing guardians apply to this student and specify relationship types.
                       </p>
                     </div>
@@ -740,7 +741,7 @@ export function StudentCreatePage() {
                       return (
                         <div
                           key={g.id}
-                          className="p-3 bg-white border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
+                          className="p-3 bg-background border border-border rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
                         >
                           <div className="flex items-center gap-3">
                             <input
@@ -753,11 +754,11 @@ export function StudentCreatePage() {
                                   [g.id]: { ...state, selected: e.target.checked },
                                 }))
                               }
-                              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                              className="h-4 w-4 rounded border-border text-primary focus:ring-ring cursor-pointer"
                             />
                             <div>
                               <div className="flex items-center gap-2">
-                                <label htmlFor={`g_select_${g.id}`} className="font-bold text-slate-800 cursor-pointer">
+                                <label htmlFor={`g_select_${g.id}`} className="font-bold text-foreground cursor-pointer">
                                   {g.full_name}
                                 </label>
                                 {g.is_primary && (
@@ -766,15 +767,15 @@ export function StudentCreatePage() {
                                   </span>
                                 )}
                               </div>
-                              <span className="text-xs text-slate-500">Phone: {g.mobile_number}</span>
+                              <span className="text-xs text-muted-foreground">Phone: {g.mobile_number}</span>
                             </div>
                           </div>
 
                           {state.selected && (
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-medium text-slate-600">Relationship:</span>
-                              <select
-                                className="px-2.5 py-1 text-xs rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                              <span className="text-xs font-medium text-muted-foreground">Relationship:</span>
+                              <AppSelect
+                                className="px-2.5 py-1 text-xs rounded-lg border border-border bg-background focus:outline-hidden focus:ring-2 focus:ring-ring"
                                 value={state.relationship_type}
                                 onChange={(e) =>
                                   setSelectedGuardiansMap((prev) => ({
@@ -791,7 +792,7 @@ export function StudentCreatePage() {
                                 <option value="GRANDFATHER">Grandfather</option>
                                 <option value="GRANDMOTHER">Grandmother</option>
                                 <option value="OTHER">Other Relative</option>
-                              </select>
+                              </AppSelect>
                             </div>
                           )}
                         </div>
@@ -805,11 +806,11 @@ export function StudentCreatePage() {
         </div>
 
         {/* Section 4: Initial Academic Enrolment */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-5">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="text-base font-bold text-slate-900">4. Initial Academic Year Enrolment</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-base font-bold text-foreground">4. Initial Academic Year Enrolment</h2>
+              <p className="text-xs text-muted-foreground">
                 Directly place student into an academic class and section cohort upon registration.
               </p>
             </div>
@@ -817,10 +818,10 @@ export function StudentCreatePage() {
               <input
                 type="checkbox"
                 id="include_enrolment"
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="h-4 w-4 rounded border-border text-primary focus:ring-ring"
                 {...register('include_enrolment')}
               />
-              <label htmlFor="include_enrolment" className="text-sm font-semibold text-slate-700 cursor-pointer">
+              <label htmlFor="include_enrolment" className="text-sm font-semibold text-foreground cursor-pointer">
                 Enroll Now
               </label>
             </div>
@@ -830,11 +831,11 @@ export function StudentCreatePage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               {/* Year Select */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Academic Year *
                 </label>
-                <select
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                <AppSelect
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-hidden focus:ring-2 focus:ring-ring"
                   value={watchYearId}
                   onChange={handleYearChange}
                 >
@@ -844,20 +845,20 @@ export function StudentCreatePage() {
                       {y.name} {y.is_active ? '(Active)' : ''}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
                 {errors.academic_year && (
-                  <p className="mt-1 text-xs text-red-500">{errors.academic_year.message}</p>
+                  <p className="mt-1 text-xs text-destructive">{errors.academic_year.message}</p>
                 )}
               </div>
 
               {/* Class Select */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Class Grade Offering *
                 </label>
-                <select
+                <AppSelect
                   disabled={!watchYearId || academicClasses.length === 0}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-hidden focus:ring-2 focus:ring-ring disabled:opacity-50"
                   value={watchClassId}
                   onChange={handleClassChange}
                 >
@@ -867,20 +868,20 @@ export function StudentCreatePage() {
                       {c.class_grade_name}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
                 {errors.academic_class && (
-                  <p className="mt-1 text-xs text-red-500">{errors.academic_class.message}</p>
+                  <p className="mt-1 text-xs text-destructive">{errors.academic_class.message}</p>
                 )}
               </div>
 
               {/* Section Select */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Section Cohort *
                 </label>
-                <select
+                <AppSelect
                   disabled={!watchClassId || sections.length === 0}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-hidden focus:ring-2 focus:ring-ring disabled:opacity-50"
                   {...register('section')}
                 >
                   <option value="">-- Choose Section Cohort --</option>
@@ -889,9 +890,9 @@ export function StudentCreatePage() {
                       Section {s.name}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
                 {errors.section && (
-                  <p className="mt-1 text-xs text-red-500">{errors.section.message}</p>
+                  <p className="mt-1 text-xs text-destructive">{errors.section.message}</p>
                 )}
               </div>
             </div>
@@ -899,10 +900,10 @@ export function StudentCreatePage() {
         </div>
 
         {/* Submission Bar */}
-        <div className="flex items-center justify-end space-x-4 pt-4 border-t border-slate-200">
+        <div className="flex items-center justify-end space-x-4 pt-4 border-t border-border">
           <Link
             to="/students"
-            className="px-5 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition"
+            className="px-5 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground bg-background border border-border hover:bg-muted/50 rounded-xl transition"
           >
             Cancel
           </Link>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function AddEditBookModal({
   isOpen,
   onClose,
@@ -98,13 +99,13 @@ export default function AddEditBookModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-background rounded-xl max-w-2xl w-full p-6 shadow-xl border border-border max-h-[90vh] overflow-y-auto space-y-4">
         <div className="flex justify-between items-center">
-          <h3 className="text-base font-bold text-slate-900">
+          <h3 className="text-base font-bold text-foreground">
             {initialBook ? 'Edit Book Catalogue Entry' : 'Add New Book Title to Catalogue'}
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+          <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
 
         {error && (
@@ -115,112 +116,112 @@ export default function AddEditBookModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Book Title *</label>
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Book Title *</label>
             <input
               type="text"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="e.g. Fundamental Concepts of Physics"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-ring"
               required
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Subtitle</label>
+              <label className="block text-2xs font-bold text-foreground uppercase mb-1">Subtitle</label>
               <input
                 type="text"
                 value={formData.subtitle}
                 onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
                 placeholder="Optional subtitle..."
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
               />
             </div>
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">ISBN</label>
+              <label className="block text-2xs font-bold text-foreground uppercase mb-1">ISBN</label>
               <input
                 type="text"
                 value={formData.isbn}
                 onChange={(e) => setFormData({ ...formData, isbn: e.target.value })}
                 placeholder="e.g. 978-0-123456-47-2"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs font-mono"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Edition</label>
+              <label className="block text-2xs font-bold text-foreground uppercase mb-1">Edition</label>
               <input
                 type="text"
                 value={formData.edition}
                 onChange={(e) => setFormData({ ...formData, edition: e.target.value })}
                 placeholder="e.g. 3rd Edition"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
               />
             </div>
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Pub Year</label>
+              <label className="block text-2xs font-bold text-foreground uppercase mb-1">Pub Year</label>
               <input
                 type="number"
                 value={formData.publication_year}
                 onChange={(e) => setFormData({ ...formData, publication_year: e.target.value })}
                 placeholder="e.g. 2024"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs font-mono"
               />
             </div>
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Language</label>
+              <label className="block text-2xs font-bold text-foreground uppercase mb-1">Language</label>
               <input
                 type="text"
                 value={formData.language}
                 onChange={(e) => setFormData({ ...formData, language: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Category / Genre</label>
-              <select
+              <label className="block text-2xs font-bold text-foreground uppercase mb-1">Category / Genre</label>
+              <AppSelect
                 value={formData.category_id}
                 onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
               >
                 <option value="">Select Category...</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
             <div>
-              <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Publisher</label>
-              <select
+              <label className="block text-2xs font-bold text-foreground uppercase mb-1">Publisher</label>
+              <AppSelect
                 value={formData.publisher_id}
                 onChange={(e) => setFormData({ ...formData, publisher_id: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
               >
                 <option value="">Select Publisher...</option>
                 {publishers.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </select>
+              </AppSelect>
             </div>
           </div>
 
           {/* Authors Checkboxes */}
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Authors</label>
-            <div className="max-h-28 overflow-y-auto p-2 bg-slate-50 border border-slate-200 rounded-xl grid grid-cols-2 gap-2 text-xs">
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Authors</label>
+            <div className="max-h-28 overflow-y-auto p-2 bg-muted/50 border border-border rounded-xl grid grid-cols-2 gap-2 text-xs">
               {authors.map((a) => (
                 <label key={a.id} className="flex items-center space-x-2 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={formData.author_ids.includes(a.id)}
                     onChange={() => handleAuthorToggle(a.id)}
-                    className="rounded-sm text-indigo-600 h-3.5 w-3.5"
+                    className="rounded-sm text-primary h-3.5 w-3.5"
                   />
                   <span className="truncate">{a.name}</span>
                 </label>
@@ -229,22 +230,22 @@ export default function AddEditBookModal({
           </div>
 
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Cover Image (Optional)</label>
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Cover Image (Optional)</label>
             <input
               type="file"
               accept="image/*"
               onChange={(e) => setCoverFile(e.target.files[0] || null)}
-              className="w-full text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+              className="w-full text-xs text-muted-foreground file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15"
             />
           </div>
 
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Description / Synopsis</label>
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Description / Synopsis</label>
             <textarea
               rows={3}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
               placeholder="Book summary or notes..."
             />
           </div>
@@ -253,14 +254,14 @@ export default function AddEditBookModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
+              className="px-4 py-2 bg-muted hover:bg-muted text-foreground rounded-xl text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs disabled:opacity-50"
+              className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold shadow-xs disabled:opacity-50"
             >
               {isSubmitting ? 'Saving...' : initialBook ? 'Update Catalogue' : 'Save Book'}
             </button>

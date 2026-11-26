@@ -48,10 +48,10 @@ export default function TimetablesPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Timetable Management</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Timetable Management</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Weekly period-based class schedules, period structures, room allocations, and conflict verification.
           </p>
         </div>
@@ -61,9 +61,9 @@ export default function TimetablesPage() {
             <button
               type="button"
               onClick={() => setIsRoomsModalOpen(true)}
-              className="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-xs transition inline-flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-foreground bg-background border border-border hover:bg-muted/50 rounded-lg shadow-xs transition inline-flex items-center gap-2 cursor-pointer"
             >
-              <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
               Rooms & Labs
@@ -73,7 +73,7 @@ export default function TimetablesPage() {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex border-b border-slate-200 gap-6 overflow-x-auto">
+      <div className="flex border-b border-border gap-6 overflow-x-auto">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id
           return (
@@ -82,8 +82,8 @@ export default function TimetablesPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`pb-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 isActive
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >
               {tab.name}

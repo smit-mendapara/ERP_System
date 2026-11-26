@@ -118,22 +118,22 @@ export default function LeavesPage() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff Leave Management</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Staff Leave Management</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Manage leave applications, quota allocations, working day calculations, and attendance integration.
           </p>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
+        <div className="flex items-center rounded-xl bg-muted p-1 border border-border">
           {isSchoolAdmin && (
             <>
               <button
                 onClick={() => setActiveTab('pending')}
                 className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg transition ${
                   activeTab === 'pending'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-background text-primary shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 <span>Pending Approvals</span>
@@ -148,8 +148,8 @@ export default function LeavesPage() {
                 onClick={() => setActiveTab('all')}
                 className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
                   activeTab === 'all'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-background text-primary shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 All Applications
@@ -161,8 +161,8 @@ export default function LeavesPage() {
             onClick={() => setActiveTab('myleaves')}
             className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
               activeTab === 'myleaves'
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-background text-primary shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             My Leaves & Balances
@@ -173,8 +173,8 @@ export default function LeavesPage() {
               onClick={() => setActiveTab('types')}
               className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
                 activeTab === 'types'
-                  ? 'bg-white text-indigo-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-background text-primary shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               Classifications & Quotas
@@ -186,44 +186,44 @@ export default function LeavesPage() {
       {/* Admin KPI Metrics Bar */}
       {isSchoolAdmin && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+          <div className="bg-background p-4 rounded-xl border border-border shadow-xs">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
               Pending Review
             </span>
             <div className="text-2xl font-bold text-amber-600 mt-1">
               {metrics.pending_applications || 0}
             </div>
-            <span className="text-[11px] text-slate-400">Applications awaiting decision</span>
+            <span className="text-[11px] text-muted-foreground">Applications awaiting decision</span>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+          <div className="bg-background p-4 rounded-xl border border-border shadow-xs">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
               Cancellation Requests
             </span>
             <div className="text-2xl font-bold text-rose-600 mt-1">
               {metrics.cancel_requested_applications || 0}
             </div>
-            <span className="text-[11px] text-slate-400">Staff cancellation reviews</span>
+            <span className="text-[11px] text-muted-foreground">Staff cancellation reviews</span>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+          <div className="bg-background p-4 rounded-xl border border-border shadow-xs">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
               On Leave Today
             </span>
-            <div className="text-2xl font-bold text-indigo-600 mt-1">
+            <div className="text-2xl font-bold text-primary mt-1">
               {metrics.on_leave_today || 0}
             </div>
-            <span className="text-[11px] text-slate-400">Active approved leave today</span>
+            <span className="text-[11px] text-muted-foreground">Active approved leave today</span>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+          <div className="bg-background p-4 rounded-xl border border-border shadow-xs">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
               Approved This Month
             </span>
-            <div className="text-2xl font-bold text-emerald-600 mt-1">
+            <div className="text-2xl font-bold text-primary mt-1">
               {metrics.approved_this_month || 0}
             </div>
-            <span className="text-[11px] text-slate-400">Decided within calendar month</span>
+            <span className="text-[11px] text-muted-foreground">Decided within calendar month</span>
           </div>
         </div>
       )}

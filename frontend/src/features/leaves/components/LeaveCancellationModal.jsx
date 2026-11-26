@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import leavesApi from '../api/leavesApi'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Alert from '../../../components/ui/Alert'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Alert from '@/components/ui/AppAlert'
 
 export default function LeaveCancellationModal({
   isOpen,
@@ -68,7 +68,7 @@ export default function LeaveCancellationModal({
           </Alert>
         )}
 
-        <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
+        <div className="bg-muted/50 p-3 rounded-lg border border-border text-xs space-y-1">
           <div>
             Staff: <strong>{application.staff_name}</strong> ({application.staff_employee_id})
           </div>
@@ -85,16 +85,16 @@ export default function LeaveCancellationModal({
           <div className="space-y-3">
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 space-y-1">
               <strong>Staff Stated Reason for Cancellation:</strong>
-              <p className="text-slate-700 italic">"{application.cancellation_reason || 'No details provided.'}"</p>
+              <p className="text-foreground italic">"{application.cancellation_reason || 'No details provided.'}"</p>
             </div>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Approving cancellation will safely reverse the leave balance deduction and revert affected
               attendance records.
             </p>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
                 Admin Remarks (Optional)
               </label>
               <input
@@ -102,11 +102,11 @@ export default function LeaveCancellationModal({
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
                 placeholder="Reason or notes for decision..."
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+                className="w-full text-sm rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
               <Button variant="secondary" onClick={onClose} disabled={decideMutation.isPending}>
                 Cancel
               </Button>
@@ -130,14 +130,14 @@ export default function LeaveCancellationModal({
         ) : (
           // Staff Cancellation Request Flow
           <div className="space-y-3">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-muted-foreground">
               {application.status === 'PENDING'
                 ? 'Since this application is pending approval, it will be cancelled immediately.'
                 : 'Since this application is already approved, your request will be submitted to School Admin for review.'}
             </p>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
                 Reason for Cancellation *
               </label>
               <textarea
@@ -146,11 +146,11 @@ export default function LeaveCancellationModal({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Please state why you wish to cancel this leave application..."
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+                className="w-full text-sm rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
               <Button variant="secondary" onClick={onClose} disabled={requestMutation.isPending}>
                 Dismiss
               </Button>

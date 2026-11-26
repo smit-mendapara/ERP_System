@@ -57,17 +57,17 @@ import CrossModuleReportPage from '../features/reports/pages/CrossModuleReportPa
 function NotFoundPage() {
   return (
     <div className="py-16 text-center space-y-4">
-      <div className="h-16 w-16 bg-slate-100 text-slate-500 rounded-2xl mx-auto flex items-center justify-center font-bold text-xl border border-slate-200">
+      <div className="h-16 w-16 bg-muted text-muted-foreground rounded-2xl mx-auto flex items-center justify-center font-bold text-xl border border-border">
         404
       </div>
-      <h2 className="text-2xl font-bold text-slate-900">Page Not Found</h2>
-      <p className="text-sm text-slate-600 max-w-sm mx-auto">
+      <h2 className="text-2xl font-bold text-foreground">Page Not Found</h2>
+      <p className="text-sm text-muted-foreground max-w-sm mx-auto">
         The requested resource or management view does not exist or has moved.
       </p>
       <div>
         <Link
           to="/"
-          className="inline-block px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 shadow-xs transition"
+          className="inline-block px-4 py-2 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary/90 shadow-xs transition"
         >
           Return to Overview
         </Link>

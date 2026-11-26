@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import feesApi from '../api/feesApi'
 import { formatPaise, rupeesInputToPaise } from '../utils/money'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions, canAccountantActions }) {
   const queryClient = useQueryClient()
   const [actionPanel, setActionPanel] = useState('') // 'manual' | 'late_fee' | 'waiver' | 'concession' | 'cancel'
@@ -106,15 +107,15 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
   return (
     <Modal isOpen={Boolean(invoiceId)} onClose={onClose} title="Invoice Details" size="lg">
       {isLoading || !invoice ? (
-        <div className="p-8 text-center text-xs text-slate-500">Loading invoice...</div>
+        <div className="p-8 text-center text-xs text-muted-foreground">Loading invoice...</div>
       ) : (
         <div className="space-y-4 text-xs">
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+          <div className="bg-muted/50 p-4 rounded-xl border border-border flex items-center justify-between">
             <div>
-              <p className="font-bold text-sm text-slate-900">
+              <p className="font-bold text-sm text-foreground">
                 {invoice.student_name} ({invoice.admission_number})
               </p>
-              <p className="text-slate-500">
+              <p className="text-muted-foreground">
                 {invoice.class_name} • {invoice.academic_year_name} • Instalment #{invoice.instalment_sequence} (v{invoice.structure_version_number})
               </p>
             </div>
@@ -125,8 +126,8 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
 
           {error && <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg">{error}</div>}
 
-          <table className="w-full border border-slate-200 rounded-lg overflow-hidden">
-            <thead className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
+          <table className="w-full border border-border rounded-lg overflow-hidden">
+            <thead className="bg-muted/50 border-b border-border text-[11px] uppercase text-muted-foreground">
               <tr>
                 <th className="py-2 px-3 text-left">Fee Head</th>
                 <th className="py-2 px-3 text-right">Gross</th>
@@ -139,7 +140,7 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
                 <tr key={l.id}>
                   <td className="py-2 px-3 font-medium">{l.fee_head_name}</td>
                   <td className="py-2 px-3 text-right">{formatPaise(l.amount_paise)}</td>
-                  <td className="py-2 px-3 text-right text-emerald-700">-{formatPaise(l.concession_paise)}</td>
+                  <td className="py-2 px-3 text-right text-primary">-{formatPaise(l.concession_paise)}</td>
                   <td className="py-2 px-3 text-right font-semibold">{formatPaise(l.net_paise)}</td>
                 </tr>
               ))}
@@ -153,37 +154,37 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
               )}
               {invoice.concession_paise > 0 && (
                 <tr>
-                  <td className="py-2 px-3 font-medium text-emerald-700" colSpan={3}>Concession (Deducted from Total)</td>
-                  <td className="py-2 px-3 text-right font-semibold text-emerald-700">-{formatPaise(invoice.concession_paise)}</td>
+                  <td className="py-2 px-3 font-medium text-primary" colSpan={3}>Concession (Deducted from Total)</td>
+                  <td className="py-2 px-3 text-right font-semibold text-primary">-{formatPaise(invoice.concession_paise)}</td>
                 </tr>
               )}
             </tbody>
           </table>
 
-          <div className="grid grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+          <div className="grid grid-cols-4 gap-2 bg-muted/50 p-3 rounded-xl border border-border text-center">
             <div>
-              <span className="text-slate-400 block">Total</span>
-              <strong className="text-slate-900">{formatPaise(invoice.total_paise)}</strong>
+              <span className="text-muted-foreground block">Total</span>
+              <strong className="text-foreground">{formatPaise(invoice.total_paise)}</strong>
             </div>
             <div>
-              <span className="text-slate-400 block">Waived</span>
-              <strong className="text-indigo-700">{formatPaise(invoice.waived_paise)}</strong>
+              <span className="text-muted-foreground block">Waived</span>
+              <strong className="text-primary">{formatPaise(invoice.waived_paise)}</strong>
             </div>
             <div>
-              <span className="text-slate-400 block">Paid</span>
-              <strong className="text-emerald-700">{formatPaise(invoice.paid_paise)}</strong>
+              <span className="text-muted-foreground block">Paid</span>
+              <strong className="text-primary">{formatPaise(invoice.paid_paise)}</strong>
             </div>
             <div>
-              <span className="text-slate-400 block">Outstanding</span>
+              <span className="text-muted-foreground block">Outstanding</span>
               <strong className="text-rose-700">{formatPaise(invoice.outstanding_paise)}</strong>
             </div>
           </div>
 
           {invoice.payments?.length > 0 && (
             <div className="space-y-1.5">
-              <p className="font-bold text-slate-700 uppercase text-[11px]">Payments &amp; Receipts</p>
+              <p className="font-bold text-foreground uppercase text-[11px]">Payments &amp; Receipts</p>
               {invoice.payments.map((p) => (
-                <div key={p.id} className="flex items-center justify-between p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg">
+                <div key={p.id} className="flex items-center justify-between p-2.5 bg-primary/10 border border-primary/30 rounded-lg">
                   <span>
                     <strong>{p.receipt_number}</strong> • {p.method} • {formatPaise(p.amount_paise)}
                   </span>
@@ -191,7 +192,7 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
                     <button
                       type="button"
                       onClick={() => feesApi.downloadReceiptPdf(p.receipt_id, p.receipt_number)}
-                      className="font-semibold text-indigo-700 hover:underline cursor-pointer"
+                      className="font-semibold text-primary hover:underline cursor-pointer"
                     >
                       Download PDF ↓
                     </button>
@@ -202,7 +203,7 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
           )}
 
           {isPayable && (canAccountantActions || canAdminActions) && (
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
               {canAccountantActions && (
                 <>
                   <Button type="button" onClick={() => setActionPanel('manual')}>Record Full Payment</Button>
@@ -220,25 +221,25 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
           )}
 
           {actionPanel === 'manual' && (
-            <div className="p-4 bg-indigo-50/50 border border-indigo-200 rounded-xl space-y-3">
-              <p className="font-bold text-slate-900">Record Manual Full Payment (No Partial Payments)</p>
-              <p className="text-slate-600">
-                Exact Outstanding Amount: <strong className="text-indigo-700">{formatPaise(invoice.outstanding_paise)}</strong> (auto-derived; immutable).
+            <div className="p-4 bg-primary/10/50 border border-primary/30 rounded-xl space-y-3">
+              <p className="font-bold text-foreground">Record Manual Full Payment (No Partial Payments)</p>
+              <p className="text-muted-foreground">
+                Exact Outstanding Amount: <strong className="text-primary">{formatPaise(invoice.outstanding_paise)}</strong> (auto-derived; immutable).
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <select value={method} onChange={(e) => setMethod(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-lg bg-white">
+                <AppSelect value={method} onChange={(e) => setMethod(e.target.value)} className="px-3 py-2 border border-border rounded-lg bg-background">
                   <option value="CASH">Cash</option>
                   <option value="CHEQUE">Cheque</option>
                   <option value="UPI_OFFLINE">UPI (Offline)</option>
                   <option value="BANK_TRANSFER">Bank Transfer</option>
                   <option value="DD">Demand Draft</option>
-                </select>
+                </AppSelect>
                 <input
                   type="text"
                   placeholder="Reference / Cheque / UTR No."
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
-                  className="px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                  className="px-3 py-2 border border-border rounded-lg bg-background"
                 />
               </div>
               <input
@@ -246,7 +247,7 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
                 placeholder="Note (optional)"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 border border-border rounded-lg bg-background"
               />
               {!confirmManualOpen ? (
                 <Button type="button" onClick={() => setConfirmManualOpen(true)}>
@@ -269,39 +270,39 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
           )}
 
           {actionPanel === 'late_fee' && (
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-              <input type="text" placeholder="Late Fee Amount (₹)" value={amountRupees} onChange={(e) => setAmountRupees(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
-              <input type="text" placeholder="Note" value={note} onChange={(e) => setNote(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+            <div className="p-4 bg-muted/50 border border-border rounded-xl space-y-2">
+              <input type="text" placeholder="Late Fee Amount (₹)" value={amountRupees} onChange={(e) => setAmountRupees(e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg bg-background" />
+              <input type="text" placeholder="Note" value={note} onChange={(e) => setNote(e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg bg-background" />
               <Button type="button" onClick={() => lateFeeMutation.mutate()} disabled={lateFeeMutation.isPending}>Add Late Fee</Button>
             </div>
           )}
 
           {actionPanel === 'waiver' && (
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-              <input type="text" placeholder="Waiver Amount (₹)" value={amountRupees} onChange={(e) => setAmountRupees(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
-              <input type="text" placeholder="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+            <div className="p-4 bg-muted/50 border border-border rounded-xl space-y-2">
+              <input type="text" placeholder="Waiver Amount (₹)" value={amountRupees} onChange={(e) => setAmountRupees(e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg bg-background" />
+              <input type="text" placeholder="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg bg-background" />
               <Button type="button" onClick={() => waiverMutation.mutate()} disabled={waiverMutation.isPending}>Apply Waiver</Button>
             </div>
           )}
 
           {actionPanel === 'concession' && (
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-              <select value={concessionType} onChange={(e) => setConcessionType(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <div className="p-4 bg-muted/50 border border-border rounded-xl space-y-2">
+              <AppSelect value={concessionType} onChange={(e) => setConcessionType(e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg bg-background">
                 <option value="FIXED">Fixed Amount (₹)</option>
                 <option value="PERCENTAGE">Percentage (%)</option>
                 <option value="FULL_EXEMPTION">Full Exemption (100%)</option>
-              </select>
+              </AppSelect>
               {concessionType !== 'FULL_EXEMPTION' && (
-                <input type="text" placeholder={concessionType === 'FIXED' ? 'Amount (₹)' : 'Percent (e.g. 25)'} value={concessionValue} onChange={(e) => setConcessionValue(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+                <input type="text" placeholder={concessionType === 'FIXED' ? 'Amount (₹)' : 'Percent (e.g. 25)'} value={concessionValue} onChange={(e) => setConcessionValue(e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg bg-background" />
               )}
-              <input type="text" placeholder="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+              <input type="text" placeholder="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg bg-background" />
               <Button type="button" onClick={() => concessionMutation.mutate()} disabled={concessionMutation.isPending}>Apply Concession</Button>
             </div>
           )}
 
           {actionPanel === 'cancel' && (
             <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
-              <input type="text" placeholder="Cancellation Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+              <input type="text" placeholder="Cancellation Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full px-3 py-2 border border-border rounded-lg bg-background" />
               <Button type="button" onClick={() => cancelMutation.mutate()} disabled={cancelMutation.isPending}>Confirm Invoice Cancellation</Button>
             </div>
           )}

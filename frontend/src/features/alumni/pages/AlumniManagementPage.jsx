@@ -27,24 +27,24 @@ export default function AlumniManagementPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Alumni Management</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Alumni Management</h1>
             {isPrincipal && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                 Principal View (Read-Only)
               </span>
             )}
           </div>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Graduated cohort registers, single and bulk promotion workflows, and self-managed alumni portal.
           </p>
         </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-border">
         <nav className="flex space-x-6">
           {tabs.map((tab) => (
             <button
@@ -53,8 +53,8 @@ export default function AlumniManagementPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-1 text-sm font-semibold border-b-2 transition ${
                 activeTab === tab.id
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
               {tab.label}

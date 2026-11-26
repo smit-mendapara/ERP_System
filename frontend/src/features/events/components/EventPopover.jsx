@@ -12,7 +12,7 @@ export default function EventPopover({
   const isHoliday = item.source === 'holiday'
   const isCancelled = item.status === 'CANCELLED'
   const categoryStyle = isCancelled
-    ? { bg: 'bg-slate-100 text-slate-500 border-slate-300', dot: 'bg-slate-400', badge: 'bg-slate-100 text-slate-600' }
+    ? { bg: 'bg-muted text-muted-foreground border-border', dot: 'bg-slate-400', badge: 'bg-muted text-muted-foreground' }
     : CATEGORY_COLORS[item.category] || CATEGORY_COLORS.OTHER
 
   const sDate = new Date(item.start_at)
@@ -31,10 +31,10 @@ export default function EventPopover({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-      <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-sm w-full p-5 relative animate-in fade-in zoom-in-95 duration-100">
+      <div className="bg-background rounded-xl shadow-xl border border-border max-w-sm w-full p-5 relative animate-in fade-in zoom-in-95 duration-100">
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 text-slate-400 hover:text-slate-600 rounded-full h-7 w-7 flex items-center justify-center hover:bg-slate-100 transition-colors"
+          className="absolute top-3 right-3 text-muted-foreground hover:text-muted-foreground rounded-full h-7 w-7 flex items-center justify-center hover:bg-muted transition-colors"
         >
           ✕
         </button>
@@ -51,11 +51,11 @@ export default function EventPopover({
           )}
         </div>
 
-        <h3 className={`text-base font-bold mb-2 ${isCancelled ? 'line-through text-slate-500' : 'text-slate-900'}`}>
+        <h3 className={`text-base font-bold mb-2 ${isCancelled ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
           {item.title}
         </h3>
 
-        <div className="space-y-1 text-xs text-slate-600 mb-4 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+        <div className="space-y-1 text-xs text-muted-foreground mb-4 bg-muted/50 p-2.5 rounded-lg border border-border">
           <div className="flex items-center gap-2">
             <span>📅</span>
             <span>{dateStr}</span>
@@ -77,10 +77,10 @@ export default function EventPopover({
             Official School Holiday
           </div>
         ) : (
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-border">
             <button
               onClick={onClose}
-              className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 font-medium rounded-lg hover:bg-slate-100 transition-colors"
+              className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground font-medium rounded-lg hover:bg-muted transition-colors"
             >
               Close
             </button>
@@ -89,7 +89,7 @@ export default function EventPopover({
                 onClose()
                 onOpenDetails(item)
               }}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-xs transition-colors"
             >
               Open Details →
             </button>

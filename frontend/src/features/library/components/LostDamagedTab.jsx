@@ -1,5 +1,6 @@
 import React from 'react'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function LostDamagedTab({
   incidents = [],
   onOpenReportModal,
@@ -12,7 +13,7 @@ export default function LostDamagedTab({
   return (
     <div className="space-y-6">
       {/* Top Filter Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="bg-background p-4 rounded-xl border border-border shadow-xs flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="flex-1 flex flex-wrap gap-3 items-center w-full">
           <div className="relative min-w-[240px] flex-1">
             <input
@@ -20,22 +21,22 @@ export default function LostDamagedTab({
               placeholder="Search by book title, accession number, reason..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+              className="w-full pl-9 pr-4 py-2 bg-muted/50 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:bg-background transition"
             />
-            <svg className="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 text-muted-foreground absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
 
-          <select
+          <AppSelect
             value={incidentTypeFilter}
             onChange={(e) => setIncidentTypeFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="px-3 py-2 bg-muted/50 border border-border rounded-xl text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
           >
             <option value="">All Incidents</option>
             <option value="LOST">Lost Copies</option>
             <option value="DAMAGED">Damaged Copies</option>
-          </select>
+          </AppSelect>
         </div>
 
         <button
@@ -50,10 +51,10 @@ export default function LostDamagedTab({
       </div>
 
       {/* Incidents Table */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-background border border-border rounded-xl shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider font-semibold border-b border-slate-200">
+            <thead className="bg-muted/50 text-muted-foreground uppercase tracking-wider font-semibold border-b border-border">
               <tr>
                 <th className="py-3 px-4">Accession</th>
                 <th className="py-3 px-4">Book Title</th>
@@ -65,18 +66,18 @@ export default function LostDamagedTab({
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-800">
+            <tbody className="divide-y divide-slate-100 text-foreground">
               {incidents.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="py-8 text-center text-slate-400">
+                  <td colSpan="8" className="py-8 text-center text-muted-foreground">
                     No lost or damaged copy incidents recorded.
                   </td>
                 </tr>
               ) : (
                 incidents.map((inc) => (
-                  <tr key={inc.id} className="hover:bg-slate-50/50 transition">
-                    <td className="py-3 px-4 font-mono font-bold text-slate-700">{inc.accession_number}</td>
-                    <td className="py-3 px-4 font-medium text-slate-900 max-w-xs truncate">{inc.book_title}</td>
+                  <tr key={inc.id} className="hover:bg-muted/50 transition">
+                    <td className="py-3 px-4 font-mono font-bold text-foreground">{inc.accession_number}</td>
+                    <td className="py-3 px-4 font-medium text-foreground max-w-xs truncate">{inc.book_title}</td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded-full uppercase text-3xs font-bold ${
                         inc.incident_type === 'LOST' ? 'bg-rose-50 text-rose-700' : 'bg-orange-50 text-orange-700'
@@ -84,16 +85,16 @@ export default function LostDamagedTab({
                         {inc.incident_type}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-700 font-medium">{inc.responsible_borrower_name || '—'}</td>
-                    <td className="py-3 px-4 text-slate-600">{new Date(inc.reported_date).toLocaleDateString()}</td>
-                    <td className="py-3 px-4 text-slate-600 max-w-xs truncate">{inc.reason || '—'}</td>
+                    <td className="py-3 px-4 text-foreground font-medium">{inc.responsible_borrower_name || '—'}</td>
+                    <td className="py-3 px-4 text-muted-foreground">{new Date(inc.reported_date).toLocaleDateString()}</td>
+                    <td className="py-3 px-4 text-muted-foreground max-w-xs truncate">{inc.reason || '—'}</td>
                     <td className="py-3 px-4">
                       {inc.is_resolved ? (
-                        <span className="px-2 py-0.5 rounded-full text-3xs font-bold bg-emerald-50 text-emerald-700">
+                        <span className="px-2 py-0.5 rounded-full text-3xs font-bold bg-primary/10 text-primary">
                           Resolved ({inc.resolution_type})
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-3xs font-bold bg-red-50 text-red-700">
+                        <span className="px-2 py-0.5 rounded-full text-3xs font-bold bg-destructive/10 text-destructive">
                           Unresolved
                         </span>
                       )}
@@ -102,7 +103,7 @@ export default function LostDamagedTab({
                       {!inc.is_resolved && (
                         <button
                           onClick={() => onOpenResolveModal(inc)}
-                          className="px-2.5 py-1 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 rounded-lg text-2xs font-semibold transition"
+                          className="px-2.5 py-1 bg-muted hover:bg-primary/10 hover:text-primary text-foreground rounded-lg text-2xs font-semibold transition"
                         >
                           Resolve Incident
                         </button>

@@ -1,7 +1,8 @@
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
 import leavesApi from '../api/leavesApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function AllApplicationsTab({
   applications = [],
   isLoading = false,
@@ -45,11 +46,11 @@ export default function AllApplicationsTab({
   return (
     <div className="space-y-4">
       {/* Filters and Search Bar */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+      <div className="bg-background p-5 rounded-xl border border-border shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-800">Leave Applications Directory</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base font-semibold text-foreground">Leave Applications Directory</h3>
+            <p className="text-xs text-muted-foreground">
               Audit, filter, and review historical and active staff leave records.
             </p>
           </div>
@@ -63,10 +64,10 @@ export default function AllApplicationsTab({
         </div>
 
         {/* Filters Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-2 border-t border-border">
           {/* Search */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Search Staff / Reason
             </label>
             <input
@@ -74,19 +75,19 @@ export default function AllApplicationsTab({
               placeholder="Search..."
               value={filters.search}
               onChange={(e) => onFilterChange('search', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 focus:ring-2 focus:ring-ring"
             />
           </div>
 
           {/* Academic Year */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Academic Year
             </label>
-            <select
+            <AppSelect
               value={filters.academicYear}
               onChange={(e) => onFilterChange('academicYear', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">All Academic Years</option>
               {academicYears.map((y) => (
@@ -94,18 +95,18 @@ export default function AllApplicationsTab({
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* Month */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Month
             </label>
-            <select
+            <AppSelect
               value={filters.month || ''}
               onChange={(e) => onFilterChange('month', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">All Months</option>
               <option value="1">January</option>
@@ -120,18 +121,18 @@ export default function AllApplicationsTab({
               <option value="10">October</option>
               <option value="11">November</option>
               <option value="12">December</option>
-            </select>
+            </AppSelect>
           </div>
 
           {/* Leave Type */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Leave Classification
             </label>
-            <select
+            <AppSelect
               value={filters.leaveType}
               onChange={(e) => onFilterChange('leaveType', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">All Leave Types</option>
               {leaveTypes.map((lt) => (
@@ -139,18 +140,18 @@ export default function AllApplicationsTab({
                   {lt.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* Status */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
               Application Status
             </label>
-            <select
+            <AppSelect
               value={filters.status}
               onChange={(e) => onFilterChange('status', e.target.value)}
-              className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">All Statuses</option>
               <option value="PENDING">Pending</option>
@@ -158,7 +159,7 @@ export default function AllApplicationsTab({
               <option value="REJECTED">Rejected</option>
               <option value="CANCEL_REQUESTED">Cancellation Requested</option>
               <option value="CANCELLED">Cancelled</option>
-            </select>
+            </AppSelect>
           </div>
 
           {/* Reset Filters */}
@@ -180,9 +181,9 @@ export default function AllApplicationsTab({
         </div>
 
         {/* Counters */}
-        <div className="flex items-center gap-3 pt-2 text-xs text-slate-500">
+        <div className="flex items-center gap-3 pt-2 text-xs text-muted-foreground">
           <span>
-            Total: <strong className="text-slate-900">{totalCount}</strong>
+            Total: <strong className="text-foreground">{totalCount}</strong>
           </span>
           <span>•</span>
           <span>
@@ -190,7 +191,7 @@ export default function AllApplicationsTab({
           </span>
           <span>•</span>
           <span>
-            Approved: <strong className="text-emerald-700">{approvedCount}</strong>
+            Approved: <strong className="text-primary">{approvedCount}</strong>
           </span>
           <span>•</span>
           <span>
@@ -200,24 +201,24 @@ export default function AllApplicationsTab({
       </div>
 
       {/* Applications Directory Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-background rounded-xl border border-border shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="py-16 text-center text-slate-500">
-            <div className="inline-block animate-spin h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full mb-2"></div>
+          <div className="py-16 text-center text-muted-foreground">
+            <div className="inline-block animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mb-2"></div>
             <p className="text-sm">Loading applications directory...</p>
           </div>
         ) : applications.length === 0 ? (
-          <div className="py-16 text-center text-slate-500 space-y-2">
-            <svg className="w-12 h-12 mx-auto text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="py-16 text-center text-muted-foreground space-y-2">
+            <svg className="w-12 h-12 mx-auto text-muted-foreground/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            <p className="text-base font-medium text-slate-700">No applications found</p>
-            <p className="text-xs text-slate-400">Try adjusting your filters or search terms.</p>
+            <p className="text-base font-medium text-foreground">No applications found</p>
+            <p className="text-xs text-muted-foreground">Try adjusting your filters or search terms.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
                 <tr>
                   <th className="p-4">Staff Member</th>
                   <th className="p-4">Classification</th>
@@ -231,10 +232,10 @@ export default function AllApplicationsTab({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {applications.map((app) => (
-                  <tr key={app.id} className="hover:bg-slate-50/80 transition">
+                  <tr key={app.id} className="hover:bg-muted/50 transition">
                     <td className="p-4">
-                      <div className="font-semibold text-slate-900">{app.staff_name}</div>
-                      <div className="text-xs text-slate-400">
+                      <div className="font-semibold text-foreground">{app.staff_name}</div>
+                      <div className="text-xs text-muted-foreground">
                         {app.staff_employee_id} {app.department_name && `• ${app.department_name}`}
                       </div>
                     </td>
@@ -245,7 +246,7 @@ export default function AllApplicationsTab({
                       </Badge>
                     </td>
 
-                    <td className="p-4 text-xs font-medium text-slate-800 whitespace-nowrap">
+                    <td className="p-4 text-xs font-medium text-foreground whitespace-nowrap">
                       {app.start_date === app.end_date ? (
                         app.start_date
                       ) : (
@@ -254,17 +255,17 @@ export default function AllApplicationsTab({
                         </span>
                       )}
                       {app.is_half_day && (
-                        <span className="text-[10px] text-indigo-600 block">
+                        <span className="text-[10px] text-primary block">
                           ({app.half_day_period === 'FIRST_HALF' ? 'Morning Half' : 'Afternoon Half'})
                         </span>
                       )}
                     </td>
 
-                    <td className="p-4 text-center font-bold text-indigo-700 text-xs">
+                    <td className="p-4 text-center font-bold text-primary text-xs">
                       {app.applied_days}
                     </td>
 
-                    <td className="p-4 text-xs text-slate-600 max-w-xs">
+                    <td className="p-4 text-xs text-muted-foreground max-w-xs">
                       <p className="truncate" title={app.reason}>
                         {app.reason}
                       </p>
@@ -276,7 +277,7 @@ export default function AllApplicationsTab({
                       </Badge>
                     </td>
 
-                    <td className="p-4 text-xs text-slate-500 whitespace-nowrap">
+                    <td className="p-4 text-xs text-muted-foreground whitespace-nowrap">
                       {new Date(app.submitted_at).toLocaleDateString()}
                     </td>
 

@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import leavesApi from '../api/leavesApi'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Alert from '../../../components/ui/Alert'
-import Badge from '../../../components/ui/Badge'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Alert from '@/components/ui/AppAlert'
+import Badge from '@/components/ui/AppBadge'
 
 export default function LeaveApprovalModal({
   isOpen,
@@ -76,18 +76,18 @@ export default function LeaveApprovalModal({
         )}
 
         {/* Application Summary Card */}
-        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
+        <div className="bg-muted/50 p-4 rounded-xl border border-border text-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-slate-800 text-sm">{application.staff_name}</span>
+            <span className="font-bold text-foreground text-sm">{application.staff_name}</span>
             <Badge variant="primary">{application.leave_type_name}</Badge>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-slate-600">
+          <div className="grid grid-cols-2 gap-2 text-muted-foreground">
             <div>
-              Employee ID: <strong className="text-slate-900">{application.staff_employee_id}</strong>
+              Employee ID: <strong className="text-foreground">{application.staff_employee_id}</strong>
             </div>
             <div>
-              Duration: <strong className="text-indigo-700">{application.applied_days} day(s)</strong>
+              Duration: <strong className="text-primary">{application.applied_days} day(s)</strong>
               {application.is_half_day && ' (Half Day)'}
             </div>
             <div>
@@ -98,7 +98,7 @@ export default function LeaveApprovalModal({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-200 text-slate-700">
+          <div className="pt-2 border-t border-border text-foreground">
             <strong>Reason:</strong> {application.reason}
           </div>
 
@@ -114,7 +114,7 @@ export default function LeaveApprovalModal({
                 href={leavesApi.getDocumentDownloadUrl(application.id)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-800 font-semibold"
+                className="inline-flex items-center gap-1.5 text-primary hover:text-primary font-semibold"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -127,7 +127,7 @@ export default function LeaveApprovalModal({
 
         {/* Attendance Conflicts Notice */}
         {isConflictsLoading ? (
-          <div className="p-3 text-center text-xs text-slate-500">
+          <div className="p-3 text-center text-xs text-muted-foreground">
             Checking attendance records for affected dates...
           </div>
         ) : hasConflicts ? (
@@ -142,7 +142,7 @@ export default function LeaveApprovalModal({
               Staff attendance has already been recorded for one or more dates in this leave period.
               Approving will update their status to <strong>On Leave</strong> and record an official audit correction.
             </p>
-            <div className="max-h-28 overflow-y-auto border border-amber-200 rounded bg-white p-2 text-[11px] space-y-1">
+            <div className="max-h-28 overflow-y-auto border border-amber-200 rounded bg-background p-2 text-[11px] space-y-1">
               {conflictsData.conflicts.map((c, i) => (
                 <div key={i} className="flex items-center justify-between">
                   <span>{c.date}</span>
@@ -156,7 +156,7 @@ export default function LeaveApprovalModal({
                 type="checkbox"
                 checked={confirmConflicts}
                 onChange={(e) => setConfirmConflicts(e.target.checked)}
-                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded text-primary focus:ring-ring"
               />
               <span>I authorize updating these dates to 'On Leave' with audit corrections.</span>
             </label>
@@ -165,7 +165,7 @@ export default function LeaveApprovalModal({
 
         {/* Remarks Input */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
             Approval Remarks / Notes (Optional)
           </label>
           <input
@@ -173,12 +173,12 @@ export default function LeaveApprovalModal({
             value={remarks}
             onChange={(e) => setRemarks(e.target.value)}
             placeholder="e.g., Authorized as per staff handbook..."
-            className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-sm rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
           />
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
           <Button variant="secondary" onClick={onClose} disabled={mutation.isPending}>
             Cancel
           </Button>

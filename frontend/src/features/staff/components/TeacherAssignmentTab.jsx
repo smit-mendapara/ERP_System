@@ -2,10 +2,11 @@ import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
 import { academicsApi } from '../../academics/api/academicsApi'
-import Button from '../../../components/ui/Button'
-import Modal from '../../../components/ui/Modal'
-import Alert from '../../../components/ui/Alert'
+import Button from '@/components/ui/AppButton'
+import Modal from '@/components/ui/AppModal'
+import Alert from '@/components/ui/AppAlert'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function TeacherAssignmentTab() {
   const queryClient = useQueryClient()
   const [assignmentType, setAssignmentType] = useState('class_teacher') // 'class_teacher' or 'subject_teacher'
@@ -183,23 +184,23 @@ export default function TeacherAssignmentTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Academic Teacher Assignments</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-bold text-foreground">Academic Teacher Assignments</h2>
+          <p className="text-sm text-muted-foreground">
             Allocate Section Class Teachers and Subject Educators isolated by Academic Year.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <select
+          <AppSelect
             value={activeYearId}
             onChange={(e) => setSelectedYearId(e.target.value)}
-            className="text-xs font-semibold rounded-lg border border-slate-300 bg-white py-2 px-3 text-slate-700 shadow-xs"
+            className="text-xs font-semibold rounded-lg border border-border bg-background py-2 px-3 text-foreground shadow-xs"
           >
             {academicYears.map((y) => (
               <option key={y.id} value={y.id}>
                 {y.name} {y.is_active ? '(Active Session)' : ''}
               </option>
             ))}
-          </select>
+          </AppSelect>
 
           {assignmentType === 'class_teacher' ? (
             <Button
@@ -228,13 +229,13 @@ export default function TeacherAssignmentTab() {
       {message.text && <Alert variant={message.type}>{message.text}</Alert>}
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-4">
+      <div className="flex border-b border-border gap-4">
         <button
           onClick={() => setAssignmentType('class_teacher')}
           className={`py-2 px-1 text-sm font-semibold border-b-2 cursor-pointer ${
             assignmentType === 'class_teacher'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           Class Teachers ({classTeacherAssignments.length})
@@ -243,8 +244,8 @@ export default function TeacherAssignmentTab() {
           onClick={() => setAssignmentType('subject_teacher')}
           className={`py-2 px-1 text-sm font-semibold border-b-2 cursor-pointer ${
             assignmentType === 'subject_teacher'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           Subject Teachers ({subjectTeacherAssignments.length})
@@ -252,14 +253,14 @@ export default function TeacherAssignmentTab() {
       </div>
 
       {/* Filter bar */}
-      <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-wrap gap-3 items-center text-xs">
-        <span className="font-semibold text-slate-600 uppercase">Filters:</span>
+      <div className="bg-muted/50 p-3 rounded-lg border border-border flex flex-wrap gap-3 items-center text-xs">
+        <span className="font-semibold text-muted-foreground uppercase">Filters:</span>
 
         {assignmentType === 'subject_teacher' && (
-          <select
+          <AppSelect
             value={filterClassId}
             onChange={(e) => setFilterClassId(e.target.value)}
-            className="bg-white border border-slate-300 rounded-md px-2.5 py-1.5"
+            className="bg-background border border-border rounded-md px-2.5 py-1.5"
           >
             <option value="">All Classes</option>
             {academicClasses.map((c) => (
@@ -267,13 +268,13 @@ export default function TeacherAssignmentTab() {
                 {c.class_grade_name || c.class_grade?.name || 'Class'}
               </option>
             ))}
-          </select>
+          </AppSelect>
         )}
 
-        <select
+        <AppSelect
           value={filterTeacherId}
           onChange={(e) => setFilterTeacherId(e.target.value)}
-          className="bg-white border border-slate-300 rounded-md px-2.5 py-1.5"
+          className="bg-background border border-border rounded-md px-2.5 py-1.5"
         >
           <option value="">All Teachers</option>
           {teachingStaff.map((t) => (
@@ -281,7 +282,7 @@ export default function TeacherAssignmentTab() {
               {t.full_name} ({t.employee_id})
             </option>
           ))}
-        </select>
+        </AppSelect>
 
         {(filterClassId || filterTeacherId) && (
           <button
@@ -289,7 +290,7 @@ export default function TeacherAssignmentTab() {
               setFilterClassId('')
               setFilterTeacherId('')
             }}
-            className="text-indigo-600 hover:underline cursor-pointer"
+            className="text-primary hover:underline cursor-pointer"
           >
             Reset Filters
           </button>
@@ -298,9 +299,9 @@ export default function TeacherAssignmentTab() {
 
       {/* Content */}
       {assignmentType === 'class_teacher' ? (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-          <table className="w-full text-left text-sm text-slate-700">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+        <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
+          <table className="w-full text-left text-sm text-foreground">
+            <thead className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase">
               <tr>
                 <th className="px-5 py-3">Class & Grade</th>
                 <th className="px-5 py-3">Section</th>
@@ -312,29 +313,29 @@ export default function TeacherAssignmentTab() {
             <tbody className="divide-y divide-slate-100">
               {ctLoading ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-slate-400">Loading assignments...</td>
+                  <td colSpan={5} className="text-center py-8 text-muted-foreground">Loading assignments...</td>
                 </tr>
               ) : classTeacherAssignments.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-slate-400">
+                  <td colSpan={5} className="text-center py-8 text-muted-foreground">
                     No class teacher assignments found for this academic session.
                   </td>
                 </tr>
               ) : (
                 classTeacherAssignments.map((cta) => (
-                  <tr key={cta.id} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-3.5 font-semibold text-slate-900">{cta.class_name}</td>
+                  <tr key={cta.id} className="hover:bg-muted/50">
+                    <td className="px-5 py-3.5 font-semibold text-foreground">{cta.class_name}</td>
                     <td className="px-5 py-3.5 font-medium">
-                      <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded text-xs font-semibold">
+                      <span className="px-2 py-0.5 bg-muted border border-border rounded text-xs font-semibold">
                         Section {cta.section_name}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 font-semibold text-indigo-900">{cta.teacher_name}</td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600">{cta.teacher_employee_id}</td>
+                    <td className="px-5 py-3.5 font-semibold text-primary">{cta.teacher_name}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">{cta.teacher_employee_id}</td>
                     <td className="px-5 py-3.5 text-right">
                       <button
                         onClick={() => removeClassTeacherMutation.mutate(cta.id)}
-                        className="text-red-600 hover:text-red-800 text-xs font-semibold cursor-pointer"
+                        className="text-destructive hover:text-red-800 text-xs font-semibold cursor-pointer"
                       >
                         Unassign
                       </button>
@@ -346,9 +347,9 @@ export default function TeacherAssignmentTab() {
           </table>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-          <table className="w-full text-left text-sm text-slate-700">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+        <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
+          <table className="w-full text-left text-sm text-foreground">
+            <thead className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase">
               <tr>
                 <th className="px-5 py-3">Class & Grade</th>
                 <th className="px-5 py-3">Section</th>
@@ -361,32 +362,32 @@ export default function TeacherAssignmentTab() {
             <tbody className="divide-y divide-slate-100">
               {stLoading ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-slate-400">Loading assignments...</td>
+                  <td colSpan={6} className="text-center py-8 text-muted-foreground">Loading assignments...</td>
                 </tr>
               ) : subjectTeacherAssignments.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-slate-400">
+                  <td colSpan={6} className="text-center py-8 text-muted-foreground">
                     No subject teacher assignments found for this academic session.
                   </td>
                 </tr>
               ) : (
                 subjectTeacherAssignments.map((sta) => (
-                  <tr key={sta.id} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-3.5 font-semibold text-slate-900">{sta.class_name}</td>
+                  <tr key={sta.id} className="hover:bg-muted/50">
+                    <td className="px-5 py-3.5 font-semibold text-foreground">{sta.class_name}</td>
                     <td className="px-5 py-3.5 font-medium">
-                      <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded text-xs font-semibold">
+                      <span className="px-2 py-0.5 bg-muted border border-border rounded text-xs font-semibold">
                         Section {sta.section_name}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 font-medium text-slate-800">
-                      {sta.subject_name} <span className="font-mono text-xs text-slate-400">({sta.subject_code})</span>
+                    <td className="px-5 py-3.5 font-medium text-foreground">
+                      {sta.subject_name} <span className="font-mono text-xs text-muted-foreground">({sta.subject_code})</span>
                     </td>
-                    <td className="px-5 py-3.5 font-semibold text-indigo-900">{sta.teacher_name}</td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600">{sta.teacher_employee_id}</td>
+                    <td className="px-5 py-3.5 font-semibold text-primary">{sta.teacher_name}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">{sta.teacher_employee_id}</td>
                     <td className="px-5 py-3.5 text-right">
                       <button
                         onClick={() => removeSubjectTeacherMutation.mutate(sta.id)}
-                        className="text-red-600 hover:text-red-800 text-xs font-semibold cursor-pointer"
+                        className="text-destructive hover:text-red-800 text-xs font-semibold cursor-pointer"
                       >
                         Unassign
                       </button>
@@ -413,11 +414,11 @@ export default function TeacherAssignmentTab() {
           className="space-y-4"
         >
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Target Section</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Target Section</label>
+            <AppSelect
               value={classTeacherForm.section}
               onChange={(e) => setClassTeacherForm({ ...classTeacherForm, section: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               required
             >
               <option value="">— Select Section —</option>
@@ -426,15 +427,15 @@ export default function TeacherAssignmentTab() {
                   {s.className} - Section {s.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Teaching Staff Member</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Teaching Staff Member</label>
+            <AppSelect
               value={classTeacherForm.teacher}
               onChange={(e) => setClassTeacherForm({ ...classTeacherForm, teacher: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               required
             >
               <option value="">— Select Teacher —</option>
@@ -443,14 +444,14 @@ export default function TeacherAssignmentTab() {
                   {t.full_name} ({t.employee_id}) - {t.category_name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div className="bg-amber-50 p-3 rounded-lg border border-amber-200 text-xs text-amber-800">
             Note: At most one Class Teacher is allowed per section per academic year. Assigning a new teacher will reallocate the section.
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setClassModalOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={assignClassTeacherMutation.isPending}>
               {assignClassTeacherMutation.isPending ? 'Assigning...' : 'Confirm Assignment'}
@@ -473,8 +474,8 @@ export default function TeacherAssignmentTab() {
           className="space-y-4"
         >
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Academic Class</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Academic Class</label>
+            <AppSelect
               value={subjectTeacherForm.academic_class}
               onChange={(e) =>
                 setSubjectTeacherForm({
@@ -484,7 +485,7 @@ export default function TeacherAssignmentTab() {
                   subject: '',
                 })
               }
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               required
             >
               <option value="">— Select Class —</option>
@@ -493,15 +494,15 @@ export default function TeacherAssignmentTab() {
                   {c.class_grade_name || c.class_grade?.name || 'Class'}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Class Section</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Class Section</label>
+            <AppSelect
               value={subjectTeacherForm.section}
               onChange={(e) => setSubjectTeacherForm({ ...subjectTeacherForm, section: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               disabled={!subjectTeacherForm.academic_class}
               required
             >
@@ -511,15 +512,15 @@ export default function TeacherAssignmentTab() {
                   Section {s.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Offered Subject</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Offered Subject</label>
+            <AppSelect
               value={subjectTeacherForm.subject}
               onChange={(e) => setSubjectTeacherForm({ ...subjectTeacherForm, subject: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               disabled={!subjectTeacherForm.academic_class || modalClassSubjectsLoading}
               required
             >
@@ -537,15 +538,15 @@ export default function TeacherAssignmentTab() {
                   {cs.subject_name} ({cs.subject_code}) - {cs.subject_type_display || cs.subject_type}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Teaching Staff Member</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Teaching Staff Member</label>
+            <AppSelect
               value={subjectTeacherForm.teacher}
               onChange={(e) => setSubjectTeacherForm({ ...subjectTeacherForm, teacher: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background"
               required
             >
               <option value="">— Select Teacher —</option>
@@ -554,10 +555,10 @@ export default function TeacherAssignmentTab() {
                   {t.full_name} ({t.employee_id}) - {t.category_name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setSubjectModalOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={assignSubjectTeacherMutation.isPending}>
               {assignSubjectTeacherMutation.isPending ? 'Assigning...' : 'Confirm Assignment'}

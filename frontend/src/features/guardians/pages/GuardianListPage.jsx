@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import guardiansApi from '../api/guardiansApi'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 
 export function GuardianListPage() {
   const queryClient = useQueryClient()
@@ -119,8 +119,8 @@ export function GuardianListPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Guardian & Family Management</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Guardian & Family Management</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Family directory organizing guardians, enrolled children, and student-guardian relationships.
           </p>
         </div>
@@ -130,7 +130,7 @@ export function GuardianListPage() {
             resetForm()
             setIsCreateModalOpen(true)
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-xs transition cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-xl text-sm font-semibold shadow-xs transition cursor-pointer self-start sm:self-auto"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -146,17 +146,17 @@ export function GuardianListPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+      <div className="bg-background p-4 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         <div className="relative flex-1 max-w-md">
           <input
             type="text"
-            className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full pl-9 pr-4 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary"
             placeholder="Search by primary guardian, guardian name, mobile, or label..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <svg
-            className="w-4 h-4 text-slate-400 absolute left-3 top-3"
+            className="w-4 h-4 text-muted-foreground absolute left-3 top-3"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -176,8 +176,8 @@ export function GuardianListPage() {
               onClick={() => setStatusFilter(pill.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
                 statusFilter === pill.id
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'bg-muted text-muted-foreground hover:bg-muted'
               }`}
             >
               {pill.label}
@@ -188,37 +188,37 @@ export function GuardianListPage() {
 
       {/* Family Directory Table */}
       {isLoading ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500 text-sm">
+        <div className="bg-background rounded-2xl border border-border p-12 text-center text-muted-foreground text-sm">
           Loading family directory...
         </div>
       ) : isError ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-rose-500 text-sm">
+        <div className="bg-background rounded-2xl border border-border p-12 text-center text-rose-500 text-sm">
           Failed to load families directory. {error?.response?.data?.detail || ''}
         </div>
       ) : families.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-          <svg className="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="bg-background rounded-2xl border border-dashed border-border p-12 text-center">
+          <svg className="w-12 h-12 mx-auto text-muted-foreground/70 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <h3 className="text-base font-semibold text-slate-800">No Family Records Found</h3>
-          <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+          <h3 className="text-base font-semibold text-foreground">No Family Records Found</h3>
+          <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
             {search ? 'Try clearing or modifying your search query.' : 'Get started by registering a family or admitting a student.'}
           </p>
           {!search && (
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition cursor-pointer"
+              className="mt-4 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold transition cursor-pointer"
             >
               + Register First Family
             </button>
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-background rounded-2xl border border-border shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <tr className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   <th className="py-3.5 px-6">Family & Primary Guardian</th>
                   <th className="py-3.5 px-6">Primary Contact</th>
                   <th className="py-3.5 px-6">Other Guardians</th>
@@ -229,21 +229,21 @@ export function GuardianListPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {families.map((fam) => (
-                  <tr key={fam.id} className="hover:bg-slate-50/60 transition">
+                  <tr key={fam.id} className="hover:bg-muted/50 transition">
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0 border border-indigo-100">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0 border border-primary/30">
                           {fam.display_name?.charAt(0).toUpperCase() || 'F'}
                         </div>
                         <div>
                           <Link
                             to={`/guardians/${fam.id}`}
-                            className="font-bold text-slate-900 hover:text-indigo-600 transition"
+                            className="font-bold text-foreground hover:text-primary transition"
                           >
                             {fam.display_name}
                           </Link>
                           {fam.family_label && (
-                            <p className="text-xs text-slate-500 mt-0.5">
+                            <p className="text-xs text-muted-foreground mt-0.5">
                               Label: {fam.family_label}
                             </p>
                           )}
@@ -251,43 +251,43 @@ export function GuardianListPage() {
                       </div>
                     </td>
 
-                    <td className="py-4 px-6 text-xs text-slate-600">
-                      <div className="font-semibold text-slate-800">{fam.primary_guardian_mobile || '—'}</div>
+                    <td className="py-4 px-6 text-xs text-muted-foreground">
+                      <div className="font-semibold text-foreground">{fam.primary_guardian_mobile || '—'}</div>
                       {fam.primary_guardian_email && (
-                        <div className="text-slate-500 mt-0.5">{fam.primary_guardian_email}</div>
+                        <div className="text-muted-foreground mt-0.5">{fam.primary_guardian_email}</div>
                       )}
                     </td>
 
-                    <td className="py-4 px-6 text-xs text-slate-700">
+                    <td className="py-4 px-6 text-xs text-foreground">
                       {fam.other_guardian_names && fam.other_guardian_names.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
                           {fam.other_guardian_names.map((name, i) => (
                             <span
                               key={i}
-                              className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs"
+                              className="px-2 py-0.5 rounded-full bg-muted text-foreground text-xs"
                             >
                               {name}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-slate-400">None</span>
+                        <span className="text-muted-foreground">None</span>
                       )}
                     </td>
 
                     <td className="py-4 px-6 text-center">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/30">
                         {fam.children_count || 0} {fam.children_count === 1 ? 'Child' : 'Children'}
                       </span>
                     </td>
 
                     <td className="py-4 px-6">
                       {fam.is_active ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary">
                           Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground">
                           Inactive
                         </span>
                       )}
@@ -297,7 +297,7 @@ export function GuardianListPage() {
                       <div className="flex items-center justify-end gap-2 text-xs font-medium">
                         <Link
                           to={`/guardians/${fam.id}`}
-                          className="px-2.5 py-1 text-indigo-600 hover:bg-indigo-50 rounded-lg transition"
+                          className="px-2.5 py-1 text-primary hover:bg-primary/10 rounded-lg transition"
                         >
                           View Dossier
                         </Link>
@@ -307,7 +307,7 @@ export function GuardianListPage() {
                           className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
                             fam.is_active
                               ? 'text-rose-600 hover:bg-rose-50'
-                              : 'text-emerald-600 hover:bg-emerald-50'
+                              : 'text-primary hover:bg-primary/10'
                           }`}
                         >
                           {fam.is_active ? 'Deactivate' : 'Activate'}
@@ -337,35 +337,35 @@ export function GuardianListPage() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Family Label (Optional)
             </label>
             <input
               type="text"
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
               placeholder="e.g. Agrawal Household, Mehta Family"
               value={familyLabel}
               onChange={(e) => setFamilyLabel(e.target.value)}
             />
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-muted-foreground mt-1">
               Internal reference label. Main directory title is the Primary Guardian's full name.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-slate-100">
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+          <div className="pt-2 border-t border-border">
+            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">
               Primary Guardian Profile
             </h4>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                   placeholder="e.g. Rajesh Kumar Sharma"
                   value={primaryName}
                   onChange={(e) => setPrimaryName(e.target.value)}
@@ -374,25 +374,25 @@ export function GuardianListPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-foreground mb-1">
                     Mobile Number <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="tel"
                     required
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                     placeholder="10-digit number"
                     value={primaryMobile}
                     onChange={(e) => setPrimaryMobile(e.target.value)}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-foreground mb-1">
                     Email
                   </label>
                   <input
                     type="email"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                     placeholder="name@example.com"
                     value={primaryEmail}
                     onChange={(e) => setPrimaryEmail(e.target.value)}
@@ -401,12 +401,12 @@ export function GuardianListPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Occupation
                 </label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                   placeholder="e.g. Software Engineer, Business Owner"
                   value={primaryOccupation}
                   onChange={(e) => setPrimaryOccupation(e.target.value)}
@@ -414,12 +414,12 @@ export function GuardianListPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Residential Address
                 </label>
                 <textarea
                   rows={2}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                   placeholder="Street, City, Pin Code"
                   value={primaryAddress}
                   onChange={(e) => setPrimaryAddress(e.target.value)}
@@ -428,18 +428,18 @@ export function GuardianListPage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(false)}
-              className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-border rounded-xl text-xs font-medium text-foreground hover:bg-muted/50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={createFamilyMutation.isPending}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
+              className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
             >
               {createFamilyMutation.isPending ? 'Registering...' : 'Register Family'}
             </button>

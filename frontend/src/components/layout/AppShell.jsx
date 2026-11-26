@@ -2,8 +2,9 @@ import { useState, useRef } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/context/AuthContext'
 import { useChild } from '../../features/auth/context/ChildContext'
-import Badge from '../ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 
+import AppSelect from '@/components/ui/AppSelect'
 export function AppShell() {
   const { user, roles, logout } = useAuth()
   const { portalChildren, selectedChildId, setSelectedChildId } = useChild()
@@ -460,33 +461,33 @@ export function AppShell() {
   const userInitial = displayName.charAt(0).toUpperCase()
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex bg-muted/50 text-foreground">
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 transform transition-transform duration-200 ease-in-out lg:hidden flex flex-col ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-background border-r border-border transform transition-transform duration-200 ease-in-out lg:hidden flex flex-col ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Mobile Drawer Header */}
-        <div className="h-16 shrink-0 flex items-center justify-between px-6 border-b border-slate-200">
+        <div className="h-16 shrink-0 flex items-center justify-between px-6 border-b border-border">
           <div className="flex items-center space-x-3">
-            <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+            <div className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold">
               ERP
             </div>
-            <span className="font-bold text-slate-900 tracking-tight text-lg">School ERP</span>
+            <span className="font-bold text-foreground tracking-tight text-lg">School ERP</span>
           </div>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="text-slate-400 hover:text-slate-600 p-1"
+            className="text-muted-foreground hover:text-muted-foreground p-1"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -506,8 +507,8 @@ export function AppShell() {
                 className={({ isActive }) =>
                   `flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-2xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-primary/10 text-primary font-semibold shadow-2xs'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`
                 }
               >
@@ -519,14 +520,14 @@ export function AppShell() {
         </div>
 
         {/* User Card in Mobile Drawer */}
-        <div className="shrink-0 p-4 border-t border-slate-200 bg-slate-50/50">
+        <div className="shrink-0 p-4 border-t border-border bg-muted/50">
           <div className="flex items-center space-x-3 mb-3">
-            <div className="h-10 w-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+            <div className="h-10 w-10 rounded-full bg-primary text-white font-bold flex items-center justify-center text-sm shadow-xs">
               {userInitial}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-900 truncate">{displayName}</p>
-              <p className="text-xs text-slate-500 truncate">@{user?.username}</p>
+              <p className="text-sm font-semibold text-foreground truncate">{displayName}</p>
+              <p className="text-xs text-muted-foreground truncate">@{user?.username}</p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-2">
@@ -534,7 +535,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={handleLogout}
-              className="text-xs font-medium text-red-600 hover:text-red-700 p-1 flex items-center"
+              className="text-xs font-medium text-destructive hover:text-destructive p-1 flex items-center"
             >
               Sign out
             </button>
@@ -543,20 +544,20 @@ export function AppShell() {
       </div>
 
       {/* Persistent Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-slate-200 sticky top-0 h-screen z-30">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-background border-r border-border sticky top-0 h-screen z-30">
         {/* Sidebar Header */}
         <div
           onWheel={(e) => {
             if (desktopNavRef.current) desktopNavRef.current.scrollTop += e.deltaY
           }}
-          className="h-16 shrink-0 flex items-center px-6 border-b border-slate-200 space-x-3"
+          className="h-16 shrink-0 flex items-center px-6 border-b border-border space-x-3"
         >
-          <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-xs">
+          <div className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold shadow-xs">
             ERP
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-slate-900 tracking-tight text-base leading-none">School ERP</span>
-            <span className="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-1">Administration</span>
+            <span className="font-bold text-foreground tracking-tight text-base leading-none">School ERP</span>
+            <span className="text-[10px] text-muted-foreground font-medium tracking-wide uppercase mt-1">Administration</span>
           </div>
         </div>
 
@@ -565,7 +566,7 @@ export function AppShell() {
           ref={desktopNavRef}
           className="flex-1 min-h-0 overflow-y-auto p-4 custom-scrollbar"
         >
-          <p className="px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase mb-2">
+          <p className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase mb-2">
             Management
           </p>
           <nav className="space-y-1">
@@ -577,8 +578,8 @@ export function AppShell() {
                 className={({ isActive }) =>
                   `flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-2xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-primary/10 text-primary font-semibold shadow-2xs'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`
                 }
               >
@@ -594,25 +595,25 @@ export function AppShell() {
           onWheel={(e) => {
             if (desktopNavRef.current) desktopNavRef.current.scrollTop += e.deltaY
           }}
-          className="shrink-0 p-3.5 border border-slate-200 bg-slate-50/70 m-3 rounded-xl shadow-2xs"
+          className="shrink-0 p-3.5 border border-border bg-muted/50 m-3 rounded-xl shadow-2xs"
         >
           <div className="flex items-center space-x-3">
-            <div className="h-9 w-9 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
+            <div className="h-9 w-9 rounded-full bg-primary text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
               {userInitial}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-900 truncate leading-snug">{displayName}</p>
-              <p className="text-xs text-slate-500 truncate leading-tight">@{user?.username}</p>
+              <p className="text-sm font-semibold text-foreground truncate leading-snug">{displayName}</p>
+              <p className="text-xs text-muted-foreground truncate leading-tight">@{user?.username}</p>
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-200/80 flex items-center justify-between">
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <div className="mt-2.5 pt-2 border-t border-border/80 flex items-center justify-between">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary border border-primary/30">
               {primaryRole}
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="text-xs font-semibold text-slate-500 hover:text-red-600 transition flex items-center gap-1"
+              className="text-xs font-semibold text-muted-foreground hover:text-destructive transition flex items-center gap-1"
               title="Sign out"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -627,13 +628,13 @@ export function AppShell() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header Bar */}
-        <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+        <header className="h-16 bg-background border-b border-border sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center space-x-3">
             {/* Mobile Hamburger Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
               aria-label="Open navigation menu"
             >
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -643,34 +644,34 @@ export function AppShell() {
 
             {/* Breadcrumb Context */}
             <div className="flex items-center space-x-2 text-sm">
-              <span className="text-slate-400 font-medium hidden sm:inline">School Admin</span>
-              <span className="text-slate-300 hidden sm:inline">/</span>
-              <span className="font-semibold text-slate-900">{getPageTitle()}</span>
+              <span className="text-muted-foreground font-medium hidden sm:inline">School Admin</span>
+              <span className="text-muted-foreground/70 hidden sm:inline">/</span>
+              <span className="font-semibold text-foreground">{getPageTitle()}</span>
             </div>
           </div>
 
           {/* Right Header: Child selector (parents), Calendar icon button, role indicator */}
           <div className="flex items-center space-x-3">
             {user?.is_guardian && portalChildren.length > 0 && (
-              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                <span className="text-[11px] font-semibold text-slate-400 uppercase hidden md:inline">
+              <div className="flex items-center gap-1.5 bg-muted/50 border border-border rounded-xl px-2.5 py-1.5">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase hidden md:inline">
                   Child:
                 </span>
                 {portalChildren.length > 1 ? (
-                  <select
+                  <AppSelect
                     value={selectedChildId}
                     onChange={(e) => setSelectedChildId(e.target.value)}
                     aria-label="Select Child"
-                    className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-hidden cursor-pointer"
+                    className="text-xs font-semibold text-foreground bg-transparent focus:outline-hidden cursor-pointer"
                   >
                     {portalChildren.map((child) => (
                       <option key={child.id} value={child.id}>
                         {child.full_name} ({child.admission_number})
                       </option>
                     ))}
-                  </select>
+                  </AppSelect>
                 ) : (
-                  <span className="text-xs font-semibold text-slate-800">
+                  <span className="text-xs font-semibold text-foreground">
                     {portalChildren[0].full_name}
                   </span>
                 )}
@@ -683,22 +684,22 @@ export function AppShell() {
               className={({ isActive }) =>
                 `p-2 rounded-xl border transition-all flex items-center gap-1.5 text-xs font-semibold ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
-                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 hover:border-indigo-200'
+                    ? 'bg-primary/10 text-primary border-primary/30 shadow-2xs'
+                    : 'bg-muted/50 border-border text-muted-foreground hover:text-primary hover:bg-primary/10/50 hover:border-primary/30'
                 }`
               }
             >
-              <svg className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span className="hidden sm:inline">Calendar</span>
             </NavLink>
 
-            <div className="hidden sm:flex items-center space-x-2 text-xs text-slate-500">
+            <div className="hidden sm:flex items-center space-x-2 text-xs text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
               <span>Session Active</span>
             </div>
-            <span className="text-xs px-2.5 py-1 font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span className="text-xs px-2.5 py-1 font-medium rounded-full bg-primary/10 text-primary border border-primary/30">
               {primaryRole}
             </span>
           </div>
@@ -710,7 +711,7 @@ export function AppShell() {
         </main>
 
         {/* Footer */}
-        <footer className="border-t border-slate-200 bg-white py-4 px-6 text-center text-xs text-slate-400">
+        <footer className="border-t border-border bg-background py-4 px-6 text-center text-xs text-muted-foreground">
           School ERP Architecture &bull; Single-School K–12 Management Platform
         </footer>
       </div>

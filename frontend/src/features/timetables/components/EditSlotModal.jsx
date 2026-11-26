@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function EditSlotModal({
   isOpen,
   onClose,
@@ -100,20 +101,20 @@ export default function EditSlotModal({
   const dayName = dayNames[slotData.day_of_week] || 'Day'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="bg-background rounded-xl shadow-xl border border-border max-w-lg w-full overflow-hidden">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-muted/50">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="text-lg font-bold text-foreground">
               Schedule Slot: {dayName}
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               {slotData.period.name} ({slotData.period.start_time} - {slotData.period.end_time})
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200/50 transition cursor-pointer"
+            className="text-muted-foreground hover:text-muted-foreground p-1.5 rounded-lg hover:bg-muted/50 transition cursor-pointer"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -123,26 +124,26 @@ export default function EditSlotModal({
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs font-semibold text-red-700">
+            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-xs font-semibold text-destructive">
               {error}
             </div>
           )}
 
           {/* Subject Dropdown */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-              Subject <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+              Subject <span className="text-destructive">*</span>
             </label>
             {availableSubjects.length === 0 ? (
               <div className="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
                 No subjects assigned to this section yet. Assign subjects and teachers first in Staff / Academic Teacher Assignments.
               </div>
             ) : (
-              <select
+              <AppSelect
                 value={subjectId}
                 onChange={handleSubjectChange}
                 required
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
               >
                 <option value="">-- Select Subject --</option>
                 {availableSubjects.map((s) => (
@@ -150,21 +151,21 @@ export default function EditSlotModal({
                     {s.code} - {s.name}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             )}
           </div>
 
           {/* Teacher Dropdown */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-              Teacher <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+              Teacher <span className="text-destructive">*</span>
             </label>
-            <select
+            <AppSelect
               value={teacherId}
               onChange={(e) => setTeacherId(e.target.value)}
               disabled={!subjectId}
               required
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden disabled:bg-slate-100 disabled:text-slate-400"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden disabled:bg-muted disabled:text-muted-foreground"
             >
               <option value="">
                 {subjectId ? '-- Select Authorized Teacher --' : '-- Choose a subject first --'}
@@ -174,18 +175,18 @@ export default function EditSlotModal({
                   {t.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* Room Allocation */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Room / Classroom (Optional)
             </label>
-            <select
+            <AppSelect
               value={roomId}
               onChange={(e) => setRoomId(e.target.value)}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">-- Default Section Room / None --</option>
               {rooms.map((r) => (
@@ -193,12 +194,12 @@ export default function EditSlotModal({
                   {r.name} {r.capacity ? `(Capacity: ${r.capacity})` : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           {/* Remarks */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Remarks (Optional)
             </label>
             <input
@@ -207,17 +208,17 @@ export default function EditSlotModal({
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
               maxLength={255}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
+          <div className="pt-3 border-t border-border flex items-center justify-between gap-3">
             {slotData.existingEntry ? (
               <button
                 type="button"
                 onClick={handleClear}
-                className="px-4 py-2 text-sm font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition cursor-pointer"
+                className="px-4 py-2 text-sm font-semibold text-destructive hover:text-destructive bg-destructive/10 hover:bg-red-100 rounded-lg transition cursor-pointer"
               >
                 Clear Slot
               </button>
@@ -228,14 +229,14 @@ export default function EditSlotModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
+                className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground bg-muted hover:bg-muted rounded-lg transition cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={!subjectId || !teacherId}
-                className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg shadow-xs transition cursor-pointer"
+                className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 disabled:opacity-50 rounded-lg shadow-xs transition cursor-pointer"
               >
                 Save Slot
               </button>

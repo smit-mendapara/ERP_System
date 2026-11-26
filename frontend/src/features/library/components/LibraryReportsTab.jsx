@@ -21,10 +21,10 @@ export default function LibraryReportsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+      <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-4">
         <div>
-          <h3 className="text-base font-bold text-slate-900">Library Reports & CSV Exports</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h3 className="text-base font-bold text-foreground">Library Reports & CSV Exports</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Generate and export comprehensive circulation, inventory, financial, and audit data in CSV format.
           </p>
         </div>
@@ -36,25 +36,25 @@ export default function LibraryReportsTab() {
               onClick={() => setReportType(opt.id)}
               className={`p-3 rounded-xl border text-left transition ${
                 reportType === opt.id
-                  ? 'border-indigo-600 bg-indigo-50/50 shadow-2xs'
-                  : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100/50'
+                  ? 'border-primary bg-primary/10/50 shadow-2xs'
+                  : 'border-border bg-muted/50 hover:bg-muted/50'
               }`}
             >
-              <div className={`text-xs font-bold ${reportType === opt.id ? 'text-indigo-700' : 'text-slate-800'}`}>
+              <div className={`text-xs font-bold ${reportType === opt.id ? 'text-primary' : 'text-foreground'}`}>
                 {opt.label}
               </div>
-              <p className="text-3xs text-slate-400 mt-1">Exportable data spreadsheet</p>
+              <p className="text-3xs text-muted-foreground mt-1">Exportable data spreadsheet</p>
             </button>
           ))}
         </div>
 
-        <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-xs text-slate-600 font-medium">
-            Selected: <strong className="text-indigo-600">{reportOptions.find((r) => r.id === reportType)?.label}</strong>
+        <div className="pt-4 border-t border-border flex items-center justify-between">
+          <span className="text-xs text-muted-foreground font-medium">
+            Selected: <strong className="text-primary">{reportOptions.find((r) => r.id === reportType)?.label}</strong>
           </span>
           <button
             onClick={handleExportCsv}
-            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center space-x-2 transition"
+            className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold shadow-xs flex items-center space-x-2 transition"
           >
             <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />

@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Alert from '../../../components/ui/Alert'
-import Badge from '../../../components/ui/Badge'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Alert from '@/components/ui/AppAlert'
+import Badge from '@/components/ui/AppBadge'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function CopyHolidaysModal({
   isOpen,
   onClose,
@@ -150,21 +151,21 @@ export default function CopyHolidaysModal({
           </Alert>
         )}
 
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted-foreground">
           Replicate holiday schedules into a target academic year. Dates will be calculated and shifted
           by the academic year difference. Existing source-year records will never be modified.
         </p>
 
         {/* Academic Year Selectors */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/50 p-4 rounded-xl border border-border">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Source Academic Year
             </label>
-            <select
+            <AppSelect
               value={sourceYearId}
               onChange={(e) => setSourceYearId(e.target.value)}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">Select source year...</option>
               {academicYears.map((y) => (
@@ -172,17 +173,17 @@ export default function CopyHolidaysModal({
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               Destination Academic Year
             </label>
-            <select
+            <AppSelect
               value={destYearId}
               onChange={(e) => setDestYearId(e.target.value)}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               <option value="">Select destination year...</option>
               {academicYears.map((y) => (
@@ -190,7 +191,7 @@ export default function CopyHolidaysModal({
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
         </div>
 
@@ -202,15 +203,15 @@ export default function CopyHolidaysModal({
 
         {/* Preview Table */}
         {previewMutation.isPending && (
-          <div className="py-12 text-center text-slate-500">
-            <div className="inline-block animate-spin h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full mb-2"></div>
+          <div className="py-12 text-center text-muted-foreground">
+            <div className="inline-block animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mb-2"></div>
             <p className="text-sm">Calculating date shifts and checking destination conflicts...</p>
           </div>
         )}
 
         {previewData && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-slate-600">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>
                 Found <strong>{previewData.holidays.length}</strong> holiday(s) in source year.
                 Date shift: <strong>{previewData.year_diff > 0 ? `+${previewData.year_diff}` : previewData.year_diff} year(s)</strong>.
@@ -221,13 +222,13 @@ export default function CopyHolidaysModal({
             </div>
 
             {previewData.holidays.length === 0 ? (
-              <div className="p-8 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+              <div className="p-8 text-center text-muted-foreground bg-muted/50 rounded-xl border border-dashed border-border">
                 No active holidays found in the selected source academic year.
               </div>
             ) : (
-              <div className="border border-slate-200 rounded-xl overflow-hidden max-h-96 overflow-y-auto">
+              <div className="border border-border rounded-xl overflow-hidden max-h-96 overflow-y-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider sticky top-0 border-b border-slate-200">
+                  <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider sticky top-0 border-b border-border">
                     <tr>
                       <th className="p-3 w-10 text-center">
                         <input
@@ -235,7 +236,7 @@ export default function CopyHolidaysModal({
                           checked={isAllSelected}
                           onChange={handleSelectAll}
                           disabled={eligibleCount === 0}
-                          className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                          className="w-4 h-4 rounded text-primary focus:ring-ring"
                         />
                       </th>
                       <th className="p-3">Holiday</th>
@@ -254,8 +255,8 @@ export default function CopyHolidaysModal({
                       return (
                         <tr
                           key={h.source_id}
-                          className={`hover:bg-slate-50/80 transition ${
-                            !h.can_copy ? 'opacity-60 bg-slate-50/40' : ''
+                          className={`hover:bg-muted/50 transition ${
+                            !h.can_copy ? 'opacity-60 bg-muted/50' : ''
                           }`}
                         >
                           <td className="p-3 text-center">
@@ -264,19 +265,19 @@ export default function CopyHolidaysModal({
                               checked={isSelected}
                               onChange={() => handleToggleSelect(h.source_id)}
                               disabled={!h.can_copy}
-                              className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                              className="w-4 h-4 rounded text-primary focus:ring-ring"
                             />
                           </td>
                           <td className="p-3">
-                            <div className="font-semibold text-slate-900">{h.name}</div>
+                            <div className="font-semibold text-foreground">{h.name}</div>
                             {h.description && (
-                              <div className="text-xs text-slate-500 line-clamp-1">{h.description}</div>
+                              <div className="text-xs text-muted-foreground line-clamp-1">{h.description}</div>
                             )}
                           </td>
                           <td className="p-3">
                             <Badge variant="default">{h.category_name}</Badge>
                           </td>
-                          <td className="p-3 text-xs text-slate-600 whitespace-nowrap">
+                          <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
                             {h.source_start_date === h.source_end_date ? (
                               h.source_start_date
                             ) : (
@@ -286,7 +287,7 @@ export default function CopyHolidaysModal({
                               </span>
                             )}
                           </td>
-                          <td className="p-3 text-xs font-medium text-indigo-900 whitespace-nowrap">
+                          <td className="p-3 text-xs font-medium text-primary whitespace-nowrap">
                             {h.calculated_start_date === h.calculated_end_date ? (
                               <span>{h.calculated_start_date}</span>
                             ) : (
@@ -295,7 +296,7 @@ export default function CopyHolidaysModal({
                                 to {h.calculated_end_date}
                               </span>
                             )}
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-[11px] text-muted-foreground">
                               {h.duration_days} day{h.duration_days > 1 ? 's' : ''}
                             </div>
                           </td>
@@ -324,7 +325,7 @@ export default function CopyHolidaysModal({
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+        <div className="flex items-center justify-between pt-4 border-t border-border">
           <Button variant="secondary" onClick={onClose} disabled={copyMutation.isPending}>
             Cancel
           </Button>

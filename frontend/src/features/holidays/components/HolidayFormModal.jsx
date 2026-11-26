@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Alert from '../../../components/ui/Alert'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Alert from '@/components/ui/AppAlert'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function HolidayFormModal({
   isOpen,
   onClose,
@@ -144,7 +145,7 @@ export default function HolidayFormModal({
                 type="checkbox"
                 checked={confirmConflict}
                 onChange={(e) => setConfirmConflict(e.target.checked)}
-                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded text-primary focus:ring-ring"
               />
               I acknowledge the conflict and confirm saving this holiday.
             </label>
@@ -153,7 +154,7 @@ export default function HolidayFormModal({
 
         {/* Holiday Name */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
             Holiday Name *
           </label>
           <input
@@ -162,21 +163,21 @@ export default function HolidayFormModal({
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             placeholder="e.g. Independence Day, Winter Break..."
-            className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
           />
         </div>
 
         {/* Category & Academic Year */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
               Holiday Category *
             </label>
-            <select
+            <AppSelect
               required
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">— Select Category —</option>
               {categories.map((c) => (
@@ -184,18 +185,18 @@ export default function HolidayFormModal({
                   {c.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
               Academic Year *
             </label>
-            <select
+            <AppSelect
               required
               value={formData.academic_year}
               onChange={(e) => setFormData({ ...formData, academic_year: e.target.value })}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">— Select Academic Year —</option>
               {academicYears.map((y) => (
@@ -203,7 +204,7 @@ export default function HolidayFormModal({
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
         </div>
 
@@ -221,9 +222,9 @@ export default function HolidayFormModal({
                 end_date: isSingle ? formData.start_date : formData.end_date,
               })
             }}
-            className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+            className="w-4 h-4 rounded text-primary focus:ring-ring"
           />
-          <label htmlFor="singleDayCheckbox" className="text-xs font-medium text-slate-700 cursor-pointer">
+          <label htmlFor="singleDayCheckbox" className="text-xs font-medium text-foreground cursor-pointer">
             Single-day holiday (Start and end dates are identical)
           </label>
         </div>
@@ -231,7 +232,7 @@ export default function HolidayFormModal({
         {/* Date Controls */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
               {formData.is_single_day ? 'Holiday Date *' : 'Start Date *'}
             </label>
             <input
@@ -246,13 +247,13 @@ export default function HolidayFormModal({
                   end_date: formData.is_single_day ? newStart : (formData.end_date < newStart ? newStart : formData.end_date),
                 })
               }}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           {!formData.is_single_day && (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
                 End Date *
               </label>
               <input
@@ -261,7 +262,7 @@ export default function HolidayFormModal({
                 min={formData.start_date}
                 value={formData.end_date}
                 onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
               />
             </div>
           )}
@@ -269,7 +270,7 @@ export default function HolidayFormModal({
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
             Description / Administrative Notes
           </label>
           <textarea
@@ -277,7 +278,7 @@ export default function HolidayFormModal({
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             placeholder="Optional context, celebration details, or staff instructions..."
-            className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+            className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
           />
         </div>
 
@@ -288,15 +289,15 @@ export default function HolidayFormModal({
             id="activeCheckbox"
             checked={formData.is_active}
             onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-            className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+            className="w-4 h-4 rounded text-primary focus:ring-ring"
           />
-          <label htmlFor="activeCheckbox" className="text-xs font-medium text-slate-700 cursor-pointer">
+          <label htmlFor="activeCheckbox" className="text-xs font-medium text-foreground cursor-pointer">
             Active status (Inactive holidays do not block attendance or display on calendars)
           </label>
         </div>
 
         {/* Buttons */}
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="flex justify-end gap-3 pt-3 border-t border-border">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>

@@ -2,9 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { admissionsApi } from '../api/admissionsApi'
 import { academicsApi } from '../../academics/api/academicsApi'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 import EnquiryModal from '../components/EnquiryModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 function getStatusBadgeVariant(status) {
   switch (status) {
     case 'NEW':
@@ -167,12 +168,12 @@ export function EnquiryListPage() {
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Admission Enquiries
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Log, track, follow up, and convert prospective student inquiries into admission applications.
           </p>
         </div>
@@ -185,10 +186,10 @@ export function EnquiryListPage() {
               setCopiedPublicUrl(true)
               setTimeout(() => setCopiedPublicUrl(false), 2000)
             }}
-            className="inline-flex items-center px-3 py-2 border border-indigo-200 rounded-lg text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 shadow-2xs transition cursor-pointer"
+            className="inline-flex items-center px-3 py-2 border border-primary/30 rounded-lg text-sm font-medium bg-primary/10 text-primary hover:bg-primary/15 shadow-2xs transition cursor-pointer"
             title="Copy shareable link for parents to submit enquiries online"
           >
-            <svg className="w-4 h-4 mr-1.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 mr-1.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
             </svg>
             {copiedPublicUrl ? 'Copied Public Link!' : 'Share Public Form'}
@@ -197,7 +198,7 @@ export function EnquiryListPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={exporting || loading}
-            className="inline-flex items-center px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white text-slate-700 hover:bg-slate-50 shadow-2xs transition cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center px-3.5 py-2 border border-border rounded-lg text-sm font-medium bg-background text-foreground hover:bg-muted/50 shadow-2xs transition cursor-pointer disabled:opacity-50"
           >
             {exporting ? 'Exporting...' : 'Export CSV'}
           </button>
@@ -207,7 +208,7 @@ export function EnquiryListPage() {
               setSelectedEnquiry(null)
               setIsModalOpen(true)
             }}
-            className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-xs transition cursor-pointer"
+            className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 shadow-xs transition cursor-pointer"
           >
             + New Enquiry
           </button>
@@ -215,25 +216,25 @@ export function EnquiryListPage() {
       </div>
 
       {/* Filter Card */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-4">
+      <div className="bg-background rounded-xl border border-border p-4 shadow-xs space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Search</label>
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">Search</label>
             <input
               type="text"
               value={filters.search}
               onChange={(e) => handleFilterChange('search', e.target.value)}
               placeholder="Student, Parent, Phone, No..."
-              className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Academic Year</label>
-            <select
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">Academic Year</label>
+            <AppSelect
               value={filters.academic_year}
               onChange={(e) => handleFilterChange('academic_year', e.target.value)}
-              className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">All Academic Years</option>
               {academicYears.map((y) => (
@@ -241,15 +242,15 @@ export function EnquiryListPage() {
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Target Class</label>
-            <select
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">Target Class</label>
+            <AppSelect
               value={filters.requested_class}
               onChange={(e) => handleFilterChange('requested_class', e.target.value)}
-              className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">All Classes</option>
               {classGrades.map((g) => (
@@ -257,15 +258,15 @@ export function EnquiryListPage() {
                   {g.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Status</label>
-            <select
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">Status</label>
+            <AppSelect
               value={filters.status}
               onChange={(e) => handleFilterChange('status', e.target.value)}
-              className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+              className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:ring-2 focus:ring-ring focus:outline-hidden"
             >
               <option value="">All Statuses</option>
               <option value="NEW">New</option>
@@ -273,17 +274,17 @@ export function EnquiryListPage() {
               <option value="FOLLOW_UP_REQUIRED">Follow-up Required</option>
               <option value="APPLICATION_SUBMITTED">Application Submitted</option>
               <option value="CLOSED">Closed</option>
-            </select>
+            </AppSelect>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500">Source:</span>
-            <select
+            <span className="text-xs text-muted-foreground">Source:</span>
+            <AppSelect
               value={filters.enquiry_source}
               onChange={(e) => handleFilterChange('enquiry_source', e.target.value)}
-              className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-hidden"
+              className="px-2.5 py-1 text-xs bg-muted/50 border border-border rounded-lg focus:outline-hidden"
             >
               <option value="">All Sources</option>
               <option value="WALK_IN">Walk-in</option>
@@ -291,13 +292,13 @@ export function EnquiryListPage() {
               <option value="WEBSITE">Website Form</option>
               <option value="REFERRAL">Referral</option>
               <option value="OTHER">Other</option>
-            </select>
+            </AppSelect>
           </div>
 
           <button
             type="button"
             onClick={handleResetFilters}
-            className="text-xs text-slate-600 hover:text-indigo-600 font-medium transition cursor-pointer"
+            className="text-xs text-muted-foreground hover:text-primary font-medium transition cursor-pointer"
           >
             Reset Filters
           </button>
@@ -305,17 +306,17 @@ export function EnquiryListPage() {
       </div>
 
       {/* Table Card */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-background rounded-xl border border-border overflow-hidden shadow-xs">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading enquiries...</div>
+          <div className="p-8 text-center text-sm text-muted-foreground">Loading enquiries...</div>
         ) : enquiries.length === 0 ? (
-          <div className="p-12 text-center text-sm text-slate-500">
+          <div className="p-12 text-center text-sm text-muted-foreground">
             No admission enquiries match the current filter criteria.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-700">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <table className="w-full text-left text-sm text-foreground">
+              <thead className="bg-muted/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border">
                 <tr>
                   <th className="py-3 px-4">Enquiry No</th>
                   <th className="py-3 px-4">Student Name</th>
@@ -329,22 +330,22 @@ export function EnquiryListPage() {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {enquiries.map((enq) => (
-                  <tr key={enq.id} className="hover:bg-slate-50/70 transition">
-                    <td className="py-3 px-4 font-mono font-medium text-xs text-indigo-700 whitespace-nowrap">
+                  <tr key={enq.id} className="hover:bg-muted/50 transition">
+                    <td className="py-3 px-4 font-mono font-medium text-xs text-primary whitespace-nowrap">
                       {enq.enquiry_number}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-slate-900">
+                    <td className="py-3 px-4 font-semibold text-foreground">
                       {enq.student_name}
                     </td>
                     <td className="py-3 px-4 text-xs">
-                      <span className="font-medium text-slate-900 block">{enq.parent_name}</span>
-                      <span className="text-slate-500 block">{enq.contact_number}</span>
+                      <span className="font-medium text-foreground block">{enq.parent_name}</span>
+                      <span className="text-muted-foreground block">{enq.contact_number}</span>
                     </td>
                     <td className="py-3 px-4 text-xs">
-                      <span className="font-medium text-slate-800 block">{enq.requested_class_name}</span>
-                      <span className="text-slate-500 block text-[11px]">{enq.academic_year_name}</span>
+                      <span className="font-medium text-foreground block">{enq.requested_class_name}</span>
+                      <span className="text-muted-foreground block text-[11px]">{enq.academic_year_name}</span>
                     </td>
-                    <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
+                    <td className="py-3 px-4 text-xs text-muted-foreground whitespace-nowrap">
                       {enq.source_display || enq.enquiry_source}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
@@ -352,7 +353,7 @@ export function EnquiryListPage() {
                         {enq.status_display || enq.status}
                       </Badge>
                     </td>
-                    <td className="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">
+                    <td className="py-3 px-4 text-xs text-muted-foreground whitespace-nowrap">
                       {enq.follow_up_date || '—'}
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap text-xs space-x-2">
@@ -361,7 +362,7 @@ export function EnquiryListPage() {
                           type="button"
                           onClick={() => handleConvertToApplication(enq)}
                           disabled={convertingId === enq.id}
-                          className="px-2.5 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition cursor-pointer"
+                          className="px-2.5 py-1 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 border border-primary/30 rounded-md transition cursor-pointer"
                         >
                           {convertingId === enq.id ? 'Converting...' : 'Convert'}
                         </button>
@@ -372,7 +373,7 @@ export function EnquiryListPage() {
                           setSelectedEnquiry(enq)
                           setIsModalOpen(true)
                         }}
-                        className="px-2.5 py-1 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-md transition cursor-pointer"
+                        className="px-2.5 py-1 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 border border-primary/30 rounded-md transition cursor-pointer"
                       >
                         Edit
                       </button>

@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/context/AuthContext'
 import reportsApi from '../api/reportsApi'
 import PaginationBar from '../../exams/components/PaginationBar'
 
+import AppSelect from '@/components/ui/AppSelect'
 const PDF_SUPPORTED = new Set(['student-360', 'class-360', 'annual-review', 'parent-summary'])
 
 const REPORT_TITLES = {
@@ -70,11 +71,11 @@ export default function CrossModuleReportPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-background p-5 rounded-2xl border border-border flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Link to="/reports" className="text-xs font-semibold text-indigo-600 hover:underline">← Back to Reports Index</Link>
+          <Link to="/reports" className="text-xs font-semibold text-primary hover:underline">← Back to Reports Index</Link>
           <div className="flex items-center gap-2 mt-1">
-            <h1 className="text-xl font-bold text-slate-900">{REPORT_TITLES[reportSlug] || reportSlug}</h1>
+            <h1 className="text-xl font-bold text-foreground">{REPORT_TITLES[reportSlug] || reportSlug}</h1>
             {(reportSlug === 'performance-fees-correlation' || data?.sensitive) && (
               <span className="px-2.5 py-0.5 text-[11px] font-bold uppercase rounded-full bg-rose-100 text-rose-700 border border-rose-200">
                 Sensitive
@@ -87,7 +88,7 @@ export default function CrossModuleReportPage() {
             type="button"
             disabled={!ready}
             onClick={() => reportsApi.exportReport(reportSlug, queryParams, 'csv')}
-            className="px-3 py-2 text-xs font-semibold bg-slate-100 border border-slate-300 rounded-lg disabled:opacity-40"
+            className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg disabled:opacity-40"
           >
             Export CSV ↓
           </button>
@@ -96,7 +97,7 @@ export default function CrossModuleReportPage() {
               type="button"
               disabled={!ready}
               onClick={() => reportsApi.exportReport(reportSlug, queryParams, 'pdf')}
-              className="px-3 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg disabled:opacity-40"
+              className="px-3 py-2 text-xs font-semibold bg-primary text-white rounded-lg disabled:opacity-40"
             >
               Export PDF ↓
             </button>
@@ -111,36 +112,36 @@ export default function CrossModuleReportPage() {
       )}
 
       {/* Per-Report Filters */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap gap-3 items-center">
+      <div className="bg-background p-4 rounded-2xl border border-border flex flex-wrap gap-3 items-center">
         {!isPortal && ['student-360', 'class-360', 'attendance-fees-correlation', 'teacher-activity-summary', 'annual-review'].includes(reportSlug) && (
-          <select value={academicYear} onChange={(e) => { setAcademicYear(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
+          <AppSelect value={academicYear} onChange={(e) => { setAcademicYear(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
             <option value="">All / Current Academic Year</option>
             {years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
-          </select>
+          </AppSelect>
         )}
         {['class-360', 'attendance-fees-correlation', 'performance-fees-correlation'].includes(reportSlug) && (
-          <select value={classId} onChange={(e) => { setClassId(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
+          <AppSelect value={classId} onChange={(e) => { setClassId(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
             <option value="">{reportSlug === 'class-360' ? 'Select Class (Required)' : 'All Classes'}</option>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.class_grade_name}</option>)}
-          </select>
+          </AppSelect>
         )}
         {reportSlug === 'student-360' && !isPortal && (
-          <select value={studentId} onChange={(e) => { setStudentId(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
+          <AppSelect value={studentId} onChange={(e) => { setStudentId(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
             <option value="">Select Student (Required)</option>
             {students.map((s) => <option key={s.id} value={s.id}>{s.full_name} ({s.admission_number})</option>)}
-          </select>
+          </AppSelect>
         )}
         {reportSlug === 'parent-summary' && !isPortal && (
-          <select value={parentId} onChange={(e) => { setParentId(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
+          <AppSelect value={parentId} onChange={(e) => { setParentId(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
             <option value="">Select Parent (Required)</option>
             {guardians.map((g) => <option key={g.id} value={g.id}>{g.full_name} ({g.mobile_number})</option>)}
-          </select>
+          </AppSelect>
         )}
         {reportSlug === 'performance-fees-correlation' && (
-          <select value={examId} onChange={(e) => { setExamId(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
+          <AppSelect value={examId} onChange={(e) => { setExamId(e.target.value); setPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
             <option value="">Latest Exam</option>
             {exams.map((ex) => <option key={ex.id} value={ex.id}>{ex.name}</option>)}
-          </select>
+          </AppSelect>
         )}
         {reportSlug === 'attendance-fees-correlation' && (
           <input type="number" value={attThreshold} onChange={(e) => { setAttThreshold(e.target.value); setPage(1) }} placeholder="Attendance < %" className="w-32 px-3 py-2 text-xs border rounded-lg" />
@@ -153,26 +154,26 @@ export default function CrossModuleReportPage() {
       {data?.summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {Object.entries(data.summary).map(([k, v]) => (
-            <div key={k} className="bg-white p-4 rounded-xl border border-slate-200">
-              <div className="text-[11px] uppercase text-slate-500 font-semibold">{k.replace(/_/g, ' ')}</div>
-              <div className="text-lg font-bold text-slate-900 mt-1">{String(v)}</div>
+            <div key={k} className="bg-background p-4 rounded-xl border border-border">
+              <div className="text-[11px] uppercase text-muted-foreground font-semibold">{k.replace(/_/g, ' ')}</div>
+              <div className="text-lg font-bold text-foreground mt-1">{String(v)}</div>
             </div>
           ))}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+      <div className="bg-background rounded-2xl border border-border overflow-x-auto">
         {!ready ? (
-          <div className="p-8 text-center text-xs text-slate-500">Select the required filter above to load the report.</div>
+          <div className="p-8 text-center text-xs text-muted-foreground">Select the required filter above to load the report.</div>
         ) : isLoading ? (
-          <div className="p-8 text-center text-xs text-slate-500">Loading report...</div>
+          <div className="p-8 text-center text-xs text-muted-foreground">Loading report...</div>
         ) : isError ? (
           <div className="p-6 text-xs text-rose-700">{error?.response?.data?.detail || 'Access denied or failed to load report.'}</div>
         ) : rows.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">No data matches the selected filters.</div>
+          <div className="p-8 text-center text-xs text-muted-foreground">No data matches the selected filters.</div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+            <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
               <tr>
                 {columns.map((c) => <th key={c} className="py-3 px-4">{c.replace(/_/g, ' ')}</th>)}
               </tr>

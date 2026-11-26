@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import feesApi from '../api/feesApi'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
 
 export default function FeeHeadsTab({ canEdit }) {
   const queryClient = useQueryClient()
@@ -42,8 +42,8 @@ export default function FeeHeadsTab({ canEdit }) {
   return (
     <div className="space-y-6">
       {canEdit && (
-        <form onSubmit={handleSubmit} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <h3 className="font-bold text-slate-900 text-sm">Add Custom Fee Head</h3>
+        <form onSubmit={handleSubmit} className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-4">
+          <h3 className="font-bold text-foreground text-sm">Add Custom Fee Head</h3>
           {error && <p className="text-xs text-rose-600">{error}</p>}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
@@ -52,21 +52,21 @@ export default function FeeHeadsTab({ canEdit }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              className="px-3 py-2 text-xs border border-border rounded-lg"
             />
             <input
               type="text"
               placeholder="Slug code (optional)"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              className="px-3 py-2 text-xs border border-border rounded-lg"
             />
             <input
               type="text"
               placeholder="Description (optional)"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              className="px-3 py-2 text-xs border border-border rounded-lg"
             />
           </div>
           <Button type="submit" disabled={createMutation.isPending}>
@@ -75,12 +75,12 @@ export default function FeeHeadsTab({ canEdit }) {
         </form>
       )}
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-background rounded-2xl border border-border shadow-xs overflow-hidden">
         {isLoading ? (
-          <div className="p-8 text-center text-xs text-slate-500">Loading fee heads...</div>
+          <div className="p-8 text-center text-xs text-muted-foreground">Loading fee heads...</div>
         ) : (
-          <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-slate-50 border-b border-slate-200 uppercase text-[11px] font-bold text-slate-500">
+          <table className="w-full text-left text-xs text-foreground">
+            <thead className="bg-muted/50 border-b border-border uppercase text-[11px] font-bold text-muted-foreground">
               <tr>
                 <th className="py-3 px-4">Name</th>
                 <th className="py-3 px-4">Code</th>
@@ -92,8 +92,8 @@ export default function FeeHeadsTab({ canEdit }) {
             <tbody className="divide-y divide-slate-100">
               {heads.map((h) => (
                 <tr key={h.id}>
-                  <td className="py-3 px-4 font-semibold text-slate-900">{h.name}</td>
-                  <td className="py-3 px-4 font-mono text-slate-500">{h.code}</td>
+                  <td className="py-3 px-4 font-semibold text-foreground">{h.name}</td>
+                  <td className="py-3 px-4 font-mono text-muted-foreground">{h.code}</td>
                   <td className="py-3 px-4">
                     <Badge variant={h.is_system ? 'primary' : 'neutral'}>
                       {h.is_system ? 'System Seeded' : 'Custom'}
@@ -109,7 +109,7 @@ export default function FeeHeadsTab({ canEdit }) {
                       <button
                         type="button"
                         onClick={() => toggleMutation.mutate({ id: h.id, is_active: !h.is_active })}
-                        className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                        className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
                       >
                         {h.is_active ? 'Deactivate' : 'Activate'}
                       </button>

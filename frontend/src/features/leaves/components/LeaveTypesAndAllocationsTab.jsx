@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import leavesApi from '../api/leavesApi'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function LeaveTypesAndAllocationsTab({
   leaveTypes = [],
   academicYears = [],
@@ -125,10 +126,10 @@ export default function LeaveTypesAndAllocationsTab({
 
       {/* 1. Leave Classifications Section */}
       <div className="space-y-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-background p-4 rounded-xl border border-border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-800">Leave Classifications & Policies</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base font-semibold text-foreground">Leave Classifications & Policies</h3>
+            <p className="text-xs text-muted-foreground">
               Configure statutory, paid, unpaid, carry-forward, and half-day rules for leave types.
             </p>
           </div>
@@ -141,10 +142,10 @@ export default function LeaveTypesAndAllocationsTab({
           </Button>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-background rounded-xl border border-border shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
                 <tr>
                   <th className="p-4">Name / Code</th>
                   <th className="p-4">Compensation</th>
@@ -158,10 +159,10 @@ export default function LeaveTypesAndAllocationsTab({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {leaveTypes.map((lt) => (
-                  <tr key={lt.id} className="hover:bg-slate-50/80 transition">
+                  <tr key={lt.id} className="hover:bg-muted/50 transition">
                     <td className="p-4">
-                      <div className="font-semibold text-slate-900">{lt.name}</div>
-                      <div className="font-mono text-xs text-slate-400">{lt.code}</div>
+                      <div className="font-semibold text-foreground">{lt.name}</div>
+                      <div className="font-mono text-xs text-muted-foreground">{lt.code}</div>
                     </td>
 
                     <td className="p-4">
@@ -170,25 +171,25 @@ export default function LeaveTypesAndAllocationsTab({
                       </Badge>
                     </td>
 
-                    <td className="p-4 text-center font-bold text-slate-800 text-xs">
+                    <td className="p-4 text-center font-bold text-foreground text-xs">
                       {lt.is_paid ? `${lt.annual_quota} days` : '—'}
                     </td>
 
                     <td className="p-4 text-center text-xs">
                       {lt.is_carry_forward_enabled ? (
-                        <span className="text-emerald-700 font-medium">
+                        <span className="text-primary font-medium">
                           Up to {lt.max_carry_forward_days}d
                         </span>
                       ) : (
-                        <span className="text-slate-400">Disabled</span>
+                        <span className="text-muted-foreground">Disabled</span>
                       )}
                     </td>
 
                     <td className="p-4 text-center text-xs">
                       {lt.is_half_day_allowed ? (
-                        <span className="text-emerald-600 font-semibold">Allowed</span>
+                        <span className="text-primary font-semibold">Allowed</span>
                       ) : (
-                        <span className="text-slate-400">Full day only</span>
+                        <span className="text-muted-foreground">Full day only</span>
                       )}
                     </td>
 
@@ -196,7 +197,7 @@ export default function LeaveTypesAndAllocationsTab({
                       {lt.is_document_required ? (
                         <span className="text-amber-700 font-semibold">Required</span>
                       ) : (
-                        <span className="text-slate-400">Optional</span>
+                        <span className="text-muted-foreground">Optional</span>
                       )}
                     </td>
 
@@ -222,7 +223,7 @@ export default function LeaveTypesAndAllocationsTab({
                           disabled={toggleMutation.isPending}
                           onClick={() => toggleMutation.mutate(lt.id)}
                           className={`text-xs ${
-                            lt.is_active ? 'text-amber-700 hover:bg-amber-50' : 'text-emerald-700 hover:bg-emerald-50'
+                            lt.is_active ? 'text-amber-700 hover:bg-amber-50' : 'text-primary hover:bg-primary/10'
                           }`}
                         >
                           {lt.is_active ? 'Deactivate' : 'Activate'}
@@ -239,42 +240,42 @@ export default function LeaveTypesAndAllocationsTab({
 
       {/* 2. Staff Annual Quotas & Allocations */}
       <div className="space-y-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-background p-4 rounded-xl border border-border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-800">Staff Annual Quota Ledger</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base font-semibold text-foreground">Staff Annual Quota Ledger</h3>
+            <p className="text-xs text-muted-foreground">
               Review staff allocations and carry-forward balances for policy academic years.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Year:</span>
-            <select
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Year:</span>
+            <AppSelect
               value={selectedYearId}
               onChange={(e) => onSelectYear(e.target.value)}
-              className="text-xs rounded-lg border border-slate-300 p-2 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="text-xs rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-ring"
             >
               {academicYears.map((y) => (
                 <option key={y.id} value={y.id}>
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-background rounded-xl border border-border shadow-xs overflow-hidden">
           {isAllocLoading ? (
-            <div className="py-12 text-center text-slate-500 text-sm">Loading staff allocations...</div>
+            <div className="py-12 text-center text-muted-foreground text-sm">Loading staff allocations...</div>
           ) : allocations.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-xs">
+            <div className="py-12 text-center text-muted-foreground text-xs">
               No custom allocations configured for this year. Staff default to the standard annual quotas
               defined under Leave Classifications.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
                   <tr>
                     <th className="p-4">Staff Member</th>
                     <th className="p-4">Leave Type</th>
@@ -286,22 +287,22 @@ export default function LeaveTypesAndAllocationsTab({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {allocations.map((a) => (
-                    <tr key={a.id} className="hover:bg-slate-50/80 transition">
+                    <tr key={a.id} className="hover:bg-muted/50 transition">
                       <td className="p-4">
-                        <div className="font-semibold text-slate-900">{a.staff_name}</div>
-                        <div className="text-xs text-slate-400">{a.staff_employee_id}</div>
+                        <div className="font-semibold text-foreground">{a.staff_name}</div>
+                        <div className="text-xs text-muted-foreground">{a.staff_employee_id}</div>
                       </td>
-                      <td className="p-4 text-xs font-medium text-slate-800">{a.leave_type_name}</td>
-                      <td className="p-4 text-center text-xs font-semibold text-slate-700">
+                      <td className="p-4 text-xs font-medium text-foreground">{a.leave_type_name}</td>
+                      <td className="p-4 text-center text-xs font-semibold text-foreground">
                         {a.allocated_days} days
                       </td>
-                      <td className="p-4 text-center text-xs text-slate-600">
+                      <td className="p-4 text-center text-xs text-muted-foreground">
                         {a.carried_forward_days} days
                       </td>
-                      <td className="p-4 text-center text-xs font-bold text-indigo-700">
+                      <td className="p-4 text-center text-xs font-bold text-primary">
                         {a.total_credited_days} days
                       </td>
-                      <td className="p-4 text-xs text-slate-500 max-w-xs truncate">{a.notes || '—'}</td>
+                      <td className="p-4 text-xs text-muted-foreground max-w-xs truncate">{a.notes || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -321,7 +322,7 @@ export default function LeaveTypesAndAllocationsTab({
         >
           <form onSubmit={handleSaveTypeSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
                 Leave Classification Name *
               </label>
               <input
@@ -337,12 +338,12 @@ export default function LeaveTypesAndAllocationsTab({
                   }))
                 }}
                 placeholder="e.g. Study Leave, Sabbatical"
-                className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+                className="w-full text-sm rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
                 Unique Code *
               </label>
               <input
@@ -351,13 +352,13 @@ export default function LeaveTypesAndAllocationsTab({
                 value={typeFormData.code}
                 onChange={(e) => setTypeFormData((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
                 placeholder="e.g. STUDY"
-                className="w-full text-sm uppercase font-mono rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+                className="w-full text-sm uppercase font-mono rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
                   Default Annual Quota (Days) *
                 </label>
                 <input
@@ -367,40 +368,40 @@ export default function LeaveTypesAndAllocationsTab({
                   required
                   value={typeFormData.annual_quota}
                   onChange={(e) => setTypeFormData((prev) => ({ ...prev, annual_quota: e.target.value }))}
-                  className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-sm rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
                   Compensation Type
                 </label>
-                <select
+                <AppSelect
                   value={typeFormData.is_paid ? 'true' : 'false'}
                   onChange={(e) => setTypeFormData((prev) => ({ ...prev, is_paid: e.target.value === 'true' }))}
-                  className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring"
                 >
                   <option value="true">Paid Leave</option>
                   <option value="false">Unpaid (Loss of Pay)</option>
-                </select>
+                </AppSelect>
               </div>
             </div>
 
             {/* Carry forward options */}
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800">
+            <div className="p-3 bg-muted/50 border border-border rounded-lg space-y-2">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
                 <input
                   type="checkbox"
                   checked={typeFormData.is_carry_forward_enabled}
                   onChange={(e) => setTypeFormData((prev) => ({ ...prev, is_carry_forward_enabled: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                  className="w-4 h-4 rounded text-primary focus:ring-ring"
                 />
                 <span>Allow Unspent Balance to Carry Forward</span>
               </label>
 
               {typeFormData.is_carry_forward_enabled && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                     Max Carry-Forward Days
                   </label>
                   <input
@@ -409,7 +410,7 @@ export default function LeaveTypesAndAllocationsTab({
                     min="0"
                     value={typeFormData.max_carry_forward_days}
                     onChange={(e) => setTypeFormData((prev) => ({ ...prev, max_carry_forward_days: e.target.value }))}
-                    className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white"
+                    className="w-full text-xs rounded-lg border border-border p-2 bg-background"
                   />
                 </div>
               )}
@@ -417,28 +418,28 @@ export default function LeaveTypesAndAllocationsTab({
 
             {/* Checkboxes: Half-day, Document required */}
             <div className="grid grid-cols-2 gap-3 pt-1">
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={typeFormData.is_half_day_allowed}
                   onChange={(e) => setTypeFormData((prev) => ({ ...prev, is_half_day_allowed: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                  className="w-4 h-4 rounded text-primary focus:ring-ring"
                 />
                 <span>Allow Half-Day</span>
               </label>
 
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={typeFormData.is_document_required}
                   onChange={(e) => setTypeFormData((prev) => ({ ...prev, is_document_required: e.target.checked }))}
-                  className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                  className="w-4 h-4 rounded text-primary focus:ring-ring"
                 />
                 <span>Document Required</span>
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
               <Button variant="secondary" type="button" onClick={() => setTypeModalOpen(false)}>
                 Cancel
               </Button>

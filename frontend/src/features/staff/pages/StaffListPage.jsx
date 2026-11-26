@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
 import TeacherAssignmentTab from '../components/TeacherAssignmentTab'
 import DepartmentDesignationTab from '../components/DepartmentDesignationTab'
 import StaffCategoryTab from '../components/StaffCategoryTab'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function StaffListPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -110,8 +111,8 @@ export default function StaffListPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff Management</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Staff Management</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Manage teaching and non-teaching personnel, employee IDs, logins, and academic assignments.
           </p>
         </div>
@@ -123,14 +124,14 @@ export default function StaffListPage() {
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-border">
         <nav className="flex space-x-6 overflow-x-auto" aria-label="Tabs">
           <button
             onClick={() => setActiveTab('directory')}
             className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'directory'
-                ? 'border-indigo-600 text-indigo-600 font-semibold'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
             }`}
           >
             1. Staff Directory
@@ -139,8 +140,8 @@ export default function StaffListPage() {
             onClick={() => setActiveTab('assignments')}
             className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'assignments'
-                ? 'border-indigo-600 text-indigo-600 font-semibold'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
             }`}
           >
             2. Teacher Assignments
@@ -149,8 +150,8 @@ export default function StaffListPage() {
             onClick={() => setActiveTab('depts')}
             className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'depts'
-                ? 'border-indigo-600 text-indigo-600 font-semibold'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
             }`}
           >
             3. Departments & Designations
@@ -159,8 +160,8 @@ export default function StaffListPage() {
             onClick={() => setActiveTab('categories')}
             className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'categories'
-                ? 'border-indigo-600 text-indigo-600 font-semibold'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
             }`}
           >
             4. Staff Categories
@@ -170,19 +171,19 @@ export default function StaffListPage() {
 
       {/* Tab Panels */}
       {activeTab === 'assignments' && (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+        <div className="bg-background p-6 rounded-xl border border-border shadow-xs">
           <TeacherAssignmentTab />
         </div>
       )}
 
       {activeTab === 'depts' && (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+        <div className="bg-background p-6 rounded-xl border border-border shadow-xs">
           <DepartmentDesignationTab />
         </div>
       )}
 
       {activeTab === 'categories' && (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+        <div className="bg-background p-6 rounded-xl border border-border shadow-xs">
           <StaffCategoryTab />
         </div>
       )}
@@ -190,7 +191,7 @@ export default function StaffListPage() {
       {activeTab === 'directory' && (
         <div className="space-y-4">
           {/* Filters Bar */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
+          <div className="bg-background p-4 rounded-xl border border-border shadow-xs space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               {/* Search */}
               <div className="md:col-span-2 relative">
@@ -199,10 +200,10 @@ export default function StaffListPage() {
                   placeholder="Search by name, employee ID, mobile, or email..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-border focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-transparent"
                 />
                 <svg
-                  className="w-4 h-4 text-slate-400 absolute left-3 top-3"
+                  className="w-4 h-4 text-muted-foreground absolute left-3 top-3"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -213,10 +214,10 @@ export default function StaffListPage() {
 
               {/* Category */}
               <div>
-                <select
+                <AppSelect
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full text-xs rounded-lg border border-slate-300 bg-white py-2 px-3 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-xs rounded-lg border border-border bg-background py-2 px-3 text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
                 >
                   <option value="">All Categories</option>
                   {categories.map((c) => (
@@ -224,80 +225,80 @@ export default function StaffListPage() {
                       {c.name} {c.is_teaching ? '(Teaching)' : ''}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
 
               {/* Department */}
               <div>
-                <select
+                <AppSelect
                   value={deptFilter}
                   onChange={(e) => {
                     setDeptFilter(e.target.value)
                     setDesigFilter('')
                   }}
-                  className="w-full text-xs rounded-lg border border-slate-300 bg-white py-2 px-3 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-xs rounded-lg border border-border bg-background py-2 px-3 text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
                 >
                   <option value="">All Departments</option>
                   {departments.map((d) => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
             </div>
 
             {/* Row 2 filters */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 pt-2 border-t border-slate-100 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 pt-2 border-t border-border text-xs">
               <div>
-                <select
+                <AppSelect
                   value={desigFilter}
                   onChange={(e) => setDesigFilter(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white py-1.5 px-2 text-slate-700"
+                  className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-foreground"
                 >
                   <option value="">All Designations</option>
                   {designations.map((d) => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
 
               <div>
-                <select
+                <AppSelect
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white py-1.5 px-2 text-slate-700"
+                  className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-foreground"
                 >
                   <option value="">All Employment Types</option>
                   <option value="PERMANENT">Permanent</option>
                   <option value="CONTRACT">Contract</option>
                   <option value="PART_TIME">Part-time</option>
                   <option value="TEMPORARY">Temporary</option>
-                </select>
+                </AppSelect>
               </div>
 
               <div>
-                <select
+                <AppSelect
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white py-1.5 px-2 text-slate-700"
+                  className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-foreground"
                 >
                   <option value="">All Statuses</option>
                   <option value="ACTIVE">Active</option>
                   <option value="ON_LEAVE">On Leave</option>
                   <option value="RESIGNED">Resigned</option>
                   <option value="TERMINATED">Terminated</option>
-                </select>
+                </AppSelect>
               </div>
 
               <div>
-                <select
+                <AppSelect
                   value={teachingFilter}
                   onChange={(e) => setTeachingFilter(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white py-1.5 px-2 text-slate-700"
+                  className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-foreground"
                 >
                   <option value="">All Roles</option>
                   <option value="true">Teaching Staff Only</option>
                   <option value="false">Non-Teaching Only</option>
-                </select>
+                </AppSelect>
               </div>
 
               <div className="flex items-center justify-end">
@@ -312,7 +313,7 @@ export default function StaffListPage() {
                       setStatusFilter('')
                       setTeachingFilter('')
                     }}
-                    className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold cursor-pointer"
+                    className="text-xs text-primary hover:text-primary font-semibold cursor-pointer"
                   >
                     Clear Filters
                   </button>
@@ -322,10 +323,10 @@ export default function StaffListPage() {
           </div>
 
           {/* Directory Table */}
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+          <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+              <table className="w-full text-left text-sm text-foreground">
+                <thead className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   <tr>
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-5 py-3">Category & Role</th>
@@ -338,45 +339,45 @@ export default function StaffListPage() {
                 <tbody className="divide-y divide-slate-100">
                   {isLoading ? (
                     <tr>
-                      <td colSpan={6} className="text-center py-12 text-slate-400">
+                      <td colSpan={6} className="text-center py-12 text-muted-foreground">
                         Loading staff records...
                       </td>
                     </tr>
                   ) : staffList.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="text-center py-12 text-slate-400">
+                      <td colSpan={6} className="text-center py-12 text-muted-foreground">
                         No staff members found matching the selected filters.
                       </td>
                     </tr>
                   ) : (
                     staffList.map((staff) => (
-                      <tr key={staff.id} className="hover:bg-slate-50/70 transition-colors">
+                      <tr key={staff.id} className="hover:bg-muted/50 transition-colors">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
                             {staff.photo_url ? (
                               <img
                                 src={staff.photo_url}
                                 alt={staff.full_name}
-                                className="w-10 h-10 rounded-full object-cover border border-slate-200"
+                                className="w-10 h-10 rounded-full object-cover border border-border"
                               />
                             ) : (
-                              <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm border border-indigo-200 shrink-0">
+                              <div className="w-10 h-10 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-sm border border-primary/30 shrink-0">
                                 {staff.full_name?.charAt(0) || 'S'}
                               </div>
                             )}
                             <div>
                               <Link
                                 to={`/staff/${staff.id}`}
-                                className="font-semibold text-slate-900 hover:text-indigo-600 transition"
+                                className="font-semibold text-foreground hover:text-primary transition"
                               >
                                 {staff.full_name}
                               </Link>
                               <div className="flex items-center gap-2 mt-0.5">
-                                <span className="font-mono text-xs px-1.5 py-0.2 bg-slate-100 border border-slate-200 rounded text-slate-700">
+                                <span className="font-mono text-xs px-1.5 py-0.2 bg-muted border border-border rounded text-foreground">
                                   {staff.employee_id}
                                 </span>
                                 {staff.mobile_number && (
-                                  <span className="text-xs text-slate-400">{staff.mobile_number}</span>
+                                  <span className="text-xs text-muted-foreground">{staff.mobile_number}</span>
                                 )}
                               </div>
                             </div>
@@ -385,7 +386,7 @@ export default function StaffListPage() {
 
                         <td className="px-5 py-3.5">
                           <div className="space-y-1">
-                            <span className="text-xs font-semibold text-slate-800">{staff.category_name}</span>
+                            <span className="text-xs font-semibold text-foreground">{staff.category_name}</span>
                             <div>
                               {staff.is_teaching ? (
                                 <Badge variant="primary">Teaching</Badge>
@@ -398,15 +399,15 @@ export default function StaffListPage() {
 
                         <td className="px-5 py-3.5">
                           <div className="text-xs">
-                            <p className="font-semibold text-slate-800">{staff.designation_name || '—'}</p>
-                            <p className="text-slate-500 mt-0.5">{staff.department_name || 'Institution-wide'}</p>
+                            <p className="font-semibold text-foreground">{staff.designation_name || '—'}</p>
+                            <p className="text-muted-foreground mt-0.5">{staff.department_name || 'Institution-wide'}</p>
                           </div>
                         </td>
 
                         <td className="px-5 py-3.5">
                           <div className="space-y-1">
                             {getEmploymentStatusBadge(staff.employment_status)}
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-[11px] text-muted-foreground">
                               {staff.employment_type_display || staff.employment_type}
                             </div>
                           </div>
@@ -419,13 +420,13 @@ export default function StaffListPage() {
                         <td className="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                           <Link
                             to={`/staff/${staff.id}`}
-                            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                            className="text-xs font-semibold text-primary hover:text-primary"
                           >
                             Dossier
                           </Link>
                           <Link
                             to={`/staff/${staff.id}/edit`}
-                            className="text-xs font-semibold text-slate-600 hover:text-slate-800"
+                            className="text-xs font-semibold text-muted-foreground hover:text-foreground"
                           >
                             Edit
                           </Link>
@@ -439,7 +440,7 @@ export default function StaffListPage() {
                             className={`text-xs font-semibold cursor-pointer ${
                               staff.is_active
                                 ? 'text-amber-600 hover:text-amber-800'
-                                : 'text-emerald-600 hover:text-emerald-800'
+                                : 'text-primary hover:text-primary'
                             }`}
                           >
                             {staff.is_active ? 'Deactivate' : 'Activate'}

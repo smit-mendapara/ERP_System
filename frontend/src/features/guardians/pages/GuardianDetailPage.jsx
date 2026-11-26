@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import guardiansApi from '../api/guardiansApi'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 import SingleInvitationModal from '../../../components/ui/SingleInvitationModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 const RELATIONSHIP_OPTIONS = [
   { value: 'FATHER', label: 'Father' },
   { value: 'MOTHER', label: 'Mother' },
@@ -256,7 +257,7 @@ export function GuardianDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="p-12 text-center text-slate-500 max-w-7xl mx-auto">
+      <div className="p-12 text-center text-muted-foreground max-w-7xl mx-auto">
         Loading family details...
       </div>
     )
@@ -266,10 +267,10 @@ export function GuardianDetailPage() {
     return (
       <div className="p-12 text-center text-rose-500 max-w-7xl mx-auto">
         <p className="font-semibold text-lg">Failed to load family dossier.</p>
-        <p className="text-sm text-slate-500 mt-1">{error?.response?.data?.detail || 'Record not found.'}</p>
+        <p className="text-sm text-muted-foreground mt-1">{error?.response?.data?.detail || 'Record not found.'}</p>
         <Link
           to="/guardians"
-          className="mt-4 inline-block px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold"
+          className="mt-4 inline-block px-4 py-2 bg-primary text-white rounded-xl text-xs font-semibold"
         >
           ← Return to Directory
         </Link>
@@ -287,7 +288,7 @@ export function GuardianDetailPage() {
       <div>
         <Link
           to="/guardians"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition"
         >
           <span>← Back to Guardian Directory</span>
         </Link>
@@ -300,24 +301,24 @@ export function GuardianDetailPage() {
       )}
 
       {/* Family Overview Header Card */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900">{family.display_name}</h1>
+            <h1 className="text-2xl font-bold text-foreground">{family.display_name}</h1>
             {family.is_active ? (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary">
                 Active
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground">
                 Inactive
               </span>
             )}
           </div>
           {family.family_label && (
-            <p className="text-sm text-slate-500 mt-0.5">Family Label: {family.family_label}</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Family Label: {family.family_label}</p>
           )}
-          <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
+          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
             <span>{guardians.length} Registered Guardians</span>
             <span>•</span>
             <span>{students.length} Enrolled Children</span>
@@ -330,7 +331,7 @@ export function GuardianDetailPage() {
               resetAddForm()
               setIsAddGuardianModalOpen(true)
             }}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
+            className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
           >
             + Add Guardian
           </button>
@@ -340,7 +341,7 @@ export function GuardianDetailPage() {
             className={`px-3 py-2 border rounded-xl text-xs font-medium transition cursor-pointer ${
               family.is_active
                 ? 'border-rose-200 text-rose-600 hover:bg-rose-50'
-                : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'
+                : 'border-primary/30 text-primary hover:bg-primary/10'
             }`}
           >
             {family.is_active ? 'Deactivate Family' : 'Activate Family'}
@@ -351,10 +352,10 @@ export function GuardianDetailPage() {
       {/* Grid: Guardians and Enrolled Students */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Section 1: Family Guardians */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="font-bold text-slate-900 text-base">Guardians in Family</h3>
-            <span className="text-xs text-slate-400 font-medium">{guardians.length} members</span>
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h3 className="font-bold text-foreground text-base">Guardians in Family</h3>
+            <span className="text-xs text-muted-foreground font-medium">{guardians.length} members</span>
           </div>
 
           <div className="space-y-3">
@@ -366,14 +367,14 @@ export function GuardianDetailPage() {
                   key={g.id}
                   className={`p-4 rounded-xl border transition ${
                     isPrimary
-                      ? 'border-indigo-300 ring-2 ring-indigo-50 bg-indigo-50/10'
-                      : 'border-slate-200 bg-white'
+                      ? 'border-primary/30 ring-2 ring-indigo-50 bg-primary/10/10'
+                      : 'border-border bg-background'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-slate-900">{g.full_name}</span>
+                        <span className="font-bold text-sm text-foreground">{g.full_name}</span>
                         {isPrimary && (
                           <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                             ★ Primary Guardian
@@ -385,28 +386,28 @@ export function GuardianDetailPage() {
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-slate-600 mt-1 space-y-0.5">
+                      <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
                         <div>
-                          <span className="text-slate-400">Mobile:</span> {g.mobile_number}
+                          <span className="text-muted-foreground">Mobile:</span> {g.mobile_number}
                         </div>
                         {g.email && (
                           <div>
-                            <span className="text-slate-400">Email:</span> {g.email}
+                            <span className="text-muted-foreground">Email:</span> {g.email}
                           </div>
                         )}
                         {g.occupation && (
                           <div>
-                            <span className="text-slate-400">Occupation:</span> {g.occupation}
+                            <span className="text-muted-foreground">Occupation:</span> {g.occupation}
                           </div>
                         )}
                         <div className="pt-1.5 flex items-center flex-wrap gap-2">
                           {g.has_login ? (
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30">
                               Portal Login: <span className="font-mono font-semibold">@{g.username}</span>
                             </span>
                           ) : (
                             <>
-                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
                                 Portal: {g.latest_invitation?.status || 'No Account'}
                               </span>
                               <button
@@ -418,7 +419,7 @@ export function GuardianDetailPage() {
                                   })
                                 }
                                 disabled={generateGuardianInviteMutation.isPending}
-                                className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
+                                className="text-[11px] font-semibold text-primary hover:text-primary underline cursor-pointer"
                               >
                                 {g.latest_invitation?.status === 'PENDING' ? 'Regenerate Invite' : 'Send Portal Invite'}
                               </button>
@@ -441,7 +442,7 @@ export function GuardianDetailPage() {
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       <button
                         onClick={() => handleOpenEditGuardian(g)}
-                        className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                        className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
                       >
                         Edit
                       </button>
@@ -476,16 +477,16 @@ export function GuardianDetailPage() {
         </div>
 
         {/* Section 2: Enrolled Children */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="font-bold text-slate-900 text-base">Enrolled Children</h3>
-            <span className="text-xs text-slate-400 font-medium">{students.length} students</span>
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h3 className="font-bold text-foreground text-base">Enrolled Children</h3>
+            <span className="text-xs text-muted-foreground font-medium">{students.length} students</span>
           </div>
 
           {students.length === 0 ? (
-            <div className="py-8 text-center text-sm text-slate-500">
+            <div className="py-8 text-center text-sm text-muted-foreground">
               No students enrolled in this family unit yet.
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Admit a student via Student Admission and link to this existing family.
               </p>
             </div>
@@ -494,24 +495,24 @@ export function GuardianDetailPage() {
               {students.map((s) => (
                 <div
                   key={s.id}
-                  className="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition flex items-center justify-between gap-3"
+                  className="p-4 rounded-xl border border-border bg-background hover:border-border transition flex items-center justify-between gap-3"
                 >
                   <div>
                     <Link
                       to={`/students/${s.id}`}
-                      className="font-bold text-sm text-slate-900 hover:text-indigo-600 transition"
+                      className="font-bold text-sm text-foreground hover:text-primary transition"
                     >
                       {s.full_name}
                     </Link>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      Adm No: <span className="font-mono text-slate-700">{s.admission_number}</span> • Class:{' '}
-                      <span className="font-medium text-slate-700">{s.class_name} ({s.section_name})</span>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      Adm No: <span className="font-mono text-foreground">{s.admission_number}</span> • Class:{' '}
+                      <span className="font-medium text-foreground">{s.class_name} ({s.section_name})</span>
                     </div>
                   </div>
 
                   <Link
                     to={`/students/${s.id}`}
-                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 shrink-0"
+                    className="text-xs font-semibold text-primary hover:text-primary shrink-0"
                   >
                     View Student →
                   </Link>
@@ -523,22 +524,22 @@ export function GuardianDetailPage() {
       </div>
 
       {/* Section 3: Guardian–Child Relationship Matrix */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-        <div className="border-b border-slate-100 pb-3">
-          <h3 className="font-bold text-slate-900 text-base">Guardian–Child Relationship Matrix</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+      <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+        <div className="border-b border-border pb-3">
+          <h3 className="font-bold text-foreground text-base">Guardian–Child Relationship Matrix</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Explicit relationship configurations between each guardian and child in this family unit.
           </p>
         </div>
 
         {relationships.length === 0 ? (
-          <div className="py-8 text-center text-sm text-slate-500">
+          <div className="py-8 text-center text-sm text-muted-foreground">
             No active student-guardian relationship linkages found.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-slate-200 rounded-xl">
+          <div className="overflow-x-auto border border-border rounded-xl">
             <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-slate-700 text-xs font-semibold uppercase">
+              <thead className="bg-muted/50 text-foreground text-xs font-semibold uppercase">
                 <tr>
                   <th className="px-4 py-3 text-left">Student</th>
                   <th className="px-4 py-3 text-left">Guardian</th>
@@ -546,17 +547,17 @@ export function GuardianDetailPage() {
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-slate-100 bg-background">
                 {relationships.map((rel) => (
-                  <tr key={rel.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-semibold text-slate-900">
-                      <Link to={`/students/${rel.student_id}`} className="hover:text-indigo-600">
+                  <tr key={rel.id} className="hover:bg-muted/50">
+                    <td className="px-4 py-3 font-semibold text-foreground">
+                      <Link to={`/students/${rel.student_id}`} className="hover:text-primary">
                         {rel.student_name}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-slate-800">{rel.guardian_name}</td>
+                    <td className="px-4 py-3 text-foreground">{rel.guardian_name}</td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/30">
                         {rel.relationship_type_display || rel.relationship_type}
                       </span>
                     </td>
@@ -567,7 +568,7 @@ export function GuardianDetailPage() {
                           setEditRelType(rel.relationship_type)
                           setRelError(null)
                         }}
-                        className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                        className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
                       >
                         Change Relationship
                       </button>
@@ -595,13 +596,13 @@ export function GuardianDetailPage() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Full Name <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
               value={newGuardianName}
               onChange={(e) => setNewGuardianName(e.target.value)}
             />
@@ -609,22 +610,22 @@ export function GuardianDetailPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Mobile Number <span className="text-rose-500">*</span>
               </label>
               <input
                 type="tel"
                 required
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                 value={newGuardianMobile}
                 onChange={(e) => setNewGuardianMobile(e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Email</label>
               <input
                 type="email"
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                 value={newGuardianEmail}
                 onChange={(e) => setNewGuardianEmail(e.target.value)}
               />
@@ -632,20 +633,20 @@ export function GuardianDetailPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Occupation</label>
+            <label className="block text-xs font-semibold text-foreground mb-1">Occupation</label>
             <input
               type="text"
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
               value={newGuardianOccupation}
               onChange={(e) => setNewGuardianOccupation(e.target.value)}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Address</label>
+            <label className="block text-xs font-semibold text-foreground mb-1">Address</label>
             <textarea
               rows={2}
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
               value={newGuardianAddress}
               onChange={(e) => setNewGuardianAddress(e.target.value)}
             />
@@ -657,25 +658,25 @@ export function GuardianDetailPage() {
               id="setPrimaryChk"
               checked={newGuardianIsPrimary}
               onChange={(e) => setNewGuardianIsPrimary(e.target.checked)}
-              className="rounded-sm border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="rounded-sm border-border text-primary focus:ring-ring"
             />
-            <label htmlFor="setPrimaryChk" className="text-xs font-medium text-slate-700">
+            <label htmlFor="setPrimaryChk" className="text-xs font-medium text-foreground">
               Set as primary guardian for this family
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
             <button
               type="button"
               onClick={() => setIsAddGuardianModalOpen(false)}
-              className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-border rounded-xl text-xs font-medium text-foreground hover:bg-muted/50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={addGuardianMutation.isPending}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
+              className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
             >
               {addGuardianMutation.isPending ? 'Adding...' : 'Add Guardian'}
             </button>
@@ -698,13 +699,13 @@ export function GuardianDetailPage() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Full Name <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
             />
@@ -712,22 +713,22 @@ export function GuardianDetailPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Mobile Number <span className="text-rose-500">*</span>
               </label>
               <input
                 type="tel"
                 required
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                 value={editMobile}
                 onChange={(e) => setEditMobile(e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <label className="block text-xs font-semibold text-foreground mb-1">Email</label>
               <input
                 type="email"
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
               />
@@ -735,37 +736,37 @@ export function GuardianDetailPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Occupation</label>
+            <label className="block text-xs font-semibold text-foreground mb-1">Occupation</label>
             <input
               type="text"
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
               value={editOccupation}
               onChange={(e) => setEditOccupation(e.target.value)}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Address</label>
+            <label className="block text-xs font-semibold text-foreground mb-1">Address</label>
             <textarea
               rows={2}
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
               value={editAddress}
               onChange={(e) => setEditAddress(e.target.value)}
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
             <button
               type="button"
               onClick={() => setEditingGuardian(null)}
-              className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-border rounded-xl text-xs font-medium text-foreground hover:bg-muted/50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={updateGuardianMutation.isPending}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
+              className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
             >
               {updateGuardianMutation.isPending ? 'Saving...' : 'Save Profile'}
             </button>
@@ -798,36 +799,36 @@ export function GuardianDetailPage() {
           )}
 
           <div>
-            <p className="text-xs text-slate-600 mb-2">
+            <p className="text-xs text-muted-foreground mb-2">
               Configure relationship of <strong>{editingRelationship?.guardian_name}</strong> to{' '}
               <strong>{editingRelationship?.student_name}</strong>:
             </p>
 
-            <select
+            <AppSelect
               value={editRelType}
               onChange={(e) => setEditRelType(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
             >
               {RELATIONSHIP_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
             <button
               type="button"
               onClick={() => setEditingRelationship(null)}
-              className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-border rounded-xl text-xs font-medium text-foreground hover:bg-muted/50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={updateRelMutation.isPending}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
+              className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
             >
               {updateRelMutation.isPending ? 'Saving...' : 'Update Relationship'}
             </button>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { promotionsApi } from '../api/promotionsApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function PromotionHistoryPage() {
   const [historyList, setHistoryList] = useState([])
   const [academicYears, setAcademicYears] = useState([])
@@ -106,21 +107,21 @@ export default function PromotionHistoryPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <div className="flex items-center space-x-2 text-xs text-slate-500">
-        <Link to="/promotions" className="hover:text-slate-900 transition flex items-center">
+      <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+        <Link to="/promotions" className="hover:text-foreground transition flex items-center">
           &larr; Return to Promotion Dashboard
         </Link>
         <span>/</span>
-        <span className="text-slate-900 font-medium">Permanent Promotion History</span>
+        <span className="text-foreground font-medium">Permanent Promotion History</span>
       </div>
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center">
             Promotion Decision History & Audit Trail
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Permanent, append-only chronological log of all initial confirmations and subsequent decision adjustments
           </p>
         </div>
@@ -129,9 +130,9 @@ export default function PromotionHistoryPage() {
           <button
             onClick={handleExportCsv}
             disabled={isExporting}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl shadow-2xs transition flex items-center"
+            className="px-4 py-2 text-xs font-semibold text-foreground bg-background hover:bg-muted/50 border border-border rounded-xl shadow-2xs transition flex items-center"
           >
-            <svg className="w-4 h-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 mr-1.5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             {isExporting ? 'Exporting...' : 'Export to CSV'}
@@ -140,39 +141,39 @@ export default function PromotionHistoryPage() {
       </div>
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
           {error}
         </div>
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 space-y-3">
+      <div className="bg-background rounded-2xl border border-border shadow-2xs p-4 space-y-3">
         <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="lg:col-span-2">
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Search Keywords</label>
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Search Keywords</label>
             <div className="relative">
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search student name, admission number, reason..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
               />
-              <svg className="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-4 h-4 text-muted-foreground absolute left-2.5 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Source Academic Year</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Source Academic Year</label>
+            <AppSelect
               value={sourceYear}
               onChange={(e) => {
                 setSourceYear(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             >
               <option value="">All Source Years</option>
               {academicYears.map((y) => (
@@ -180,18 +181,18 @@ export default function PromotionHistoryPage() {
                   {y.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Destination Academic Year</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Destination Academic Year</label>
+            <AppSelect
               value={destinationYear}
               onChange={(e) => {
                 setDestinationYear(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             >
               <option value="">All Destination Years</option>
               {academicYears.map((y) => (
@@ -199,45 +200,45 @@ export default function PromotionHistoryPage() {
                   {y.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Action Type</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Action Type</label>
+            <AppSelect
               value={actionType}
               onChange={(e) => {
                 setActionType(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             >
               <option value="">All Action Types</option>
               <option value="INITIAL_CONFIRMATION">Initial Confirmation</option>
               <option value="POST_PROMOTION_CHANGE">Post-Promotion Change</option>
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Placement Outcome</label>
-            <select
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Placement Outcome</label>
+            <AppSelect
               value={decision}
               onChange={(e) => {
                 setDecision(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             >
               <option value="">All Outcomes</option>
               <option value="PROMOTED">Promoted</option>
               <option value="RETAINED">Retained</option>
               <option value="TRANSFERRED_OUT">Transferred Out</option>
               <option value="WITHDRAWN">Withdrawn</option>
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Date From</label>
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Date From</label>
             <input
               type="date"
               value={dateFrom}
@@ -245,12 +246,12 @@ export default function PromotionHistoryPage() {
                 setDateFrom(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Date To</label>
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">Date To</label>
             <input
               type="date"
               value={dateTo}
@@ -258,7 +259,7 @@ export default function PromotionHistoryPage() {
                 setDateTo(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             />
           </div>
         </form>
@@ -267,7 +268,7 @@ export default function PromotionHistoryPage() {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="text-xs text-slate-500 hover:text-slate-700 underline"
+            className="text-xs text-muted-foreground hover:text-foreground underline"
           >
             Clear All Filters
           </button>
@@ -282,8 +283,8 @@ export default function PromotionHistoryPage() {
       </div>
 
       {/* History Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+      <div className="bg-background rounded-2xl border border-border shadow-2xs overflow-hidden">
+        <div className="px-5 py-3 border-b border-border flex items-center justify-between text-xs text-muted-foreground">
           <span>
             Total audit records: <strong>{totalCount}</strong>
           </span>
@@ -294,7 +295,7 @@ export default function PromotionHistoryPage() {
 
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-xs text-left">
-            <thead className="bg-slate-50 text-slate-700 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-muted/50 text-foreground font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-4 py-3">Timestamp</th>
                 <th className="px-4 py-3">Action Type</th>
@@ -306,12 +307,12 @@ export default function PromotionHistoryPage() {
                 <th className="px-4 py-3">Logged By</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-background">
               {historyList.map((entry) => {
                 const isChange = entry.action_type === 'POST_PROMOTION_CHANGE'
                 return (
-                  <tr key={entry.id} className="hover:bg-slate-50/60 transition">
-                    <td className="px-4 py-3 font-mono text-slate-500 whitespace-nowrap">
+                  <tr key={entry.id} className="hover:bg-muted/50 transition">
+                    <td className="px-4 py-3 font-mono text-muted-foreground whitespace-nowrap">
                       {new Date(entry.created_at).toLocaleString()}
                     </td>
 
@@ -320,7 +321,7 @@ export default function PromotionHistoryPage() {
                         className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
                           isChange
                             ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                            : 'bg-indigo-100 text-indigo-800 border border-indigo-200'
+                            : 'bg-primary/15 text-primary border border-primary/30'
                         }`}
                       >
                         {isChange ? 'Post-Promotion Change' : 'Initial Confirmation'}
@@ -328,22 +329,22 @@ export default function PromotionHistoryPage() {
                     </td>
 
                     <td className="px-4 py-3">
-                      <p className="font-bold text-slate-900">{entry.student_name}</p>
-                      <p className="font-mono text-slate-500 text-[11px]">{entry.admission_number}</p>
+                      <p className="font-bold text-foreground">{entry.student_name}</p>
+                      <p className="font-mono text-muted-foreground text-[11px]">{entry.admission_number}</p>
                     </td>
 
                     <td className="px-4 py-3">
-                      <p className="text-slate-800 font-medium">
+                      <p className="text-foreground font-medium">
                         {entry.source_class_name} - {entry.source_section_name}
                       </p>
-                      <p className="text-slate-400 text-[11px]">{entry.source_academic_year_name}</p>
+                      <p className="text-muted-foreground text-[11px]">{entry.source_academic_year_name}</p>
                     </td>
 
                     <td className="px-4 py-3">
                       <span
                         className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold mr-1 ${
                           entry.new_decision === 'PROMOTED'
-                            ? 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-primary/15 text-primary'
                             : entry.new_decision === 'RETAINED'
                             ? 'bg-blue-100 text-blue-800'
                             : entry.new_decision === 'TRANSFERRED_OUT'
@@ -354,29 +355,29 @@ export default function PromotionHistoryPage() {
                         {entry.new_decision}
                       </span>
                       {entry.new_destination && (
-                        <p className="text-slate-600 font-medium text-[11px] mt-0.5">{entry.new_destination}</p>
+                        <p className="text-muted-foreground font-medium text-[11px] mt-0.5">{entry.new_destination}</p>
                       )}
-                      <p className="text-slate-400 text-[10px]">{entry.destination_academic_year_name}</p>
+                      <p className="text-muted-foreground text-[10px]">{entry.destination_academic_year_name}</p>
                     </td>
 
-                    <td className="px-4 py-3 text-slate-500">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {entry.previous_decision ? (
                         <div>
-                          <span className="font-semibold text-slate-700">{entry.previous_decision}</span>
+                          <span className="font-semibold text-foreground">{entry.previous_decision}</span>
                           {entry.previous_destination && (
                             <p className="text-[11px]">{entry.previous_destination}</p>
                           )}
                         </div>
                       ) : (
-                        <span className="text-slate-300 italic">—</span>
+                        <span className="text-muted-foreground/70 italic">—</span>
                       )}
                     </td>
 
                     <td className="px-4 py-3">
-                      <p className="text-slate-700 max-w-xs break-words">{entry.reason || '—'}</p>
+                      <p className="text-foreground max-w-xs break-words">{entry.reason || '—'}</p>
                     </td>
 
-                    <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
+                    <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
                       {entry.performed_by_name || 'System / School Admin'}
                     </td>
                   </tr>
@@ -385,7 +386,7 @@ export default function PromotionHistoryPage() {
 
               {historyList.length === 0 && !isLoading && (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                  <td colSpan={8} className="py-12 text-center text-muted-foreground">
                     No promotion history records found.
                   </td>
                 </tr>
@@ -396,21 +397,21 @@ export default function PromotionHistoryPage() {
 
         {/* Pagination controls */}
         {totalPages > 1 && (
-          <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <div className="px-5 py-3 border-t border-border flex items-center justify-between text-xs">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="px-3 py-1 text-slate-600 hover:bg-slate-100 rounded-lg disabled:opacity-40 transition"
+              className="px-3 py-1 text-muted-foreground hover:bg-muted rounded-lg disabled:opacity-40 transition"
             >
               &larr; Previous
             </button>
-            <span className="text-slate-500">
+            <span className="text-muted-foreground">
               Page {currentPage} of {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="px-3 py-1 text-slate-600 hover:bg-slate-100 rounded-lg disabled:opacity-40 transition"
+              className="px-3 py-1 text-muted-foreground hover:bg-muted rounded-lg disabled:opacity-40 transition"
             >
               Next &rarr;
             </button>

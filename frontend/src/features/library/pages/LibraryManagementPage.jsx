@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import libraryApi from '../api/libraryApi'
-import Button from '../../../components/ui/Button'
+import Button from '@/components/ui/AppButton'
 
 import LibraryDashboardTab from '../components/LibraryDashboardTab'
 import CatalogueTab from '../components/CatalogueTab'
@@ -328,8 +328,8 @@ export default function LibraryManagementPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Library Management</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Library Management</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Physical book catalogue, copy inventory, circulation, barcode scanning, reservations, and fine accounting.
           </p>
         </div>
@@ -348,15 +348,15 @@ export default function LibraryManagementPage() {
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-border">
         <nav className="flex space-x-6 overflow-x-auto custom-scrollbar" aria-label="Tabs">
           {navTabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer whitespace-nowrap ${activeTab === tab.id
-                  ? 'border-indigo-600 text-indigo-600 font-semibold'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  ? 'border-primary text-primary font-semibold'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                 }`}
             >
               {tab.label}

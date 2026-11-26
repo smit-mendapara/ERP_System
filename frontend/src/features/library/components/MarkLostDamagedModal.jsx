@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function MarkLostDamagedModal({
   isOpen,
   onClose,
@@ -42,11 +43,11 @@ export default function MarkLostDamagedModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-background rounded-xl max-w-md w-full p-6 shadow-xl border border-border space-y-4">
         <div className="flex justify-between items-center">
-          <h3 className="text-base font-bold text-slate-900">Record Lost or Damaged Book Copy</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+          <h3 className="text-base font-bold text-foreground">Record Lost or Damaged Book Copy</h3>
+          <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
 
         {error && (
@@ -57,11 +58,11 @@ export default function MarkLostDamagedModal({
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Select Physical Copy *</label>
-            <select
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Select Physical Copy *</label>
+            <AppSelect
               value={copyId}
               onChange={(e) => setCopyId(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
               required
             >
               <option value="">Select Copy (Accession No)...</option>
@@ -70,11 +71,11 @@ export default function MarkLostDamagedModal({
                   {c.accession_number} — {c.book_title} ({c.status})
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Incident Type *</label>
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Incident Type *</label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -82,7 +83,7 @@ export default function MarkLostDamagedModal({
                 className={`py-2 text-xs font-bold rounded-xl border transition ${
                   incidentType === 'DAMAGED'
                     ? 'border-orange-500 bg-orange-50 text-orange-700'
-                    : 'border-slate-200 bg-slate-50 text-slate-600'
+                    : 'border-border bg-muted/50 text-muted-foreground'
                 }`}
               >
                 Damaged Copy
@@ -93,7 +94,7 @@ export default function MarkLostDamagedModal({
                 className={`py-2 text-xs font-bold rounded-xl border transition ${
                   incidentType === 'LOST'
                     ? 'border-rose-500 bg-rose-50 text-rose-700'
-                    : 'border-slate-200 bg-slate-50 text-slate-600'
+                    : 'border-border bg-muted/50 text-muted-foreground'
                 }`}
               >
                 Lost Copy
@@ -102,24 +103,24 @@ export default function MarkLostDamagedModal({
           </div>
 
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Reason / Description</label>
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Reason / Description</label>
             <textarea
               rows={2}
               placeholder="e.g. Torn pages, water damage, misplaced during campus transit..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Compensation / Replacement Plan</label>
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Compensation / Replacement Plan</label>
             <input
               type="text"
               placeholder="e.g. Borrower agreed to purchase replacement title..."
               value={compensation}
               onChange={(e) => setCompensation(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
             />
           </div>
 
@@ -127,7 +128,7 @@ export default function MarkLostDamagedModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
+              className="px-4 py-2 bg-muted hover:bg-muted text-foreground rounded-xl text-xs font-semibold"
             >
               Cancel
             </button>

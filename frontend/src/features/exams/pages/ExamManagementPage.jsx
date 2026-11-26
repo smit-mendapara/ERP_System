@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/context/AuthContext'
 import examsApi from '../api/examsApi'
 import PaginationBar from '../components/PaginationBar'
 
+import AppSelect from '@/components/ui/AppSelect'
 const TABS = [
   { id: 'exams', label: 'Exams & Schedules' },
   { id: 'types', label: 'Exam Types' },
@@ -290,50 +291,50 @@ export default function ExamManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-background p-4 rounded-2xl border border-border">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Examination Management</h1>
-          <p className="text-xs text-slate-500">Schedules, grading, marks, class-wide publication &amp; report cards</p>
+          <h1 className="text-xl font-bold text-foreground">Examination Management</h1>
+          <p className="text-xs text-muted-foreground">Schedules, grading, marks, class-wide publication &amp; report cards</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <select
+          <AppSelect
             value={selectedYear}
             onChange={(e) => { setSelectedYear(e.target.value); setSelectedClassId(''); setSelectedExamId('') }}
-            className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+            className="px-3 py-2 text-xs border border-border rounded-lg bg-background"
           >
             <option value="">Select Year</option>
             {years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
-          </select>
-          <select
+          </AppSelect>
+          <AppSelect
             value={selectedExamId}
             onChange={(e) => setSelectedExamId(e.target.value)}
-            className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+            className="px-3 py-2 text-xs border border-border rounded-lg bg-background"
           >
             <option value="">Select Exam</option>
             {exams.map((ex) => <option key={ex.id} value={ex.id}>{ex.name} ({ex.status})</option>)}
-          </select>
-          <select
+          </AppSelect>
+          <AppSelect
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(e.target.value)}
-            className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+            className="px-3 py-2 text-xs border border-border rounded-lg bg-background"
           >
             <option value="">Select Class</option>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.class_grade_name || c.name}</option>)}
-          </select>
+          </AppSelect>
         </div>
       </div>
 
-      {feedback && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">{feedback}</div>}
+      {feedback && <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 text-xs text-primary font-medium">{feedback}</div>}
       {errorMsg && <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">{errorMsg}</div>}
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-border pb-2">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setActiveTab(t.id)}
             className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
-              activeTab === t.id ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+              activeTab === t.id ? 'bg-primary text-white' : 'bg-background text-muted-foreground border border-border hover:bg-muted/50'
             }`}
           >
             {t.label}
@@ -344,30 +345,30 @@ export default function ExamManagementPage() {
       {activeTab === 'exams' && (
         <div className="space-y-6">
           {isAdmin && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-              <h2 className="text-sm font-bold text-slate-800">Create Exam</h2>
+            <div className="bg-background p-5 rounded-2xl border border-border space-y-3">
+              <h2 className="text-sm font-bold text-foreground">Create Exam</h2>
               <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-                <select
+                <AppSelect
                   value={examForm.exam_type}
                   onChange={(e) => setExamForm({ ...examForm, exam_type: e.target.value })}
-                  className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  className="px-3 py-2 text-xs border border-border rounded-lg"
                 >
                   <option value="">Exam Type</option>
                   {examTypes.filter((et) => et.is_active).map((et) => <option key={et.id} value={et.id}>{et.name}</option>)}
-                </select>
+                </AppSelect>
                 <input
                   placeholder="Exam Name (e.g. Half-Yearly 2026-27)"
                   value={examForm.name}
                   onChange={(e) => setExamForm({ ...examForm, name: e.target.value })}
-                  className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  className="px-3 py-2 text-xs border border-border rounded-lg"
                 />
-                <input type="date" value={examForm.start_date} onChange={(e) => setExamForm({ ...examForm, start_date: e.target.value })} className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-                <input type="date" value={examForm.end_date} onChange={(e) => setExamForm({ ...examForm, end_date: e.target.value })} className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="date" value={examForm.start_date} onChange={(e) => setExamForm({ ...examForm, start_date: e.target.value })} className="px-3 py-2 text-xs border border-border rounded-lg" />
+                <input type="date" value={examForm.end_date} onChange={(e) => setExamForm({ ...examForm, end_date: e.target.value })} className="px-3 py-2 text-xs border border-border rounded-lg" />
                 <button
                   type="button"
                   onClick={() => createExamMut.mutate()}
                   disabled={!selectedYear || !examForm.exam_type || !examForm.name}
-                  className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg disabled:opacity-50"
                 >
                   Create Exam
                 </button>
@@ -375,9 +376,9 @@ export default function ExamManagementPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-background rounded-2xl border border-border overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+              <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase">
                 <tr>
                   <th className="py-3 px-4">Exam</th>
                   <th className="py-3 px-4">Type</th>
@@ -388,14 +389,14 @@ export default function ExamManagementPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {(examsPageData?.results || []).map((ex) => (
-                  <tr key={ex.id} className={selectedExamId === ex.id ? 'bg-indigo-50/40' : ''}>
+                  <tr key={ex.id} className={selectedExamId === ex.id ? 'bg-primary/10/40' : ''}>
                     <td className="py-3 px-4 font-semibold">{ex.name}</td>
                     <td className="py-3 px-4">{ex.exam_type_name}</td>
                     <td className="py-3 px-4">{ex.start_date} to {ex.end_date}</td>
                     <td className="py-3 px-4">{ex.status}</td>
                     {isAdmin && (
                       <td className="py-3 px-4 text-right space-x-2">
-                        <button type="button" onClick={() => { setSelectedExamId(ex.id); setSchedulePage(1) }} className="text-indigo-600 font-semibold hover:underline">Select</button>
+                        <button type="button" onClick={() => { setSelectedExamId(ex.id); setSchedulePage(1) }} className="text-primary font-semibold hover:underline">Select</button>
                         {ex.status !== 'CANCELLED' && (
                           <button
                             type="button"
@@ -426,35 +427,35 @@ export default function ExamManagementPage() {
           </div>
 
           {selectedExamId && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div className="bg-background p-5 rounded-2xl border border-border space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-800">Subject Schedules</h2>
+                <h2 className="text-sm font-bold text-foreground">Subject Schedules</h2>
                 {isAdmin && classes.length > 0 && (
                   <button
                     type="button"
                     onClick={() => applyAllClassesMut.mutate()}
-                    className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg"
+                    className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg"
                   >
                     Bulk Apply to All Classes
                   </button>
                 )}
               </div>
               {isAdmin && selectedClassId && (
-                <div className="grid grid-cols-2 md:grid-cols-8 gap-2 items-end bg-slate-50 p-3 rounded-xl">
-                  <select value={schForm.subject} onChange={(e) => setSchForm({ ...schForm, subject: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg col-span-2">
+                <div className="grid grid-cols-2 md:grid-cols-8 gap-2 items-end bg-muted/50 p-3 rounded-xl">
+                  <AppSelect value={schForm.subject} onChange={(e) => setSchForm({ ...schForm, subject: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg col-span-2">
                     <option value="">Subject</option>
                     {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
+                  </AppSelect>
                   <input type="number" placeholder="Th Max" value={schForm.theory_max_marks} onChange={(e) => setSchForm({ ...schForm, theory_max_marks: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
                   <input type="number" placeholder="Th Pass" value={schForm.theory_pass_marks} onChange={(e) => setSchForm({ ...schForm, theory_pass_marks: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
                   <input type="number" placeholder="Pr Max" value={schForm.practical_max_marks} onChange={(e) => setSchForm({ ...schForm, practical_max_marks: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
                   <input type="number" placeholder="Pr Pass" value={schForm.practical_pass_marks} onChange={(e) => setSchForm({ ...schForm, practical_pass_marks: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
                   <input type="date" value={schForm.exam_date} onChange={(e) => setSchForm({ ...schForm, exam_date: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
-                  <button type="button" onClick={() => addScheduleMut.mutate()} disabled={!schForm.subject || !schForm.exam_date} className="px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Add</button>
+                  <button type="button" onClick={() => addScheduleMut.mutate()} disabled={!schForm.subject || !schForm.exam_date} className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg">Add</button>
                 </div>
               )}
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+                <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
                   <tr>
                     <th className="py-2 px-3">Class</th>
                     <th className="py-2 px-3">Subject</th>
@@ -493,15 +494,15 @@ export default function ExamManagementPage() {
       {activeTab === 'types' && (
         <div className="space-y-4">
           {isAdmin && (
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap gap-3">
+            <div className="bg-background p-4 rounded-2xl border border-border flex flex-wrap gap-3">
               <input placeholder="Exam Type Name" value={typeForm.name} onChange={(e) => setTypeForm({ ...typeForm, name: e.target.value })} className="px-3 py-2 text-xs border rounded-lg" />
               <input placeholder="Description" value={typeForm.description} onChange={(e) => setTypeForm({ ...typeForm, description: e.target.value })} className="px-3 py-2 text-xs border rounded-lg flex-1" />
-              <button type="button" onClick={() => createTypeMut.mutate()} disabled={!typeForm.name} className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Add Type</button>
+              <button type="button" onClick={() => createTypeMut.mutate()} disabled={!typeForm.name} className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg">Add Type</button>
             </div>
           )}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-background rounded-2xl border border-border overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+              <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
                 <tr>
                   <th className="py-3 px-4">Code</th>
                   <th className="py-3 px-4">Name</th>
@@ -550,7 +551,7 @@ export default function ExamManagementPage() {
             </div>
           )}
           {isAdmin && selectedClassId && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div className="bg-background p-5 rounded-2xl border border-border space-y-4">
               <div className="flex flex-wrap items-center gap-4">
                 <input value={gsName} onChange={(e) => setGsName(e.target.value)} className="px-3 py-2 text-xs border rounded-lg font-semibold" />
                 <label className="flex items-center gap-2 text-xs">
@@ -559,7 +560,7 @@ export default function ExamManagementPage() {
                 <label className="flex items-center gap-2 text-xs">
                   <input type="checkbox" checked={gsShowPct} onChange={(e) => setGsShowPct(e.target.checked)} /> Show Percentage
                 </label>
-                <button type="button" onClick={() => saveGradeSchemeMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg ml-auto">
+                <button type="button" onClick={() => saveGradeSchemeMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg ml-auto">
                   Save New Scheme Version
                 </button>
               </div>
@@ -574,9 +575,9 @@ export default function ExamManagementPage() {
               </div>
             </div>
           )}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="bg-background rounded-2xl border border-border overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+              <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
                 <tr>
                   <th className="py-3 px-4">Class</th>
                   <th className="py-3 px-4">Name</th>
@@ -611,18 +612,18 @@ export default function ExamManagementPage() {
 
       {activeTab === 'marks' && (
         <div className="space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center gap-3">
-            <select value={selectedSubjectId} onChange={(e) => setSelectedSubjectId(e.target.value)} className="px-3 py-2 text-xs border rounded-lg">
+          <div className="bg-background p-4 rounded-2xl border border-border flex flex-wrap items-center gap-3">
+            <AppSelect value={selectedSubjectId} onChange={(e) => setSelectedSubjectId(e.target.value)} className="px-3 py-2 text-xs border rounded-lg">
               <option value="">Select Subject</option>
               {subjects.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
-            </select>
+            </AppSelect>
             {isAdmin && selectedExamId && selectedClassId && selectedSubjectId && (
               <>
-                <label className="px-3 py-2 text-xs font-semibold bg-slate-100 border border-slate-300 rounded-lg cursor-pointer">
+                <label className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg cursor-pointer">
                   Import CSV
                   <input type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
                 </label>
-                <button type="button" onClick={() => saveMarksMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg ml-auto">
+                <button type="button" onClick={() => saveMarksMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg ml-auto">
                   Save Marks
                 </button>
               </>
@@ -635,9 +636,9 @@ export default function ExamManagementPage() {
             </div>
           )}
           {marksGrid?.rows && (
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div className="bg-background rounded-2xl border border-border overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+                <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
                   <tr>
                     <th className="py-3 px-4">Adm No</th>
                     <th className="py-3 px-4">Student</th>
@@ -706,10 +707,10 @@ export default function ExamManagementPage() {
       {activeTab === 'publish' && (
         <div className="space-y-4">
           {pubStatus && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div className="bg-background p-5 rounded-2xl border border-border space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-800">{pubStatus.class_name} — Class State: <span className="text-indigo-600">{pubStatus.class_state}</span></h2>
+                  <h2 className="text-sm font-bold text-foreground">{pubStatus.class_name} — Class State: <span className="text-primary">{pubStatus.class_state}</span></h2>
                 </div>
                 {isAdmin && (
                   <div className="flex gap-2">
@@ -720,7 +721,7 @@ export default function ExamManagementPage() {
                         if (!window.confirm('Publishing will release results to parents and students. Continue?')) return
                         try { const res = await examsApi.publishClass(selectedExamId, selectedClassId); refetchPub(); notify(`Published ${res.published_sections} section(s) and generated ${res.report_cards_generated} report cards.`) } catch (e) { fail(e) }
                       }}
-                      className="px-4 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-lg disabled:opacity-40"
+                      className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg disabled:opacity-40"
                     >
                       Publish All Sections
                     </button>
@@ -741,7 +742,7 @@ export default function ExamManagementPage() {
                 )}
               </div>
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+                <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
                   <tr>
                     <th className="py-2 px-3">Section</th>
                     <th className="py-2 px-3">Status</th>
@@ -765,7 +766,7 @@ export default function ExamManagementPage() {
                                 if (!reason) return
                                 try { await examsApi.markDoneOnBehalf(selectedExamId, s.section_id, reason); refetchPub(); notify('Marked Done on behalf.') } catch (e) { fail(e) }
                               }}
-                              className="text-indigo-600 font-semibold hover:underline"
+                              className="text-primary font-semibold hover:underline"
                             >
                               Mark Done on Behalf
                             </button>
@@ -793,10 +794,10 @@ export default function ExamManagementPage() {
           )}
 
           {classResults?.rows?.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-              <div className="px-4 py-3 border-b font-bold text-xs text-slate-700">Student Report Card Previews</div>
+            <div className="bg-background rounded-2xl border border-border overflow-hidden">
+              <div className="px-4 py-3 border-b font-bold text-xs text-foreground">Student Report Card Previews</div>
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+                <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
                   <tr>
                     <th className="py-2 px-4">Adm No</th>
                     <th className="py-2 px-4">Student</th>
@@ -823,14 +824,14 @@ export default function ExamManagementPage() {
                             const d = await examsApi.previewReportCard(selectedExamId, selectedClassId, r.student_id)
                             setPreviewHtml(d.html)
                           }}
-                          className="text-indigo-600 font-semibold hover:underline"
+                          className="text-primary font-semibold hover:underline"
                         >
                           Preview
                         </button>
                         <button
                           type="button"
                           onClick={() => examsApi.downloadAdminReportCardPdf(selectedExamId, selectedClassId, r.student_id, r.admission_number)}
-                          className="text-emerald-600 font-semibold hover:underline"
+                          className="text-primary font-semibold hover:underline"
                         >
                           PDF ↓
                         </button>
@@ -854,16 +855,16 @@ export default function ExamManagementPage() {
 
       {activeTab === 'reports' && (
         <div className="space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-background p-4 rounded-2xl border border-border flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2 items-center">
-              <select value={reportType} onChange={(e) => { setReportType(e.target.value); setReportPage(1) }} className="px-3 py-2 text-xs border rounded-lg font-semibold">
+              <AppSelect value={reportType} onChange={(e) => { setReportType(e.target.value); setReportPage(1) }} className="px-3 py-2 text-xs border rounded-lg font-semibold">
                 {REPORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </AppSelect>
               {reportType === 'student-history' && (
-                <select value={historyStudentId} onChange={(e) => { setHistoryStudentId(e.target.value); setReportPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
+                <AppSelect value={historyStudentId} onChange={(e) => { setHistoryStudentId(e.target.value); setReportPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
                   <option value="">Select Student</option>
                   {studentsList.map((st) => <option key={st.id} value={st.id}>{st.full_name} ({st.admission_number})</option>)}
-                </select>
+                </AppSelect>
               )}
             </div>
             <div className="flex gap-2">
@@ -871,7 +872,7 @@ export default function ExamManagementPage() {
                 <button
                   type="button"
                   onClick={() => examsApi.exportReportCsv(reportType, { ...(selectedExamId ? { exam_id: selectedExamId } : {}), ...(selectedClassId ? { class_id: selectedClassId } : {}) })}
-                  className="px-3 py-2 text-xs font-semibold bg-slate-100 border border-slate-300 rounded-lg"
+                  className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg"
                 >
                   Export CSV ↓
                 </button>
@@ -880,7 +881,7 @@ export default function ExamManagementPage() {
                 <button
                   type="button"
                   onClick={() => examsApi.exportReportPdf(reportType, { ...(selectedExamId ? { exam_id: selectedExamId } : {}), ...(selectedClassId ? { class_id: selectedClassId } : {}) })}
-                  className="px-3 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg"
+                  className="px-3 py-2 text-xs font-semibold bg-primary text-white rounded-lg"
                 >
                   Export PDF ↓
                 </button>
@@ -888,14 +889,14 @@ export default function ExamManagementPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <div className="bg-background rounded-2xl border border-border overflow-x-auto">
             {loadingReport ? (
-              <div className="p-6 text-xs text-slate-500">Loading report...</div>
+              <div className="p-6 text-xs text-muted-foreground">Loading report...</div>
             ) : !reportData?.rows?.length ? (
-              <div className="p-6 text-xs text-slate-500">No rows available. Select an exam or student above.</div>
+              <div className="p-6 text-xs text-muted-foreground">No rows available. Select an exam or student above.</div>
             ) : (
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b text-slate-500 uppercase">
+                <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
                   <tr>
                     {Object.keys(reportData.rows[0]).map((k) => <th key={k} className="py-3 px-4">{k.replace(/_/g, ' ')}</th>)}
                   </tr>
@@ -924,11 +925,11 @@ export default function ExamManagementPage() {
       )}
 
       {previewHtml && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-background rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-5 py-3 border-b flex items-center justify-between">
               <span className="font-bold text-sm">Report Card Preview</span>
-              <button type="button" onClick={() => setPreviewHtml('')} className="text-xs font-semibold text-slate-600 hover:text-slate-900">Close ✕</button>
+              <button type="button" onClick={() => setPreviewHtml('')} className="text-xs font-semibold text-muted-foreground hover:text-foreground">Close ✕</button>
             </div>
             <iframe title="Report Card Preview" srcDoc={previewHtml} className="w-full h-[75vh] border-0" />
           </div>

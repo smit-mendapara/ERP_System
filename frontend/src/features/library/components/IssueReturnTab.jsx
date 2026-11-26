@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function IssueReturnTab({
   onIssue,
   onReturn,
@@ -116,13 +117,13 @@ export default function IssueReturnTab({
   return (
     <div className="space-y-6">
       {/* Mode Switcher */}
-      <div className="flex border-b border-slate-200">
+      <div className="flex border-b border-border">
         <button
           onClick={() => setMode('issue')}
           className={`py-3 px-6 text-sm font-bold border-b-2 transition ${
             mode === 'issue'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           Book Issue (Check-Out)
@@ -131,8 +132,8 @@ export default function IssueReturnTab({
           onClick={() => setMode('return')}
           className={`py-3 px-6 text-sm font-bold border-b-2 transition ${
             mode === 'return'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
           Book Return (Check-In)
@@ -142,13 +143,13 @@ export default function IssueReturnTab({
       {mode === 'issue' ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Step 1: Select Borrower */}
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
+          <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center">
-                <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-2xs flex items-center justify-center font-bold mr-2">1</span>
+              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center">
+                <span className="w-5 h-5 rounded-full bg-primary text-white text-2xs flex items-center justify-center font-bold mr-2">1</span>
                 Select Borrower
               </h3>
-              <div className="flex space-x-1 bg-slate-100 p-0.5 rounded-xl">
+              <div className="flex space-x-1 bg-muted p-0.5 rounded-xl">
                 {['STUDENT', 'TEACHER', 'OTHER_STAFF'].map((type) => (
                   <button
                     key={type}
@@ -160,8 +161,8 @@ export default function IssueReturnTab({
                     }}
                     className={`px-2.5 py-1 text-2xs font-bold rounded-lg transition ${
                       borrowerType === type
-                        ? 'bg-white text-indigo-600 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-background text-primary shadow-2xs'
+                        : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {type === 'STUDENT' ? 'Student' : type === 'TEACHER' ? 'Teacher' : 'Staff'}
@@ -180,7 +181,7 @@ export default function IssueReturnTab({
                 }
                 value={borrowerQuery}
                 onChange={(e) => setBorrowerQuery(e.target.value)}
-                className="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                className="flex-1 px-3.5 py-2 bg-muted/50 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:bg-background"
               />
               <button
                 type="submit"
@@ -192,19 +193,19 @@ export default function IssueReturnTab({
             </form>
 
             {borrowerResults.length > 1 && !selectedBorrower && (
-              <div className="max-h-48 overflow-y-auto space-y-2 divide-y divide-slate-100 border border-slate-100 rounded-xl p-2 bg-slate-50/50">
+              <div className="max-h-48 overflow-y-auto space-y-2 divide-y divide-slate-100 border border-border rounded-xl p-2 bg-muted/50">
                 {borrowerResults.map((b) => (
                   <div
                     key={b.id}
                     onClick={() => setSelectedBorrower(b)}
-                    className="p-2.5 hover:bg-white rounded-lg cursor-pointer transition flex items-center justify-between text-xs"
+                    className="p-2.5 hover:bg-background rounded-lg cursor-pointer transition flex items-center justify-between text-xs"
                   >
                     <div>
-                      <p className="font-bold text-slate-900">{b.name}</p>
-                      <p className="text-3xs text-slate-500 font-mono">{b.identifier}</p>
+                      <p className="font-bold text-foreground">{b.name}</p>
+                      <p className="text-3xs text-muted-foreground font-mono">{b.identifier}</p>
                     </div>
                     <span className={`px-2 py-0.5 rounded-full text-3xs font-bold ${
-                      b.eligibility.is_eligible ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                      b.eligibility.is_eligible ? 'bg-primary/10 text-primary' : 'bg-rose-50 text-rose-700'
                     }`}>
                       {b.eligibility.is_eligible ? 'Eligible' : 'Ineligible'}
                     </span>
@@ -216,25 +217,25 @@ export default function IssueReturnTab({
             {selectedBorrower && (
               <div className={`p-4 rounded-xl border ${
                 selectedBorrower.eligibility.is_eligible
-                  ? 'bg-emerald-50/50 border-emerald-200'
+                  ? 'bg-primary/10/50 border-primary/30'
                   : 'bg-rose-50/50 border-rose-200'
               }`}>
                 <div className="flex justify-between items-start">
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">{selectedBorrower.name}</h4>
-                    <p className="text-xs text-slate-500 font-mono mt-0.5">{selectedBorrower.identifier} • {selectedBorrower.borrower_type}</p>
+                    <h4 className="font-bold text-foreground text-sm">{selectedBorrower.name}</h4>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">{selectedBorrower.identifier} • {selectedBorrower.borrower_type}</p>
                   </div>
                   <button
                     onClick={() => setSelectedBorrower(null)}
-                    className="text-2xs text-slate-400 hover:text-slate-600 underline"
+                    className="text-2xs text-muted-foreground hover:text-muted-foreground underline"
                   >
                     Change
                   </button>
                 </div>
 
-                <div className="mt-3 pt-3 border-t border-slate-200/50 flex items-center justify-between text-xs">
-                  <span className="text-slate-600">Active Borrowed Books:</span>
-                  <span className="font-bold text-slate-900 font-mono">
+                <div className="mt-3 pt-3 border-t border-border/50 flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground">Active Borrowed Books:</span>
+                  <span className="font-bold text-foreground font-mono">
                     {selectedBorrower.eligibility.active_loans_count} / {selectedBorrower.eligibility.max_active_books}
                   </span>
                 </div>
@@ -249,9 +250,9 @@ export default function IssueReturnTab({
           </div>
 
           {/* Step 2: Scan Physical Copy & Issue */}
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center">
-              <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-2xs flex items-center justify-center font-bold mr-2">2</span>
+          <div className="bg-background border border-border rounded-xl p-6 shadow-xs space-y-4">
+            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center">
+              <span className="w-5 h-5 rounded-full bg-primary text-white text-2xs flex items-center justify-center font-bold mr-2">2</span>
               Scan / Enter Book Barcode
             </h3>
 
@@ -262,12 +263,12 @@ export default function IssueReturnTab({
                 value={copyInput}
                 onChange={(e) => setCopyInput(e.target.value)}
                 autoFocus
-                className="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                className="flex-1 px-3.5 py-2 bg-muted/50 border border-border rounded-xl text-sm font-mono focus:outline-hidden focus:ring-2 focus:ring-ring focus:bg-background"
               />
               <button
                 type="submit"
                 disabled={isLookingUpCopy}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
               >
                 {isLookingUpCopy ? 'Looking up...' : 'Find Copy'}
               </button>
@@ -280,22 +281,22 @@ export default function IssueReturnTab({
             )}
 
             {foundCopy && (
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <div className="p-4 bg-muted/50 rounded-xl border border-border space-y-3">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">{foundCopy.book_title}</h4>
-                    <p className="text-xs text-slate-500 font-mono mt-0.5">
+                    <h4 className="font-bold text-foreground text-sm">{foundCopy.book_title}</h4>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">
                       Accession: {foundCopy.accession_number} • Barcode: {foundCopy.barcode}
                     </p>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-3xs font-bold ${
-                    foundCopy.status === 'AVAILABLE' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                    foundCopy.status === 'AVAILABLE' ? 'bg-primary/10 text-primary' : 'bg-amber-50 text-amber-700'
                   }`}>
                     {foundCopy.status}
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-600 flex justify-between">
+                <div className="text-xs text-muted-foreground flex justify-between">
                   <span>Shelf: {foundCopy.shelf_location || 'Not set'}</span>
                   <span>Condition: {foundCopy.condition}</span>
                 </div>
@@ -310,7 +311,7 @@ export default function IssueReturnTab({
                   type="button"
                   onClick={handleConfirmIssue}
                   disabled={!selectedBorrower?.eligibility?.is_eligible || foundCopy.status !== 'AVAILABLE'}
-                  className="w-full mt-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full mt-2 py-2.5 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl text-xs shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Confirm Issue & Check Out
                 </button>
@@ -320,10 +321,10 @@ export default function IssueReturnTab({
         </div>
       ) : (
         /* Return Mode */
-        <div className="max-w-2xl mx-auto bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-5">
+        <div className="max-w-2xl mx-auto bg-background border border-border rounded-xl p-6 shadow-xs space-y-5">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Return Physical Book Copy</h3>
-            <p className="text-xs text-slate-500 mt-1">Scan the copy barcode or enter the accession number to process return.</p>
+            <h3 className="text-base font-bold text-foreground">Return Physical Book Copy</h3>
+            <p className="text-xs text-muted-foreground mt-1">Scan the copy barcode or enter the accession number to process return.</p>
           </div>
 
           <form onSubmit={handleLookupCopyForReturn} className="flex gap-2">
@@ -333,7 +334,7 @@ export default function IssueReturnTab({
               value={returnInput}
               onChange={(e) => setReturnInput(e.target.value)}
               autoFocus
-              className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+              className="flex-1 px-3.5 py-2.5 bg-muted/50 border border-border rounded-xl text-sm font-mono focus:outline-hidden focus:ring-2 focus:ring-ring focus:bg-background"
             />
             <button
               type="submit"
@@ -351,16 +352,16 @@ export default function IssueReturnTab({
           )}
 
           {returnFoundCopy && (
-            <div className="p-5 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+            <div className="p-5 bg-muted/50 rounded-xl border border-border space-y-4">
               <div className="flex justify-between items-start">
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm">{returnFoundCopy.book_title}</h4>
-                  <p className="text-xs text-slate-500 font-mono mt-0.5">
+                  <h4 className="font-bold text-foreground text-sm">{returnFoundCopy.book_title}</h4>
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">
                     Accession: {returnFoundCopy.accession_number} • Barcode: {returnFoundCopy.barcode}
                   </p>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-3xs font-bold ${
-                  returnFoundCopy.status === 'ISSUED' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'
+                  returnFoundCopy.status === 'ISSUED' ? 'bg-amber-50 text-amber-700' : 'bg-muted text-muted-foreground'
                 }`}>
                   Current Status: {returnFoundCopy.status}
                 </span>
@@ -373,24 +374,24 @@ export default function IssueReturnTab({
               ) : (
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-foreground mb-1">
                       Return Condition Inspection
                     </label>
-                    <select
+                    <AppSelect
                       value={returnCondition}
                       onChange={(e) => setReturnCondition(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium"
+                      className="w-full px-3 py-2 bg-background border border-border rounded-xl text-xs font-medium"
                     >
                       <option value="EXCELLENT">Excellent</option>
                       <option value="GOOD">Good</option>
                       <option value="FAIR">Fair</option>
                       <option value="POOR">Poor</option>
                       <option value="DAMAGED">Damaged (Requires Maintenance / Incident)</option>
-                    </select>
+                    </AppSelect>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-foreground mb-1">
                       Return Notes (Optional)
                     </label>
                     <textarea
@@ -398,14 +399,14 @@ export default function IssueReturnTab({
                       placeholder="Remarks on copy condition or return circumstances..."
                       value={returnNotes}
                       onChange={(e) => setReturnNotes(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 bg-background border border-border rounded-xl text-xs focus:outline-hidden focus:ring-2 focus:ring-ring"
                     />
                   </div>
 
                   <button
                     type="button"
                     onClick={handleConfirmReturn}
-                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-xs transition"
+                    className="w-full py-2.5 bg-primary hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-xs transition"
                   >
                     Confirm Return & Check In
                   </button>

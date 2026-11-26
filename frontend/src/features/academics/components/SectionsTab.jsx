@@ -4,12 +4,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import academicsApi from '../api/academicsApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 import RollNumberAssignModal from '../../students/components/RollNumberAssignModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 const sectionSchema = z.object({
   name: z.string().min(1, 'Section name is required (e.g. A, B, Blue, Rose)'),
 })
@@ -126,8 +127,8 @@ export function SectionsTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">Class Sections</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h3 className="text-base font-semibold text-foreground">Class Sections</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Configure section divisions (e.g. Section A, B, C) for offered classes.
           </p>
         </div>
@@ -135,25 +136,25 @@ export function SectionsTab() {
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3">
           <div>
-            <select
+            <AppSelect
               value={selectedYearId}
               onChange={(e) => setSelectedYearId(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-hidden"
+              className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground shadow-xs focus:border-primary focus:outline-hidden"
             >
               {years.map((y) => (
                 <option key={y.id} value={y.id}>
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <select
+            <AppSelect
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
               disabled={academicClasses.length === 0}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-xs focus:border-indigo-500 focus:outline-hidden"
+              className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground shadow-xs focus:border-primary focus:outline-hidden"
             >
               {academicClasses.length === 0 ? (
                 <option value="">No classes in this year</option>
@@ -164,7 +165,7 @@ export function SectionsTab() {
                   </option>
                 ))
               )}
-            </select>
+            </AppSelect>
           </div>
 
           <Button onClick={() => setIsModalOpen(true)} disabled={!selectedClassId}>
@@ -180,32 +181,32 @@ export function SectionsTab() {
       )}
 
       {!selectedClassId ? (
-        <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-xl">
-          <p className="text-sm font-medium text-slate-700">No class selected.</p>
-          <p className="text-xs text-slate-500 mt-1">
+        <div className="p-12 text-center border-2 border-dashed border-border rounded-xl">
+          <p className="text-sm font-medium text-foreground">No class selected.</p>
+          <p className="text-xs text-muted-foreground mt-1">
             Please add classes to this academic year in the Classes/Grades tab first.
           </p>
         </div>
       ) : isLoadingSections ? (
-        <div className="p-8 text-center text-sm text-slate-500">Loading sections...</div>
+        <div className="p-8 text-center text-sm text-muted-foreground">Loading sections...</div>
       ) : sections.length === 0 ? (
-        <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-xl">
-          <p className="text-sm font-medium text-slate-700">
+        <div className="p-12 text-center border-2 border-dashed border-border rounded-xl">
+          <p className="text-sm font-medium text-foreground">
             No sections created for {selectedClass?.class_grade_name}.
           </p>
-          <p className="text-xs text-slate-500 mt-1">Click '+ Add Section' to create sections like A, B, C.</p>
+          <p className="text-xs text-muted-foreground mt-1">Click '+ Add Section' to create sections like A, B, C.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           {sections.map((section) => (
             <div
               key={section.id}
-              className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs flex items-center justify-between"
+              className="p-4 rounded-xl border border-border bg-background shadow-xs flex items-center justify-between"
             >
               <div>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Section</span>
-                <h4 className="text-xl font-bold text-slate-900">{section.name}</h4>
-                <p className="text-xs text-slate-500 mt-0.5">{selectedClass?.class_grade_name}</p>
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Section</span>
+                <h4 className="text-xl font-bold text-foreground">{section.name}</h4>
+                <p className="text-xs text-muted-foreground mt-0.5">{selectedClass?.class_grade_name}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 <Button
@@ -247,7 +248,7 @@ export function SectionsTab() {
             error={errors.name?.message}
           />
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-border">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>

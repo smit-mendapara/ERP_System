@@ -7,14 +7,15 @@ import { z } from 'zod'
 import studentsApi from '../api/studentsApi'
 import academicsApi from '../../academics/api/academicsApi'
 import { promotionsApi } from '../../promotions/api/promotionsApi'
-import Button from '../../../components/ui/Button'
-import Input from '../../../components/ui/Input'
-import Badge from '../../../components/ui/Badge'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Button from '@/components/ui/AppButton'
+import Input from '@/components/ui/AppInput'
+import Badge from '@/components/ui/AppBadge'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 import SingleInvitationModal from '../../../components/ui/SingleInvitationModal'
 import StudentGuardiansSection from '../../guardians/components/StudentGuardiansSection'
 
+import AppSelect from '@/components/ui/AppSelect'
 const enrolmentSchema = z.object({
   academic_year: z.string().min(1, 'Academic year is required'),
   academic_class: z.string().min(1, 'Academic class is required'),
@@ -289,8 +290,8 @@ export function StudentDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="py-20 text-center text-sm text-slate-500">
-        <div className="h-8 w-8 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
+      <div className="py-20 text-center text-sm text-muted-foreground">
+        <div className="h-8 w-8 border-3 border-primary/30 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
         Loading student dossier...
       </div>
     )
@@ -299,11 +300,11 @@ export function StudentDetailPage() {
   if (isError || !student) {
     return (
       <div className="py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-slate-900">Student Record Not Found</h2>
-        <p className="text-sm text-slate-500">The requested student identity does not exist.</p>
+        <h2 className="text-xl font-bold text-foreground">Student Record Not Found</h2>
+        <p className="text-sm text-muted-foreground">The requested student identity does not exist.</p>
         <Link
           to="/students"
-          className="inline-block px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-xl"
+          className="inline-block px-4 py-2 text-sm font-semibold text-white bg-primary rounded-xl"
         >
           Return to Directory
         </Link>
@@ -344,12 +345,12 @@ export function StudentDetailPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Breadcrumb Navigation */}
-      <div className="flex items-center space-x-2 text-sm text-slate-500">
-        <Link to="/students" className="hover:text-indigo-600 transition">
+      <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+        <Link to="/students" className="hover:text-primary transition">
           Students
         </Link>
         <span>/</span>
-        <span className="font-semibold text-slate-900">{student.full_name}</span>
+        <span className="font-semibold text-foreground">{student.full_name}</span>
       </div>
 
       {feedback && (
@@ -359,7 +360,7 @@ export function StudentDetailPage() {
       )}
 
       {/* Profile Header Card */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-start sm:items-center space-x-5">
           {/* Avatar / Photo with upload action */}
           <div className="relative group shrink-0">
@@ -367,10 +368,10 @@ export function StudentDetailPage() {
               <img
                 src={student.photo}
                 alt={student.full_name}
-                className="h-20 w-20 rounded-2xl object-cover border-2 border-slate-200 shadow-xs"
+                className="h-20 w-20 rounded-2xl object-cover border-2 border-border shadow-xs"
               />
             ) : (
-              <div className="h-20 w-20 rounded-2xl bg-indigo-100 text-indigo-700 font-extrabold text-2xl flex items-center justify-center border-2 border-indigo-200 shadow-xs">
+              <div className="h-20 w-20 rounded-2xl bg-primary/15 text-primary font-extrabold text-2xl flex items-center justify-center border-2 border-primary/30 shadow-xs">
                 {initial}
               </div>
             )}
@@ -391,17 +392,17 @@ export function StudentDetailPage() {
 
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
-              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
                 {student.admission_number}
               </span>
               <Badge variant={student.status === 'ACTIVE' ? 'success' : student.status === 'GRADUATED' ? 'primary' : 'neutral'}>
                 {student.status_display}
               </Badge>
             </div>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-2xl font-extrabold text-foreground tracking-tight">
               {student.full_name}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               {currentEnrolment
                 ? `Currently in ${currentEnrolment.academic_class_name} - Section ${currentEnrolment.section_name} (${currentEnrolment.academic_year_name})`
                 : 'No active academic year placement recorded.'}
@@ -413,7 +414,7 @@ export function StudentDetailPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/students/${student.id}/edit`}
-            className="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+            className="px-4 py-2 text-sm font-semibold text-foreground bg-muted hover:bg-muted rounded-xl transition"
           >
             Edit Profile
           </Link>
@@ -446,7 +447,7 @@ export function StudentDetailPage() {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-border">
         <nav className="flex space-x-6" aria-label="Tabs">
           {[
             { id: 'overview', label: 'Student Dossier & Placement' },
@@ -459,8 +460,8 @@ export function StudentDetailPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
                 activeTab === tab.id
-                  ? 'border-indigo-600 text-indigo-600 font-semibold'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  ? 'border-primary text-primary font-semibold'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
               {tab.label}
@@ -475,31 +476,31 @@ export function StudentDetailPage() {
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Current Academic Placement */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-            <h3 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">
+          <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+            <h3 className="font-bold text-foreground text-base border-b border-border pb-2">
               Academic Placement
             </h3>
             {currentEnrolment ? (
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-xs text-slate-400 block font-medium">Academic Year</span>
-                  <span className="font-semibold text-slate-900">{currentEnrolment.academic_year_name}</span>
+                  <span className="text-xs text-muted-foreground block font-medium">Academic Year</span>
+                  <span className="font-semibold text-foreground">{currentEnrolment.academic_year_name}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-400 block font-medium">Class Offering</span>
-                  <span className="font-semibold text-slate-900">{currentEnrolment.academic_class_name}</span>
+                  <span className="text-xs text-muted-foreground block font-medium">Class Offering</span>
+                  <span className="font-semibold text-foreground">{currentEnrolment.academic_class_name}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-400 block font-medium">Section Cohort</span>
-                  <span className="font-semibold text-slate-900">Section {currentEnrolment.section_name}</span>
+                  <span className="text-xs text-muted-foreground block font-medium">Section Cohort</span>
+                  <span className="font-semibold text-foreground">Section {currentEnrolment.section_name}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-400 block font-medium">Roll Number</span>
-                  <span className="font-semibold text-slate-900">{currentEnrolment.roll_number || '—'}</span>
+                  <span className="text-xs text-muted-foreground block font-medium">Roll Number</span>
+                  <span className="font-semibold text-foreground">{currentEnrolment.roll_number || '—'}</span>
                 </div>
               </div>
             ) : (
-              <div className="py-6 text-center text-sm text-slate-500">
+              <div className="py-6 text-center text-sm text-muted-foreground">
                 <p>No current academic enrolment recorded.</p>
                 <button
                   type="button"
@@ -507,7 +508,7 @@ export function StudentDetailPage() {
                     setActiveTab('history')
                     setIsEnrolModalOpen(true)
                   }}
-                  className="mt-2 text-xs font-semibold text-indigo-600 hover:underline"
+                  className="mt-2 text-xs font-semibold text-primary hover:underline"
                 >
                   + Add Enrolment
                 </button>
@@ -516,47 +517,47 @@ export function StudentDetailPage() {
           </div>
 
           {/* Personal Information */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-            <h3 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">
+          <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+            <h3 className="font-bold text-foreground text-base border-b border-border pb-2">
               Personal Attributes
             </h3>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Date of Birth</span>
-                <span className="font-semibold text-slate-900">{student.date_of_birth}</span>
+                <span className="text-xs text-muted-foreground block font-medium">Date of Birth</span>
+                <span className="font-semibold text-foreground">{student.date_of_birth}</span>
               </div>
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Gender</span>
-                <span className="font-semibold text-slate-900">{student.gender_display}</span>
+                <span className="text-xs text-muted-foreground block font-medium">Gender</span>
+                <span className="font-semibold text-foreground">{student.gender_display}</span>
               </div>
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Blood Group</span>
-                <span className="font-semibold text-slate-900">{student.blood_group_display}</span>
+                <span className="text-xs text-muted-foreground block font-medium">Blood Group</span>
+                <span className="font-semibold text-foreground">{student.blood_group_display}</span>
               </div>
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Account Status</span>
-                <span className="font-semibold text-slate-900">{student.status_display}</span>
+                <span className="text-xs text-muted-foreground block font-medium">Account Status</span>
+                <span className="font-semibold text-foreground">{student.status_display}</span>
               </div>
             </div>
           </div>
 
           {/* Contact Details & Address */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-            <h3 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">
+          <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+            <h3 className="font-bold text-foreground text-base border-b border-border pb-2">
               Contact & Address
             </h3>
             <div className="space-y-3 text-sm">
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Primary Mobile</span>
-                <span className="font-semibold text-slate-900">{student.mobile_number || '—'}</span>
+                <span className="text-xs text-muted-foreground block font-medium">Primary Mobile</span>
+                <span className="font-semibold text-foreground">{student.mobile_number || '—'}</span>
               </div>
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Email Address</span>
-                <span className="font-semibold text-slate-900">{student.email || '—'}</span>
+                <span className="text-xs text-muted-foreground block font-medium">Email Address</span>
+                <span className="font-semibold text-foreground">{student.email || '—'}</span>
               </div>
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Residential Address</span>
-                <p className="text-slate-800 font-medium">
+                <span className="text-xs text-muted-foreground block font-medium">Residential Address</span>
+                <p className="text-foreground font-medium">
                   {[student.address_line1, student.address_line2, student.city, student.state, student.postal_code]
                     .filter(Boolean)
                     .join(', ') || 'No address on file'}
@@ -566,26 +567,26 @@ export function StudentDetailPage() {
           </div>
 
           {/* Emergency Contact */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-            <h3 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">
+          <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+            <h3 className="font-bold text-foreground text-base border-b border-border pb-2">
               Emergency Contact
             </h3>
             <div className="space-y-3 text-sm">
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Contact Person Name</span>
-                <span className="font-semibold text-slate-900">{student.emergency_contact_name || '—'}</span>
+                <span className="text-xs text-muted-foreground block font-medium">Contact Person Name</span>
+                <span className="font-semibold text-foreground">{student.emergency_contact_name || '—'}</span>
               </div>
               <div>
-                <span className="text-xs text-slate-400 block font-medium">Emergency Phone Number</span>
-                <span className="font-semibold text-slate-900">{student.emergency_contact_number || '—'}</span>
+                <span className="text-xs text-muted-foreground block font-medium">Emergency Phone Number</span>
+                <span className="font-semibold text-foreground">{student.emergency_contact_number || '—'}</span>
               </div>
             </div>
           </div>
 
           {/* Portal Login & Invitation Status */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="font-bold text-slate-900 text-base">Student Portal Login &amp; Invitation</h3>
+          <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <h3 className="font-bold text-foreground text-base">Student Portal Login &amp; Invitation</h3>
               {student.has_login ? (
                 <Badge variant="success">Active</Badge>
               ) : (
@@ -596,23 +597,23 @@ export function StudentDetailPage() {
             {student.has_login ? (
               <div className="space-y-2 text-sm">
                 <div>
-                  <span className="text-xs text-slate-400 block font-medium">Portal Username</span>
-                  <span className="font-mono font-semibold text-slate-900">@{student.username}</span>
+                  <span className="text-xs text-muted-foreground block font-medium">Portal Username</span>
+                  <span className="font-mono font-semibold text-foreground">@{student.username}</span>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   This student has an active portal account and can log in to view certificates, library borrowings, notices, and events.
                 </p>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500 font-medium">Latest Invitation:</span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="text-muted-foreground font-medium">Latest Invitation:</span>
+                  <span className="font-semibold text-foreground">
                     {student.latest_invitation?.status || 'No invitation issued'}
                   </span>
                 </div>
                 {student.latest_invitation?.expires_at && (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Expires: {new Date(student.latest_invitation.expires_at).toLocaleString()}
                   </p>
                 )}
@@ -670,11 +671,11 @@ export function StudentDetailPage() {
       {/* TAB 2: ACADEMIC ENROLMENT HISTORY                                   */}
       {/* =================================================================== */}
       {activeTab === 'history' && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
             <div>
-              <h3 className="font-bold text-slate-900 text-base">Academic Enrolment Timeline</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="font-bold text-foreground text-base">Academic Enrolment Timeline</h3>
+              <p className="text-xs text-muted-foreground">
                 Preserved historical record of class placements across academic years.
               </p>
             </div>
@@ -692,13 +693,13 @@ export function StudentDetailPage() {
           </div>
 
           {enrolments.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-500">
+            <div className="py-12 text-center text-sm text-muted-foreground">
               No academic year enrolments recorded yet for this student.
             </div>
           ) : (
-            <div className="overflow-x-auto border border-slate-200 rounded-xl">
+            <div className="overflow-x-auto border border-border rounded-xl">
               <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50 text-slate-700">
+                <thead className="bg-muted/50 text-foreground">
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold">Academic Year</th>
                     <th className="px-4 py-3 text-left font-semibold">Class Grade</th>
@@ -708,14 +709,14 @@ export function StudentDetailPage() {
                     <th className="px-4 py-3 text-center font-semibold">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-slate-100 bg-background">
                   {enrolments.map((enrol) => (
-                    <tr key={enrol.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-semibold text-slate-900">{enrol.academic_year_name}</td>
-                      <td className="px-4 py-3 text-slate-800 font-medium">{enrol.academic_class_name}</td>
-                      <td className="px-4 py-3 text-slate-600">Section {enrol.section_name}</td>
+                    <tr key={enrol.id} className="hover:bg-muted/50">
+                      <td className="px-4 py-3 font-semibold text-foreground">{enrol.academic_year_name}</td>
+                      <td className="px-4 py-3 text-foreground font-medium">{enrol.academic_class_name}</td>
+                      <td className="px-4 py-3 text-muted-foreground">Section {enrol.section_name}</td>
                       <td className="px-4 py-3 text-center font-mono text-xs">{enrol.roll_number || '—'}</td>
-                      <td className="px-4 py-3 text-slate-500">{enrol.enrolment_date}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{enrol.enrolment_date}</td>
                       <td className="px-4 py-3 text-center">
                         <Badge variant={enrol.status === 'ACTIVE' ? 'success' : 'neutral'}>
                           {enrol.status_display}
@@ -729,22 +730,22 @@ export function StudentDetailPage() {
           )}
 
           {/* Promotion Decision Audit History */}
-          <div className="pt-6 border-t border-slate-100 space-y-3">
+          <div className="pt-6 border-t border-border space-y-3">
             <div>
-              <h4 className="font-bold text-slate-900 text-sm">Promotion Decisions & Academic Progression History</h4>
-              <p className="text-xs text-slate-500">
+              <h4 className="font-bold text-foreground text-sm">Promotion Decisions & Academic Progression History</h4>
+              <p className="text-xs text-muted-foreground">
                 Permanent, auditable record of promotions, retentions, transfers, and post-promotion decision changes.
               </p>
             </div>
 
             {promotionHistory.length === 0 ? (
-              <p className="text-xs text-slate-400 italic py-2">
+              <p className="text-xs text-muted-foreground italic py-2">
                 No promotion transition history recorded for this student yet.
               </p>
             ) : (
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+              <div className="overflow-x-auto border border-border rounded-xl">
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead className="bg-slate-50 text-slate-700 font-semibold">
+                  <thead className="bg-muted/50 text-foreground font-semibold">
                     <tr>
                       <th className="px-3 py-2 text-left">Date</th>
                       <th className="px-3 py-2 text-left">Action Type</th>
@@ -755,10 +756,10 @@ export function StudentDetailPage() {
                       <th className="px-3 py-2 text-left">Recorded By</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
+                  <tbody className="divide-y divide-slate-100 bg-background">
                     {promotionHistory.map((h) => (
-                      <tr key={h.id} className="hover:bg-slate-50/70">
-                        <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                      <tr key={h.id} className="hover:bg-muted/50">
+                        <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">
                           {new Date(h.created_at).toLocaleDateString()}
                         </td>
                         <td className="px-3 py-2">
@@ -766,23 +767,23 @@ export function StudentDetailPage() {
                             className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
                               h.action_type === 'POST_PROMOTION_CHANGE'
                                 ? 'bg-amber-100 text-amber-800'
-                                : 'bg-indigo-100 text-indigo-800'
+                                : 'bg-primary/15 text-primary'
                             }`}
                           >
                             {h.action_type === 'POST_PROMOTION_CHANGE' ? 'Post-Promotion Change' : 'Initial Confirmation'}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-slate-700">
+                        <td className="px-3 py-2 text-foreground">
                           {h.source_class_name} - {h.source_section_name} ({h.source_academic_year_name})
                         </td>
-                        <td className="px-3 py-2 text-slate-700">
+                        <td className="px-3 py-2 text-foreground">
                           {h.destination_academic_year_name}
                         </td>
                         <td className="px-3 py-2">
                           <span
                             className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
                               h.new_decision === 'PROMOTED'
-                                ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-primary/15 text-primary'
                                 : h.new_decision === 'RETAINED'
                                 ? 'bg-blue-100 text-blue-800'
                                 : h.new_decision === 'TRANSFERRED_OUT'
@@ -792,12 +793,12 @@ export function StudentDetailPage() {
                           >
                             {h.new_decision}
                           </span>
-                          {h.new_destination && <span className="ml-1 text-slate-600 font-medium">({h.new_destination})</span>}
+                          {h.new_destination && <span className="ml-1 text-muted-foreground font-medium">({h.new_destination})</span>}
                         </td>
-                        <td className="px-3 py-2 text-slate-600 max-w-xs truncate" title={h.reason}>
+                        <td className="px-3 py-2 text-muted-foreground max-w-xs truncate" title={h.reason}>
                           {h.reason || '—'}
                         </td>
-                        <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                        <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">
                           {h.performed_by_name || 'System / Admin'}
                         </td>
                       </tr>
@@ -814,11 +815,11 @@ export function StudentDetailPage() {
       {/* TAB 3: CONFIDENTIAL DOCUMENTS                                       */}
       {/* =================================================================== */}
       {activeTab === 'documents' && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-border">
             <div>
-              <h3 className="font-bold text-slate-900 text-base">Student Document Vault</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="font-bold text-foreground text-base">Student Document Vault</h3>
+              <p className="text-xs text-muted-foreground">
                 Official verification archives, uploaded certificates, and system-generated PDF attestations.
               </p>
             </div>
@@ -845,13 +846,13 @@ export function StudentDetailPage() {
           </div>
 
           {documents.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-500">
+            <div className="py-12 text-center text-sm text-muted-foreground">
               No documents or generated certificates in vault.
             </div>
           ) : (
-            <div className="overflow-x-auto border border-slate-200 rounded-xl">
+            <div className="overflow-x-auto border border-border rounded-xl">
               <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50 text-slate-700">
+                <thead className="bg-muted/50 text-foreground">
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold">Title</th>
                     <th className="px-4 py-3 text-left font-semibold">Classification</th>
@@ -861,10 +862,10 @@ export function StudentDetailPage() {
                     <th className="px-4 py-3 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-slate-100 bg-background">
                   {documents.map((doc) => (
-                    <tr key={doc.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-semibold text-slate-900">
+                    <tr key={doc.id} className="hover:bg-muted/50">
+                      <td className="px-4 py-3 font-semibold text-foreground">
                         {doc.title}
                         {doc.is_generated && (
                           <span className="ml-2 text-xs font-normal text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
@@ -878,25 +879,25 @@ export function StudentDetailPage() {
                             Generated Certificate
                           </span>
                         ) : (
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-muted text-foreground">
                             {doc.document_type_display}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-600 truncate max-w-xs">
+                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground truncate max-w-xs">
                         {doc.original_filename}
                       </td>
-                      <td className="px-4 py-3 text-center text-xs text-slate-500">
+                      <td className="px-4 py-3 text-center text-xs text-muted-foreground">
                         {doc.file_size ? `${Math.round(doc.file_size / 1024)} KB` : '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-muted-foreground">
                         {new Date(doc.uploaded_at).toLocaleDateString()}
                       </td>
                       <td className="px-4 py-3 text-right space-x-2">
                         <a
                           href={doc.download_url}
                           download
-                          className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                          className="text-xs font-semibold text-primary hover:text-primary"
                         >
                           Download
                         </a>
@@ -907,7 +908,7 @@ export function StudentDetailPage() {
                               deleteDocMutation.mutate(doc.id)
                             }
                           }}
-                          className="text-xs font-semibold text-red-600 hover:text-red-800 cursor-pointer"
+                          className="text-xs font-semibold text-destructive hover:text-red-800 cursor-pointer"
                         >
                           Delete
                         </button>
@@ -925,7 +926,7 @@ export function StudentDetailPage() {
       {/* TAB 4: GUARDIANS & FAMILY                                           */}
       {/* =================================================================== */}
       {activeTab === 'guardians' && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs">
           <StudentGuardiansSection
             studentId={student.id}
             studentName={student.full_name}
@@ -948,14 +949,14 @@ export function StudentDetailPage() {
           className="space-y-4"
         >
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Academic Year *</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Academic Year *</label>
+            <AppSelect
               value={modalYearId}
               onChange={(e) => {
                 setModalYearId(e.target.value)
                 setModalClassId('')
               }}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-ring"
               {...registerEnrolment('academic_year')}
             >
               <option value="">-- Choose Academic Year --</option>
@@ -964,19 +965,19 @@ export function StudentDetailPage() {
                   {y.name} {y.is_active ? '★ (Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
             {enrolErrors.academic_year && (
-              <p className="mt-1 text-xs text-red-500">{enrolErrors.academic_year.message}</p>
+              <p className="mt-1 text-xs text-destructive">{enrolErrors.academic_year.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Class Grade *</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Class Grade *</label>
+            <AppSelect
               value={modalClassId}
               onChange={(e) => setModalClassId(e.target.value)}
               disabled={!modalYearId || modalClasses.length === 0}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-ring disabled:opacity-50"
               {...registerEnrolment('academic_class')}
             >
               <option value="">-- Choose Class Offering --</option>
@@ -985,17 +986,17 @@ export function StudentDetailPage() {
                   {c.class_grade_name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
             {enrolErrors.academic_class && (
-              <p className="mt-1 text-xs text-red-500">{enrolErrors.academic_class.message}</p>
+              <p className="mt-1 text-xs text-destructive">{enrolErrors.academic_class.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Section Cohort *</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Section Cohort *</label>
+            <AppSelect
               disabled={!modalClassId || modalSections.length === 0}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-ring disabled:opacity-50"
               {...registerEnrolment('section')}
             >
               <option value="">-- Choose Section --</option>
@@ -1004,14 +1005,14 @@ export function StudentDetailPage() {
                   Section {s.name}
                 </option>
               ))}
-            </select>
+            </AppSelect>
             {enrolErrors.section && (
-              <p className="mt-1 text-xs text-red-500">{enrolErrors.section.message}</p>
+              <p className="mt-1 text-xs text-destructive">{enrolErrors.section.message}</p>
             )}
           </div>
 
-          <div className="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-            <span className="font-semibold text-slate-700">Notice:</span> Roll numbers are assigned sequentially via the &quot;Assign Roll Numbers&quot; bulk action.
+          <div className="text-xs text-muted-foreground bg-muted/50 p-2.5 rounded-lg border border-border">
+            <span className="font-semibold text-foreground">Notice:</span> Roll numbers are assigned sequentially via the &quot;Assign Roll Numbers&quot; bulk action.
           </div>
 
           <div className="pt-4 flex justify-end space-x-2">
@@ -1041,11 +1042,11 @@ export function StudentDetailPage() {
           {docError && <Alert variant="danger">{docError}</Alert>}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Document Type *</label>
-            <select
+            <label className="block text-sm font-medium text-foreground mb-1">Document Type *</label>
+            <AppSelect
               value={docType}
               onChange={(e) => setDocType(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-ring"
             >
               <option value="BIRTH_CERTIFICATE">Birth Certificate</option>
               <option value="TRANSFER_CERTIFICATE">Transfer Certificate</option>
@@ -1054,7 +1055,7 @@ export function StudentDetailPage() {
               <option value="ID_PROOF">Government ID Proof</option>
               <option value="MEDICAL_RECORD">Medical Record</option>
               <option value="OTHER">Other Document</option>
-            </select>
+            </AppSelect>
           </div>
 
           <Input
@@ -1066,20 +1067,20 @@ export function StudentDetailPage() {
           />
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Select File * (.pdf, .jpg, .png, .webp, .doc, .docx - Max 5MB)
             </label>
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
               onChange={(e) => setDocFile(e.target.files?.[0] || null)}
-              className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+              className="w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Description (Optional)
             </label>
             <textarea
@@ -1087,7 +1088,7 @@ export function StudentDetailPage() {
               value={docDescription}
               onChange={(e) => setDocDescription(e.target.value)}
               placeholder="Any relevant notes about the document..."
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-ring"
             />
           </div>
 
@@ -1118,83 +1119,83 @@ export function StudentDetailPage() {
           {certError && <Alert variant="danger">{certError}</Alert>}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Certificate Classification *
             </label>
-            <select
+            <AppSelect
               value={certType}
               onChange={(e) => {
                 setCertType(e.target.value)
                 setCertPreview(null)
               }}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-ring"
             >
               <option value="TRANSFER_CERTIFICATE">Transfer Certificate</option>
               <option value="BONAFIDE_CERTIFICATE">Bonafide Student Certificate</option>
               <option value="CONDUCT_CERTIFICATE">Character &amp; Conduct Certificate</option>
-            </select>
+            </AppSelect>
           </div>
 
           {/* Dynamic Additional Fields based on Certificate Type */}
           {certType === 'TRANSFER_CERTIFICATE' && (
-            <div className="space-y-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-              <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider block">
+            <div className="space-y-3 p-3.5 bg-muted/50 border border-border rounded-xl">
+              <span className="text-xs font-semibold text-foreground uppercase tracking-wider block">
                 Transfer Details
               </span>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-0.5">Reason for Leaving</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-0.5">Reason for Leaving</label>
                 <input
                   type="text"
                   value={certReason}
                   onChange={(e) => setCertReason(e.target.value)}
                   placeholder="e.g. Relocating with family"
-                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-0.5">Date of Leaving</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-0.5">Date of Leaving</label>
                   <input
                     type="date"
                     value={certLeavingDate}
                     onChange={(e) => setCertLeavingDate(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-0.5">Dues Status</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-0.5">Dues Status</label>
                   <input
                     type="text"
                     value={certDues}
                     onChange={(e) => setCertDues(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-0.5">General Conduct &amp; Character</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-0.5">General Conduct &amp; Character</label>
                 <input
                   type="text"
                   value={certConduct}
                   onChange={(e) => setCertConduct(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
                 />
               </div>
             </div>
           )}
 
           {certType === 'CONDUCT_CERTIFICATE' && (
-            <div className="space-y-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-              <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider block">
+            <div className="space-y-3 p-3.5 bg-muted/50 border border-border rounded-xl">
+              <span className="text-xs font-semibold text-foreground uppercase tracking-wider block">
                 Conduct &amp; Character Assessment
               </span>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-0.5">Conduct Assessment</label>
+                <label className="block text-xs font-medium text-muted-foreground mb-0.5">Conduct Assessment</label>
                 <input
                   type="text"
                   value={certConduct}
                   onChange={(e) => setCertConduct(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-border bg-background"
                 />
               </div>
             </div>
@@ -1204,29 +1205,29 @@ export function StudentDetailPage() {
           {certPreview && (
             <div className="p-4 bg-amber-50/20 border border-amber-200 rounded-xl space-y-3 font-serif">
               <div className="text-center">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide">
                   {certPreview.heading}
                 </span>
                 {certPreview.subheading && (
-                  <p className="text-xs text-slate-400 italic">{certPreview.subheading}</p>
+                  <p className="text-xs text-muted-foreground italic">{certPreview.subheading}</p>
                 )}
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line text-justify">
+              <p className="text-xs text-foreground leading-relaxed whitespace-pre-line text-justify">
                 {certPreview.body_content}
               </p>
-              <div className="flex justify-between items-end pt-2 text-xs text-slate-500 border-t border-amber-100">
+              <div className="flex justify-between items-end pt-2 text-xs text-muted-foreground border-t border-amber-100">
                 <span>Issue Date: {certPreview.issue_date}</span>
                 <span className="font-semibold">{certPreview.signature_title}</span>
               </div>
             </div>
           )}
 
-          <div className="pt-3 flex items-center justify-between border-t border-slate-100">
+          <div className="pt-3 flex items-center justify-between border-t border-border">
             <button
               type="button"
               onClick={() => previewCertMutation.mutate()}
               disabled={previewCertMutation.isPending}
-              className="px-3.5 py-2 text-xs font-semibold text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-2 text-xs font-semibold text-foreground border border-border rounded-lg hover:bg-muted/50 cursor-pointer disabled:opacity-50"
             >
               {previewCertMutation.isPending ? 'Generating Preview...' : 'Preview Certificate'}
             </button>

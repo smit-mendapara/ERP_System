@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function ResolveIncidentModal({
   isOpen,
   onClose,
@@ -34,16 +35,16 @@ export default function ResolveIncidentModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-background rounded-xl max-w-md w-full p-6 shadow-xl border border-border space-y-4">
         <div className="flex justify-between items-center">
-          <h3 className="text-base font-bold text-slate-900">Resolve Incident</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+          <h3 className="text-base font-bold text-foreground">Resolve Incident</h3>
+          <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
 
-        <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1">
-          <p className="font-semibold text-slate-800">{incident.book_title}</p>
-          <p className="text-slate-500 font-mono">Accession: {incident.accession_number} • {incident.incident_type}</p>
+        <div className="p-3 bg-muted/50 border border-border rounded-xl text-xs space-y-1">
+          <p className="font-semibold text-foreground">{incident.book_title}</p>
+          <p className="text-muted-foreground font-mono">Accession: {incident.accession_number} • {incident.incident_type}</p>
         </div>
 
         {error && (
@@ -54,36 +55,36 @@ export default function ResolveIncidentModal({
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Resolution Action *</label>
-            <select
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Resolution Action *</label>
+            <AppSelect
               value={resolutionType}
               onChange={(e) => setResolutionType(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
             >
               <option value="REPAIRED">Repaired / Restored to Library</option>
               <option value="RECOVERED">Recovered Lost Copy</option>
               <option value="REPLACED">Replaced by Borrower / Donor</option>
               <option value="WRITTEN_OFF">Written Off Decommissioned</option>
-            </select>
+            </AppSelect>
           </div>
 
           <div>
-            <label className="block text-2xs font-bold text-slate-700 uppercase mb-1">Resolution Remarks</label>
+            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Resolution Remarks</label>
             <textarea
               rows={2}
               placeholder="Details on inspection, repairs, or replacement..."
               value={resolutionNotes}
               onChange={(e) => setResolutionNotes(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+              className="w-full px-3 py-2 bg-muted/50 border border-border rounded-xl text-xs"
             />
           </div>
 
-          <label className="flex items-center space-x-2 text-xs text-slate-700 font-semibold cursor-pointer">
+          <label className="flex items-center space-x-2 text-xs text-foreground font-semibold cursor-pointer">
             <input
               type="checkbox"
               checked={restoreToAvailable}
               onChange={(e) => setRestoreToAvailable(e.target.checked)}
-              className="rounded-sm text-indigo-600 h-4 w-4"
+              className="rounded-sm text-primary h-4 w-4"
             />
             <span>Restore physical copy status back to Available</span>
           </label>
@@ -92,14 +93,14 @@ export default function ResolveIncidentModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
+              className="px-4 py-2 bg-muted hover:bg-muted text-foreground rounded-xl text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs disabled:opacity-50"
+              className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold shadow-xs disabled:opacity-50"
             >
               {isSubmitting ? 'Resolving...' : 'Confirm Resolution'}
             </button>

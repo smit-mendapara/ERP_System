@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import Alert from '../../../components/ui/Alert'
-import Modal from '../../../components/ui/Modal'
+import Alert from '@/components/ui/AppAlert'
+import Modal from '@/components/ui/AppModal'
 import guardiansApi from '../api/guardiansApi'
 
+import AppSelect from '@/components/ui/AppSelect'
 const RELATIONSHIP_OPTIONS = [
   { value: 'FATHER', label: 'Father' },
   { value: 'MOTHER', label: 'Mother' },
@@ -66,8 +67,8 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-bold text-slate-900">Guardians & Family Contacts</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h3 className="text-base font-bold text-foreground">Guardians & Family Contacts</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Registered family guardians, relationship roles, and contact points for {studentName}.
           </p>
         </div>
@@ -75,7 +76,7 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
         {familyId && (
           <Link
             to={`/guardians/${familyId}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold transition cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-primary/10 hover:bg-primary/15 text-primary rounded-xl text-xs font-semibold transition cursor-pointer self-start sm:self-auto"
           >
             <span>View Family Dossier & Siblings →</span>
           </Link>
@@ -84,15 +85,15 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
 
       {/* Family Banner */}
       {familyName && (
-        <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+        <div className="p-4 bg-muted/50 border border-border rounded-xl flex items-center justify-between">
           <div>
-            <span className="text-xs text-slate-400 font-medium block">Associated Family Unit</span>
-            <span className="text-sm font-bold text-slate-900">{familyName}</span>
+            <span className="text-xs text-muted-foreground font-medium block">Associated Family Unit</span>
+            <span className="text-sm font-bold text-foreground">{familyName}</span>
           </div>
           {familyId && (
             <Link
               to={`/guardians/${familyId}`}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+              className="text-xs font-semibold text-primary hover:text-primary"
             >
               Manage Family
             </Link>
@@ -108,18 +109,18 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
 
       {/* Guardians List */}
       {isLoading ? (
-        <div className="p-8 text-center text-slate-500 text-sm">Loading guardian records...</div>
+        <div className="p-8 text-center text-muted-foreground text-sm">Loading guardian records...</div>
       ) : isError ? (
         <div className="p-8 text-center text-rose-500 text-sm">
           Failed to load guardian records. {error?.response?.data?.detail || ''}
         </div>
       ) : guardians.length === 0 ? (
-        <div className="p-10 text-center bg-slate-50 border border-dashed border-slate-300 rounded-2xl">
-          <svg className="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="p-10 text-center bg-muted/50 border border-dashed border-border rounded-2xl">
+          <svg className="w-10 h-10 mx-auto text-muted-foreground/70 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <p className="text-sm font-semibold text-slate-700">No Guardians Linked Yet</p>
-          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+          <p className="text-sm font-semibold text-foreground">No Guardians Linked Yet</p>
+          <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
             This student has no associated guardians recorded. Manage family details from the Guardian Management directory.
           </p>
         </div>
@@ -133,31 +134,31 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
             return (
               <div
                 key={rel.id || rel.relationship_id}
-                className={`p-5 rounded-2xl border transition bg-white flex flex-col justify-between ${
+                className={`p-5 rounded-2xl border transition bg-background flex flex-col justify-between ${
                   isPrimary
-                    ? 'border-indigo-300 ring-2 ring-indigo-100 shadow-xs'
-                    : 'border-slate-200 hover:border-slate-300'
+                    ? 'border-primary/30 ring-2 ring-indigo-100 shadow-xs'
+                    : 'border-border hover:border-border'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-sm">
+                      <div className="w-10 h-10 rounded-xl bg-muted text-foreground flex items-center justify-center font-bold text-sm">
                         {guardianName.charAt(0).toUpperCase()}
                       </div>
                       <div>
                         {familyId ? (
                           <Link
                             to={`/guardians/${familyId}`}
-                            className="text-sm font-bold text-slate-900 hover:text-indigo-600 transition"
+                            className="text-sm font-bold text-foreground hover:text-primary transition"
                           >
                             {guardianName}
                           </Link>
                         ) : (
-                          <span className="text-sm font-bold text-slate-900">{guardianName}</span>
+                          <span className="text-sm font-bold text-foreground">{guardianName}</span>
                         )}
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30">
                             {rel.relationship_type_display || rel.relationship_type}
                           </span>
                           {rel.is_active === false && (
@@ -176,39 +177,39 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
                     )}
                   </div>
 
-                  <div className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                  <div className="space-y-1.5 text-xs text-muted-foreground pt-2 border-t border-border">
                     <div className="flex items-center gap-2">
-                      <span className="text-slate-400 font-medium w-16">Phone:</span>
-                      <span className="font-semibold text-slate-800">{phone}</span>
+                      <span className="text-muted-foreground font-medium w-16">Phone:</span>
+                      <span className="font-semibold text-foreground">{phone}</span>
                     </div>
 
                     {rel.email && (
                       <div className="flex items-center gap-2">
-                        <span className="text-slate-400 font-medium w-16">Email:</span>
-                        <span className="text-slate-700">{rel.email}</span>
+                        <span className="text-muted-foreground font-medium w-16">Email:</span>
+                        <span className="text-foreground">{rel.email}</span>
                       </div>
                     )}
 
                     {rel.occupation && (
                       <div className="flex items-center gap-2">
-                        <span className="text-slate-400 font-medium w-16">Occupation:</span>
-                        <span className="text-slate-700">{rel.occupation}</span>
+                        <span className="text-muted-foreground font-medium w-16">Occupation:</span>
+                        <span className="text-foreground">{rel.occupation}</span>
                       </div>
                     )}
 
                     {rel.address && (
                       <div className="flex items-start gap-2 pt-0.5">
-                        <span className="text-slate-400 font-medium w-16 shrink-0">Address:</span>
-                        <span className="text-slate-600 line-clamp-2">{rel.address}</span>
+                        <span className="text-muted-foreground font-medium w-16 shrink-0">Address:</span>
+                        <span className="text-muted-foreground line-clamp-2">{rel.address}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs">
                   <button
                     onClick={() => handleOpenEdit(rel)}
-                    className="font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    className="font-medium text-primary hover:text-primary cursor-pointer"
                   >
                     Edit Relationship Type
                   </button>
@@ -216,7 +217,7 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
                   {familyId && (
                     <Link
                       to={`/guardians/${familyId}`}
-                      className="text-slate-500 hover:text-slate-800 font-medium"
+                      className="text-muted-foreground hover:text-foreground font-medium"
                     >
                       Family Profile →
                     </Link>
@@ -237,37 +238,37 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
       >
         <form onSubmit={handleSaveRelationship} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-foreground mb-1">
               Relationship to {studentName}
             </label>
-            <select
+            <AppSelect
               value={selectedRelType}
               onChange={(e) => setSelectedRelType(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring"
             >
               {RELATIONSHIP_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-            </select>
-            <p className="text-xs text-slate-400 mt-1.5">
+            </AppSelect>
+            <p className="text-xs text-muted-foreground mt-1.5">
               Specific relationship of this guardian to this individual student.
             </p>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
             <button
               type="button"
               onClick={() => setEditingRel(null)}
-              className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-border rounded-xl text-xs font-medium text-foreground hover:bg-muted/50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={updateRelMutation.isPending}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
+              className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
             >
               {updateRelMutation.isPending ? 'Saving...' : 'Update Relationship'}
             </button>

@@ -88,20 +88,20 @@ export default function HolidaysPage() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Holiday Master</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Holiday Master</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Manage school holidays, annual vacation breaks, and academic year calendar configurations.
           </p>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
+        <div className="flex items-center rounded-xl bg-muted p-1 border border-border">
           <button
             onClick={() => setActiveTab('list')}
             className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition ${
               activeTab === 'list'
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-background text-primary shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -114,8 +114,8 @@ export default function HolidaysPage() {
             onClick={() => setActiveTab('categories')}
             className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition ${
               activeTab === 'categories'
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-background text-primary shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

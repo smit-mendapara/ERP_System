@@ -20,7 +20,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
       let match = remaining.match(/^`([^`]+)`/)
       if (match) {
         tokens.push(
-          <code key={key++} className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-mono">
+          <code key={key++} className="px-1.5 py-0.5 rounded bg-muted text-foreground text-xs font-mono">
             {match[1]}
           </code>
         )
@@ -31,7 +31,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
       // 2. Bold: **text** or __text__
       match = remaining.match(/^\*\*([^*]+)\*\*/) || remaining.match(/^__([^_]+)__/)
       if (match) {
-        tokens.push(<strong key={key++} className="font-semibold text-slate-900">{parseInline(match[1])}</strong>)
+        tokens.push(<strong key={key++} className="font-semibold text-foreground">{parseInline(match[1])}</strong>)
         remaining = remaining.slice(match[0].length)
         continue
       }
@@ -39,7 +39,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
       // 3. Italic: *text* or _text_
       match = remaining.match(/^\*([^*]+)\*/) || remaining.match(/^_([^_]+)_/)
       if (match) {
-        tokens.push(<em key={key++} className="italic text-slate-800">{parseInline(match[1])}</em>)
+        tokens.push(<em key={key++} className="italic text-foreground">{parseInline(match[1])}</em>)
         remaining = remaining.slice(match[0].length)
         continue
       }
@@ -47,7 +47,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
       // 4. Strikethrough: ~~text~~
       match = remaining.match(/^~~([^~]+)~~/)
       if (match) {
-        tokens.push(<del key={key++} className="line-through text-slate-400">{parseInline(match[1])}</del>)
+        tokens.push(<del key={key++} className="line-through text-muted-foreground">{parseInline(match[1])}</del>)
         remaining = remaining.slice(match[0].length)
         continue
       }
@@ -63,7 +63,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
             href={isSafe ? url : '#'}
             target={url.startsWith('/') ? undefined : '_blank'}
             rel="noopener noreferrer"
-            className="text-indigo-600 hover:text-indigo-800 underline font-medium"
+            className="text-primary hover:text-primary underline font-medium"
           >
             {match[1]}
           </a>
@@ -116,7 +116,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
 
     // 2. Horizontal rule: --- or ***
     if (/^(---|___|\*\*\*)\s*$/.test(line.trim())) {
-      blocks.push(<hr key={blocks.length} className="my-4 border-slate-200" />)
+      blocks.push(<hr key={blocks.length} className="my-4 border-border" />)
       i++
       continue
     }
@@ -127,12 +127,12 @@ export default function MarkdownRenderer({ content, className = '' }) {
       const level = headingMatch[1].length
       const text = headingMatch[2]
       const headingClasses = {
-        1: 'text-xl font-bold text-slate-900 mt-4 mb-2',
-        2: 'text-lg font-bold text-slate-900 mt-3 mb-1.5',
-        3: 'text-base font-bold text-slate-900 mt-2.5 mb-1',
-        4: 'text-sm font-bold text-slate-900 mt-2 mb-1',
-        5: 'text-xs font-bold text-slate-900 mt-2 mb-1',
-        6: 'text-xs font-semibold text-slate-700 mt-2 mb-1',
+        1: 'text-xl font-bold text-foreground mt-4 mb-2',
+        2: 'text-lg font-bold text-foreground mt-3 mb-1.5',
+        3: 'text-base font-bold text-foreground mt-2.5 mb-1',
+        4: 'text-sm font-bold text-foreground mt-2 mb-1',
+        5: 'text-xs font-bold text-foreground mt-2 mb-1',
+        6: 'text-xs font-semibold text-foreground mt-2 mb-1',
       }
       const Tag = `h${level}`
       blocks.push(
@@ -152,7 +152,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
         i++
       }
       blocks.push(
-        <blockquote key={blocks.length} className="border-l-4 border-indigo-400 pl-3 my-2 text-slate-600 italic text-sm">
+        <blockquote key={blocks.length} className="border-l-4 border-indigo-400 pl-3 my-2 text-muted-foreground italic text-sm">
           {quoteLines.map((ql, idx) => (
             <p key={idx}>{parseInline(ql)}</p>
           ))}
@@ -169,7 +169,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
         i++
       }
       blocks.push(
-        <ul key={blocks.length} className="list-disc list-inside my-2 space-y-1 text-sm text-slate-700">
+        <ul key={blocks.length} className="list-disc list-inside my-2 space-y-1 text-sm text-foreground">
           {items.map((item, idx) => (
             <li key={idx} className="leading-relaxed">{parseInline(item)}</li>
           ))}
@@ -186,7 +186,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
         i++
       }
       blocks.push(
-        <ol key={blocks.length} className="list-decimal list-inside my-2 space-y-1 text-sm text-slate-700">
+        <ol key={blocks.length} className="list-decimal list-inside my-2 space-y-1 text-sm text-foreground">
           {items.map((item, idx) => (
             <li key={idx} className="leading-relaxed">{parseInline(item)}</li>
           ))}
@@ -209,10 +209,10 @@ export default function MarkdownRenderer({ content, className = '' }) {
       const body = hasSep ? tableRows.slice(2) : tableRows
 
       blocks.push(
-        <div key={blocks.length} className="my-3 overflow-x-auto rounded-xl border border-slate-200">
+        <div key={blocks.length} className="my-3 overflow-x-auto rounded-xl border border-border">
           <table className="min-w-full divide-y divide-slate-200 text-xs">
             {headers.length > 0 && (
-              <thead className="bg-slate-50 font-semibold text-slate-700">
+              <thead className="bg-muted/50 font-semibold text-foreground">
                 <tr>
                   {headers.map((h, hIdx) => (
                     <th key={hIdx} className="px-3 py-2 text-left">{parseInline(h)}</th>
@@ -220,11 +220,11 @@ export default function MarkdownRenderer({ content, className = '' }) {
                 </tr>
               </thead>
             )}
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-background">
               {body.map((r, rIdx) => (
                 <tr key={rIdx}>
                   {r.map((cell, cIdx) => (
-                    <td key={cIdx} className="px-3 py-2 text-slate-600">{parseInline(cell)}</td>
+                    <td key={cIdx} className="px-3 py-2 text-muted-foreground">{parseInline(cell)}</td>
                   ))}
                 </tr>
               ))}
@@ -258,7 +258,7 @@ export default function MarkdownRenderer({ content, className = '' }) {
     }
 
     blocks.push(
-      <p key={blocks.length} className="my-2 text-sm text-slate-700 leading-relaxed">
+      <p key={blocks.length} className="my-2 text-sm text-foreground leading-relaxed">
         {parseInline(paraLines.join(' '))}
       </p>
     )

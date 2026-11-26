@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import studentsApi from '../api/studentsApi'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Badge from '../../../components/ui/Badge'
-import Alert from '../../../components/ui/Alert'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Badge from '@/components/ui/AppBadge'
+import Alert from '@/components/ui/AppAlert'
 
 export function RollNumberAssignModal({
   isOpen,
@@ -73,18 +73,18 @@ export function RollNumberAssignModal({
     >
       <div className="space-y-5">
         {/* Cohort Header */}
-        <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="p-3 bg-muted/50 border border-border rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
-            <span className="text-slate-500 font-medium">Academic Year:</span>{' '}
-            <span className="font-bold text-slate-800">{yearName || '—'}</span>
+            <span className="text-muted-foreground font-medium">Academic Year:</span>{' '}
+            <span className="font-bold text-foreground">{yearName || '—'}</span>
           </div>
           <div>
-            <span className="text-slate-500 font-medium">Class Offering:</span>{' '}
-            <span className="font-bold text-slate-800">{className || '—'}</span>
+            <span className="text-muted-foreground font-medium">Class Offering:</span>{' '}
+            <span className="font-bold text-foreground">{className || '—'}</span>
           </div>
           <div>
-            <span className="text-slate-500 font-medium">Section Cohort:</span>{' '}
-            <span className="font-bold text-indigo-700">Section {sectionName || '—'}</span>
+            <span className="text-muted-foreground font-medium">Section Cohort:</span>{' '}
+            <span className="font-bold text-primary">Section {sectionName || '—'}</span>
           </div>
         </div>
 
@@ -95,28 +95,28 @@ export function RollNumberAssignModal({
         )}
 
         {isLoading ? (
-          <div className="py-8 text-center text-sm text-slate-500">
+          <div className="py-8 text-center text-sm text-muted-foreground">
             Loading section enrolment status...
           </div>
         ) : isError ? (
-          <div className="py-6 text-center text-sm text-red-500">
+          <div className="py-6 text-center text-sm text-destructive">
             Failed to retrieve section roll number status.
           </div>
         ) : (
           <>
             {/* Metric Summary Cards */}
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase block">
+              <div className="p-3 bg-muted/50 rounded-xl border border-border">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase block">
                   Enrolled Students
                 </span>
-                <span className="text-xl font-bold text-slate-900 mt-1 block">{total}</span>
+                <span className="text-xl font-bold text-foreground mt-1 block">{total}</span>
               </div>
-              <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
-                <span className="text-[11px] font-semibold text-emerald-700 uppercase block">
+              <div className="p-3 bg-primary/10 rounded-xl border border-primary/30">
+                <span className="text-[11px] font-semibold text-primary uppercase block">
                   Assigned
                 </span>
-                <span className="text-xl font-bold text-emerald-800 mt-1 block">
+                <span className="text-xl font-bold text-primary mt-1 block">
                   {alreadyAssigned}
                 </span>
               </div>
@@ -129,8 +129,8 @@ export function RollNumberAssignModal({
             </div>
 
             {/* Explanatory Notice */}
-            <div className="p-3 bg-indigo-50/60 border border-indigo-100 rounded-xl text-xs text-indigo-950 space-y-1">
-              <div className="font-bold text-indigo-900 flex items-center gap-1.5">
+            <div className="p-3 bg-primary/10/60 border border-primary/30 rounded-xl text-xs text-indigo-950 space-y-1">
+              <div className="font-bold text-primary flex items-center gap-1.5">
                 <span>Immutability &amp; Ordering Rule:</span>
               </div>
               <p>
@@ -139,23 +139,23 @@ export function RollNumberAssignModal({
             </div>
 
             {/* Student Roster Preview */}
-            <div className="border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
+            <div className="border border-border rounded-xl overflow-hidden max-h-56 overflow-y-auto">
               <table className="min-w-full divide-y divide-slate-200 text-xs">
-                <thead className="bg-slate-50 text-slate-600 font-semibold sticky top-0">
+                <thead className="bg-muted/50 text-muted-foreground font-semibold sticky top-0">
                   <tr>
                     <th className="px-3 py-2 text-left">Student Name</th>
                     <th className="px-3 py-2 text-left">Admission No</th>
                     <th className="px-3 py-2 text-center">Roll No</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-slate-100 bg-background">
                   {students.map((st) => (
-                    <tr key={st.enrolment_id} className="hover:bg-slate-50/60">
-                      <td className="px-3 py-2 font-medium text-slate-900">{st.student_name}</td>
-                      <td className="px-3 py-2 font-mono text-slate-600">{st.admission_number}</td>
+                    <tr key={st.enrolment_id} className="hover:bg-muted/50">
+                      <td className="px-3 py-2 font-medium text-foreground">{st.student_name}</td>
+                      <td className="px-3 py-2 font-mono text-muted-foreground">{st.admission_number}</td>
                       <td className="px-3 py-2 text-center">
                         {st.roll_number ? (
-                          <span className="font-mono font-bold text-slate-900">
+                          <span className="font-mono font-bold text-foreground">
                             {st.roll_number}
                           </span>
                         ) : (
@@ -166,7 +166,7 @@ export function RollNumberAssignModal({
                   ))}
                   {students.length === 0 && (
                     <tr>
-                      <td colSpan={3} className="px-3 py-4 text-center text-slate-400 italic">
+                      <td colSpan={3} className="px-3 py-4 text-center text-muted-foreground italic">
                         No active students enrolled in this section.
                       </td>
                     </tr>
@@ -176,8 +176,8 @@ export function RollNumberAssignModal({
             </div>
 
             {/* Action Bar */}
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-xs text-slate-500">
+            <div className="pt-3 border-t border-border flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
                 {awaiting > 0
                   ? `${awaiting} student(s) ready for assignment.`
                   : 'All enrolled students already have assigned roll numbers.'}
@@ -191,7 +191,7 @@ export function RollNumberAssignModal({
                   variant="primary"
                   onClick={() => assignMutation.mutate()}
                   disabled={assignMutation.isPending || awaiting === 0}
-                  className="bg-indigo-600 hover:bg-indigo-700"
+                  className="bg-primary hover:bg-primary/90"
                 >
                   {assignMutation.isPending
                     ? 'Assigning...'

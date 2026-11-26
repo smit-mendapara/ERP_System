@@ -52,23 +52,23 @@ export default function CalendarView({ onOpenEditModal }) {
   return (
     <div className="space-y-4">
       {/* Top Bar: Nav Controls (Today button + Prev / Next chevrons + Month Year Heading) */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-background rounded-xl border border-border p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           {/* Standalone Today button */}
           <button
             type="button"
             onClick={handleToday}
-            className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:border-slate-400 shadow-2xs transition-all"
+            className="px-3 py-1.5 text-xs font-semibold text-foreground bg-background border border-border rounded-lg hover:bg-muted/50 hover:border-slate-400 shadow-2xs transition-all"
           >
             Today
           </button>
 
           {/* Dedicated Prev / Next stepper controls */}
-          <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white shadow-2xs">
+          <div className="flex items-center border border-border rounded-lg overflow-hidden bg-background shadow-2xs">
             <button
               type="button"
               onClick={handlePrev}
-              className="p-1.5 px-2.5 hover:bg-slate-50 text-slate-600 border-r border-slate-200 transition-colors"
+              className="p-1.5 px-2.5 hover:bg-muted/50 text-muted-foreground border-r border-border transition-colors"
               title="Previous Month"
               aria-label="Previous Month"
             >
@@ -79,7 +79,7 @@ export default function CalendarView({ onOpenEditModal }) {
             <button
               type="button"
               onClick={handleNext}
-              className="p-1.5 px-2.5 hover:bg-slate-50 text-slate-600 transition-colors"
+              className="p-1.5 px-2.5 hover:bg-muted/50 text-muted-foreground transition-colors"
               title="Next Month"
               aria-label="Next Month"
             >
@@ -89,20 +89,20 @@ export default function CalendarView({ onOpenEditModal }) {
             </button>
           </div>
 
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 ml-1.5">
+          <h2 className="text-base sm:text-lg font-bold text-foreground ml-1.5">
             {monthYearLabel}
           </h2>
         </div>
 
         {/* Category Legend */}
-        <div className="flex items-center gap-3 flex-wrap text-xs text-slate-600">
-          <span className="font-semibold text-slate-400 uppercase text-[10px] tracking-wider">
+        <div className="flex items-center gap-3 flex-wrap text-xs text-muted-foreground">
+          <span className="font-semibold text-muted-foreground uppercase text-[10px] tracking-wider">
             Legend:
           </span>
           {Object.entries(CATEGORY_COLORS).map(([cat, style]) => (
             <div key={cat} className="flex items-center gap-1.5">
               <span className={`h-2 w-2 rounded-full ${style.dot}`} />
-              <span className="capitalize text-slate-700 text-xs">{cat.toLowerCase()}</span>
+              <span className="capitalize text-foreground text-xs">{cat.toLowerCase()}</span>
             </div>
           ))}
         </div>
@@ -110,8 +110,8 @@ export default function CalendarView({ onOpenEditModal }) {
 
       {/* Main Month View Area */}
       {isLoading ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-16 text-center text-slate-400">
-          <div className="inline-block animate-spin h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full mb-2" />
+        <div className="bg-background rounded-xl border border-border p-16 text-center text-muted-foreground">
+          <div className="inline-block animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mb-2" />
           <p className="text-xs">Loading calendar events...</p>
         </div>
       ) : isError ? (

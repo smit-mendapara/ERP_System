@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import leavesApi from '../api/leavesApi'
-import Modal from '../../../components/ui/Modal'
-import Button from '../../../components/ui/Button'
-import Alert from '../../../components/ui/Alert'
-import Badge from '../../../components/ui/Badge'
+import Modal from '@/components/ui/AppModal'
+import Button from '@/components/ui/AppButton'
+import Alert from '@/components/ui/AppAlert'
+import Badge from '@/components/ui/AppBadge'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function ApplyLeaveModal({
   isOpen,
   onClose,
@@ -200,13 +201,13 @@ export default function ApplyLeaveModal({
         {/* Leave Type and Academic Year */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
               Leave Classification *
             </label>
-            <select
+            <AppSelect
               value={formData.leave_type}
               onChange={(e) => setFormData((prev) => ({ ...prev, leave_type: e.target.value }))}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring"
               required
             >
               {leaveTypes.map((lt) => (
@@ -214,17 +215,17 @@ export default function ApplyLeaveModal({
                   {lt.name} ({lt.is_paid ? 'Paid' : 'Unpaid'})
                 </option>
               ))}
-            </select>
+            </AppSelect>
 
             {/* Selected leave balance pill */}
             {selectedLeaveType && (
-              <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-500">
+              <div className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
                 <Badge variant={selectedLeaveType.is_paid ? 'primary' : 'default'}>
                   {selectedLeaveType.is_paid ? 'Paid Leave' : 'Unpaid Leave'}
                 </Badge>
                 {selectedLeaveType.is_paid && currentBalance && (
                   <span>
-                    Balance: <strong className="text-emerald-700">{currentBalance.remaining_balance}</strong> day(s)
+                    Balance: <strong className="text-primary">{currentBalance.remaining_balance}</strong> day(s)
                   </span>
                 )}
               </div>
@@ -232,13 +233,13 @@ export default function ApplyLeaveModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
               Academic Policy Year *
             </label>
-            <select
+            <AppSelect
               value={formData.academic_year}
               onChange={(e) => setFormData((prev) => ({ ...prev, academic_year: e.target.value }))}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground focus:ring-2 focus:ring-ring"
               required
             >
               {academicYears.map((y) => (
@@ -246,14 +247,14 @@ export default function ApplyLeaveModal({
                   {y.name} {y.is_active ? '(Active)' : ''}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </div>
         </div>
 
         {/* Date Range */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
               Start Date *
             </label>
             <input
@@ -269,12 +270,12 @@ export default function ApplyLeaveModal({
                   is_half_day: prev.end_date !== start ? false : prev.is_half_day,
                 }))
               }}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-sm rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
               End Date *
             </label>
             <input
@@ -290,45 +291,45 @@ export default function ApplyLeaveModal({
                   is_half_day: prev.start_date !== end ? false : prev.is_half_day,
                 }))
               }}
-              className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+              className="w-full text-sm rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
             />
           </div>
         </div>
 
         {/* Half Day Option (Only allowed if single day & allowed by leave type) */}
         {selectedLeaveType?.is_half_day_allowed && isSingleDay && (
-          <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-700">
+          <div className="p-3 bg-muted/50 border border-border rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-foreground">
               <input
                 type="checkbox"
                 checked={formData.is_half_day}
                 onChange={(e) => setFormData((prev) => ({ ...prev, is_half_day: e.target.checked }))}
-                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                className="w-4 h-4 rounded text-primary focus:ring-ring"
               />
               <span>Request Half-Day (0.5 day)</span>
             </label>
 
             {formData.is_half_day && (
               <div className="flex items-center gap-3">
-                <label className="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-1.5 text-xs text-foreground cursor-pointer">
                   <input
                     type="radio"
                     name="half_day_period"
                     value="FIRST_HALF"
                     checked={formData.half_day_period === 'FIRST_HALF'}
                     onChange={(e) => setFormData((prev) => ({ ...prev, half_day_period: e.target.value }))}
-                    className="text-indigo-600 focus:ring-indigo-500"
+                    className="text-primary focus:ring-ring"
                   />
                   <span>Morning (1st Half)</span>
                 </label>
-                <label className="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-1.5 text-xs text-foreground cursor-pointer">
                   <input
                     type="radio"
                     name="half_day_period"
                     value="SECOND_HALF"
                     checked={formData.half_day_period === 'SECOND_HALF'}
                     onChange={(e) => setFormData((prev) => ({ ...prev, half_day_period: e.target.value }))}
-                    className="text-indigo-600 focus:ring-indigo-500"
+                    className="text-primary focus:ring-ring"
                   />
                   <span>Afternoon (2nd Half)</span>
                 </label>
@@ -339,20 +340,20 @@ export default function ApplyLeaveModal({
 
         {/* Live Calculation Preview Card */}
         {calculation && (
-          <div className="p-3 bg-indigo-50/60 border border-indigo-200 rounded-lg text-xs space-y-1.5">
+          <div className="p-3 bg-primary/10/60 border border-primary/30 rounded-lg text-xs space-y-1.5">
             <div className="flex items-center justify-between text-indigo-950 font-semibold">
               <span>Chargeable Working Days:</span>
-              <span className="text-sm font-bold text-indigo-700">
+              <span className="text-sm font-bold text-primary">
                 {calculation.chargeable_days} day(s)
               </span>
             </div>
-            <div className="text-slate-600">
+            <div className="text-muted-foreground">
               Total calendar days: {calculation.total_days_in_range} | Eligible working days: {calculation.working_days_count}
             </div>
             {calculation.excluded_dates?.length > 0 && (
-              <div className="pt-1 border-t border-indigo-100 text-[11px] text-indigo-800">
+              <div className="pt-1 border-t border-primary/30 text-[11px] text-primary">
                 Excluded non-working days:
-                <ul className="list-disc list-inside mt-0.5 space-y-0.5 text-slate-500">
+                <ul className="list-disc list-inside mt-0.5 space-y-0.5 text-muted-foreground">
                   {calculation.excluded_dates.map((exc, idx) => (
                     <li key={idx}>
                       {exc.date} ({exc.reason})
@@ -366,7 +367,7 @@ export default function ApplyLeaveModal({
 
         {/* Reason */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
             Reason for Leave *
           </label>
           <textarea
@@ -375,7 +376,7 @@ export default function ApplyLeaveModal({
             value={formData.reason}
             onChange={(e) => setFormData((prev) => ({ ...prev, reason: e.target.value }))}
             placeholder="Please detail the reason for your leave request..."
-            className="w-full text-sm rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-indigo-500"
+            className="w-full text-sm rounded-lg border border-border p-2.5 focus:ring-2 focus:ring-ring"
           />
         </div>
 
@@ -391,14 +392,14 @@ export default function ApplyLeaveModal({
               value={formData.past_date_explanation}
               onChange={(e) => setFormData((prev) => ({ ...prev, past_date_explanation: e.target.value }))}
               placeholder="Mandatory: Please explain why this application is submitted after the leave date..."
-              className="w-full text-sm rounded-lg border border-amber-300 p-2.5 bg-amber-50/40 text-slate-800 focus:ring-2 focus:ring-amber-500"
+              className="w-full text-sm rounded-lg border border-amber-300 p-2.5 bg-amber-50/40 text-foreground focus:ring-2 focus:ring-amber-500"
             />
           </div>
         )}
 
         {/* Supporting Document Upload */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
             Supporting Document {selectedLeaveType?.is_document_required ? '*' : '(Optional)'}
           </label>
           <input
@@ -406,15 +407,15 @@ export default function ApplyLeaveModal({
             accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
             required={selectedLeaveType?.is_document_required}
             onChange={(e) => setSelectedFile(e.target.files[0] || null)}
-            className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+            className="w-full text-xs text-muted-foreground file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/15 cursor-pointer"
           />
-          <p className="text-[11px] text-slate-400 mt-1">
+          <p className="text-[11px] text-muted-foreground mt-1">
             Supported formats: PDF, JPG, PNG, WEBP, Word DOC/DOCX. Max file size: 5MB.
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
           <Button variant="secondary" type="button" onClick={onClose} disabled={mutation.isPending}>
             Cancel
           </Button>

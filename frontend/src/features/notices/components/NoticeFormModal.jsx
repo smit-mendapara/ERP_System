@@ -227,22 +227,22 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
   const isScheduled = publishAt && new Date(publishAt) > new Date()
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl border border-slate-100 space-y-5 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-background rounded-2xl max-w-3xl w-full p-6 shadow-xl border border-border space-y-5 max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="flex items-center justify-between border-b border-border pb-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-xl font-bold text-foreground">
               {notice ? 'Edit Notice' : 'Create Notice'}
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Broadcast announcements with audience targeting, markdown body, and attachments.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted transition"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -251,7 +251,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
         </div>
 
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+          <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
             {error}
           </div>
         )}
@@ -260,8 +260,8 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
         <div className="flex-1 overflow-y-auto pr-2 space-y-4">
           {/* Title */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Notice Title <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-foreground mb-1">
+              Notice Title <span className="text-destructive">*</span>
             </label>
             <input
               type="text"
@@ -269,22 +269,22 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Annual Sports Meet 2026 Schedule"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+              className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
             />
           </div>
 
           {/* Body Markdown with Live Preview Tabs */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-slate-700">
-                Body Content (Markdown) <span className="text-red-500">*</span>
+              <label className="text-xs font-semibold text-foreground">
+                Body Content (Markdown) <span className="text-destructive">*</span>
               </label>
-              <div className="flex items-center space-x-1 bg-slate-100 p-0.5 rounded-lg text-xs font-medium">
+              <div className="flex items-center space-x-1 bg-muted p-0.5 rounded-lg text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setActiveTab('write')}
                   className={`px-2.5 py-1 rounded-md transition ${
-                    activeTab === 'write' ? 'bg-white text-indigo-600 shadow-2xs font-semibold' : 'text-slate-600'
+                    activeTab === 'write' ? 'bg-background text-primary shadow-2xs font-semibold' : 'text-muted-foreground'
                   }`}
                 >
                   Edit
@@ -293,7 +293,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                   type="button"
                   onClick={() => setActiveTab('preview')}
                   className={`px-2.5 py-1 rounded-md transition ${
-                    activeTab === 'preview' ? 'bg-white text-indigo-600 shadow-2xs font-semibold' : 'text-slate-600'
+                    activeTab === 'preview' ? 'bg-background text-primary shadow-2xs font-semibold' : 'text-muted-foreground'
                   }`}
                 >
                   Preview
@@ -307,14 +307,14 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                 value={bodyMarkdown}
                 onChange={(e) => setBodyMarkdown(e.target.value)}
                 placeholder="Write announcement in markdown (supports # headings, **bold**, *italic*, lists, tables, > quotes)..."
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl font-mono text-slate-800 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition resize-y"
+                className="w-full px-3 py-2 text-sm border border-border rounded-xl font-mono text-foreground focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition resize-y"
               />
             ) : (
-              <div className="min-h-[160px] p-3 border border-slate-200 rounded-xl bg-slate-50/50 max-h-64 overflow-y-auto">
+              <div className="min-h-[160px] p-3 border border-border rounded-xl bg-muted/50 max-h-64 overflow-y-auto">
                 {bodyMarkdown.trim() ? (
                   <MarkdownRenderer content={bodyMarkdown} />
                 ) : (
-                  <span className="text-xs text-slate-400 italic">No content to preview yet.</span>
+                  <span className="text-xs text-muted-foreground italic">No content to preview yet.</span>
                 )}
               </div>
             )}
@@ -322,8 +322,8 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
 
           {/* Target Audience Roles */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Target Audience Roles <span className="text-red-500">*</span>
+            <label className="block text-xs font-semibold text-foreground mb-1.5">
+              Target Audience Roles <span className="text-destructive">*</span>
             </label>
             <div className="flex flex-wrap gap-2">
               {roleOptions.map((r) => {
@@ -335,8 +335,8 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                     onClick={() => handleRoleToggle(r.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                       isSelected
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                        ? 'bg-primary text-white border-primary shadow-xs'
+                        : 'bg-background text-muted-foreground border-border hover:border-border'
                     }`}
                   >
                     {r.label}
@@ -345,7 +345,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
               })}
             </div>
             {isTeacher && (
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-muted-foreground mt-1">
                 Teachers may only publish to Students, Parents, or Teachers in their assigned classes.
               </p>
             )}
@@ -354,7 +354,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
           {/* Target Classes (M2M) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-slate-700">
+              <label className="text-xs font-semibold text-foreground">
                 Target Specific Classes (Optional)
               </label>
               {isClassTargetingDisabled && (
@@ -366,7 +366,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
 
             <div
               className={`grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto p-2 rounded-xl border ${
-                isClassTargetingDisabled ? 'bg-slate-50 border-slate-200 opacity-60 pointer-events-none' : 'border-slate-200 bg-white'
+                isClassTargetingDisabled ? 'bg-muted/50 border-border opacity-60 pointer-events-none' : 'border-border bg-background'
               }`}
             >
               {availableClasses.map((cls) => {
@@ -379,8 +379,8 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                     onClick={() => handleClassToggle(cls.id)}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-medium text-left truncate border transition ${
                       isSelected
-                        ? 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        ? 'bg-primary/10 border-primary/30 text-primary font-semibold'
+                        : 'bg-background border-border text-foreground hover:bg-muted/50'
                     }`}
                   >
                     {cls.class_name || cls.name}
@@ -388,7 +388,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                 )
               })}
               {availableClasses.length === 0 && (
-                <span className="text-xs text-slate-400 col-span-3 py-2 text-center">
+                <span className="text-xs text-muted-foreground col-span-3 py-2 text-center">
                   No classes available.
                 </span>
               )}
@@ -398,24 +398,24 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
           {/* Publication Window (publish_at, expire_at) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Publish Date & Time <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-foreground mb-1">
+                Publish Date & Time <span className="text-destructive">*</span>
               </label>
               <input
                 type="datetime-local"
                 value={publishAt}
                 onChange={(e) => setPublishAt(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"
+                className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition"
               />
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-muted-foreground">
                 {isScheduled ? 'Will be scheduled for future publication' : 'Will publish immediately'}
               </span>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-slate-700">Expiry Date & Time</label>
-                <label className="flex items-center space-x-1.5 cursor-pointer text-xs text-slate-600">
+                <label className="text-xs font-semibold text-foreground">Expiry Date & Time</label>
+                <label className="flex items-center space-x-1.5 cursor-pointer text-xs text-muted-foreground">
                   <input
                     type="checkbox"
                     checked={hasNoExpiry}
@@ -423,7 +423,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                       setHasNoExpiry(e.target.checked)
                       if (e.target.checked) setExpireAt('')
                     }}
-                    className="rounded text-indigo-600 focus:ring-indigo-500"
+                    className="rounded text-primary focus:ring-ring"
                   />
                   <span>Never expires</span>
                 </label>
@@ -433,18 +433,18 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                 disabled={hasNoExpiry}
                 value={expireAt}
                 onChange={(e) => setExpireAt(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition disabled:bg-slate-50 disabled:text-slate-400"
+                className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition disabled:bg-muted/50 disabled:text-muted-foreground"
               />
             </div>
           </div>
 
           {/* Attachments Section */}
-          <div className="space-y-2 border-t border-slate-100 pt-3">
+          <div className="space-y-2 border-t border-border pt-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-slate-700">
+              <label className="text-xs font-semibold text-foreground">
                 Attachments (Images / PDFs, max 5 MB each, max 5 total)
               </label>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-muted-foreground">
                 {existingAttachments.length + newFiles.length} / 5 files
               </span>
             </div>
@@ -455,16 +455,16 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                 {existingAttachments.map((att) => (
                   <div
                     key={att.id}
-                    className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+                    className="flex items-center justify-between p-2 rounded-xl bg-muted/50 border border-border text-xs"
                   >
                     <div className="flex items-center space-x-2 truncate">
                       <span>{att.file_type === 'PDF' ? '📄' : '🖼️'}</span>
-                      <span className="font-medium text-slate-700 truncate">{att.original_filename}</span>
+                      <span className="font-medium text-foreground truncate">{att.original_filename}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRemoveExistingAttachment(att.id)}
-                      className="text-red-500 hover:text-red-700 text-xs font-medium ml-2 shrink-0"
+                      className="text-destructive hover:text-destructive text-xs font-medium ml-2 shrink-0"
                     >
                       Remove
                     </button>
@@ -479,17 +479,17 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
                 {newFiles.map((f, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between p-2 rounded-xl bg-indigo-50/50 border border-indigo-200 text-xs"
+                    className="flex items-center justify-between p-2 rounded-xl bg-primary/10/50 border border-primary/30 text-xs"
                   >
                     <div className="flex items-center space-x-2 truncate">
                       <span>📎</span>
-                      <span className="font-medium text-slate-700 truncate">{f.name}</span>
-                      <span className="text-[10px] text-slate-400">({(f.size / 1024).toFixed(0)} KB)</span>
+                      <span className="font-medium text-foreground truncate">{f.name}</span>
+                      <span className="text-[10px] text-muted-foreground">({(f.size / 1024).toFixed(0)} KB)</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setNewFiles(newFiles.filter((_, i) => i !== idx))}
-                      className="text-red-500 hover:text-red-700 text-xs font-medium ml-2 shrink-0"
+                      className="text-destructive hover:text-destructive text-xs font-medium ml-2 shrink-0"
                     >
                       Remove
                     </button>
@@ -499,7 +499,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
             )}
 
             {existingAttachments.length + newFiles.length < 5 && (
-              <label className="flex items-center justify-center p-3 border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl cursor-pointer text-xs text-slate-600 hover:text-indigo-600 transition">
+              <label className="flex items-center justify-center p-3 border-2 border-dashed border-border hover:border-indigo-400 rounded-xl cursor-pointer text-xs text-muted-foreground hover:text-primary transition">
                 <input
                   type="file"
                   multiple
@@ -517,12 +517,12 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
         </div>
 
         {/* Action Buttons */}
-        <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
+        <div className="border-t border-border pt-3 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition disabled:opacity-50"
+            className="px-4 py-2 text-xs font-semibold text-foreground bg-muted hover:bg-muted rounded-xl transition disabled:opacity-50"
           >
             Cancel
           </button>
@@ -532,7 +532,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
               type="button"
               disabled={isSubmitting}
               onClick={() => handleSubmit(true)}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition disabled:opacity-50"
+              className="px-4 py-2 text-xs font-semibold text-foreground bg-muted hover:bg-muted border border-border rounded-xl transition disabled:opacity-50"
             >
               Save as Draft
             </button>
@@ -540,7 +540,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
               type="button"
               disabled={isSubmitting}
               onClick={() => handleSubmit(false)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition disabled:opacity-50"
+              className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition disabled:opacity-50"
             >
               {isSubmitting
                 ? 'Saving...'

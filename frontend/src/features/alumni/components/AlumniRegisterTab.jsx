@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { alumniApi } from '../api/alumniApi'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 import PromoteStudentsModal from './PromoteStudentsModal'
 import AlumniDetailModal from './AlumniDetailModal'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function AlumniRegisterTab({ batches = [], isPrincipal = false, onBatchesChanged }) {
   const [batchFilter, setBatchFilter] = useState('')
   const [cityFilter, setCityFilter] = useState('')
@@ -60,17 +61,17 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
       {/* Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold text-slate-900">Alumni Directory & Register</h3>
-          <p className="text-xs text-slate-500">Official registry of graduated students and cohorts.</p>
+          <h3 className="text-lg font-bold text-foreground">Alumni Directory & Register</h3>
+          <p className="text-xs text-muted-foreground">Official registry of graduated students and cohorts.</p>
         </div>
 
         <div className="flex items-center space-x-2">
           <button
             type="button"
             onClick={handleExportCSV}
-            className="inline-flex items-center px-3.5 py-2 border border-slate-300 text-slate-700 bg-white font-semibold text-xs rounded-xl hover:bg-slate-50 shadow-xs transition"
+            className="inline-flex items-center px-3.5 py-2 border border-border text-foreground bg-background font-semibold text-xs rounded-xl hover:bg-muted/50 shadow-xs transition"
           >
-            <svg className="w-4 h-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 mr-1.5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             Export CSV
@@ -80,7 +81,7 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
             <button
               type="button"
               onClick={() => setPromoteModalOpen(true)}
-              className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-semibold text-xs rounded-xl hover:bg-indigo-700 shadow-xs transition"
+              className="inline-flex items-center px-4 py-2 bg-primary text-white font-semibold text-xs rounded-xl hover:bg-primary/90 shadow-xs transition"
             >
               <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -92,78 +93,78 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
+      <div className="bg-muted/50 p-3.5 rounded-xl border border-border/80 grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
         <div>
-          <label className="block font-semibold text-slate-600 mb-1">Batch Cohort</label>
-          <select
+          <label className="block font-semibold text-muted-foreground mb-1">Batch Cohort</label>
+          <AppSelect
             value={batchFilter}
             onChange={(e) => setBatchFilter(e.target.value)}
-            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+            className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           >
             <option value="">All Batches</option>
             {batches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
             ))}
-          </select>
+          </AppSelect>
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-600 mb-1">Current City</label>
+          <label className="block font-semibold text-muted-foreground mb-1">Current City</label>
           <input
             type="text"
             placeholder="e.g. Mumbai"
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
-            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+            className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           />
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-600 mb-1">Current Country</label>
+          <label className="block font-semibold text-muted-foreground mb-1">Current Country</label>
           <input
             type="text"
             placeholder="e.g. India"
             value={countryFilter}
             onChange={(e) => setCountryFilter(e.target.value)}
-            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+            className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           />
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-600 mb-1">Occupation / Employer</label>
+          <label className="block font-semibold text-muted-foreground mb-1">Occupation / Employer</label>
           <input
             type="text"
             placeholder="e.g. Google"
             value={occupationFilter}
             onChange={(e) => setOccupationFilter(e.target.value)}
-            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+            className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           />
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-600 mb-1">Search Keyword</label>
+          <label className="block font-semibold text-muted-foreground mb-1">Search Keyword</label>
           <input
             type="text"
             placeholder="Name or Admission..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+            className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           />
         </div>
       </div>
 
       {/* Table Listing */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-background rounded-xl border border-border overflow-hidden shadow-xs">
         {isLoading ? (
-          <div className="p-12 text-center text-slate-400 text-sm">Loading alumni register...</div>
+          <div className="p-12 text-center text-muted-foreground text-sm">Loading alumni register...</div>
         ) : alumniList.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 text-sm">
+          <div className="p-12 text-center text-muted-foreground text-sm">
             No alumni records match the selected filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-slate-700">
+              <thead className="bg-muted/50 text-foreground">
                 <tr>
                   <th className="px-4 py-3 text-left font-semibold">Alumnus</th>
                   <th className="px-4 py-3 text-left font-semibold">Admission No</th>
@@ -175,12 +176,12 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
                   <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-slate-100 bg-background">
                 {alumniList.map((a) => (
-                  <tr key={a.id} className="hover:bg-slate-50/60 transition">
+                  <tr key={a.id} className="hover:bg-muted/50 transition">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-xs overflow-hidden border border-indigo-100 shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs overflow-hidden border border-primary/30 shrink-0">
                           {a.photo_url ? (
                             <img src={a.photo_url} alt="" className="w-full h-full object-cover" />
                           ) : (
@@ -188,34 +189,34 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
                           )}
                         </div>
                         <div>
-                          <div className="font-semibold text-slate-900">{a.student_name}</div>
-                          <div className="text-[11px] text-slate-400">{a.contact_email || 'No email'}</div>
+                          <div className="font-semibold text-foreground">{a.student_name}</div>
+                          <div className="text-[11px] text-muted-foreground">{a.contact_email || 'No email'}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-slate-600">{a.admission_number}</td>
-                    <td className="px-4 py-3 font-medium text-slate-800">{a.batch_name}</td>
-                    <td className="px-4 py-3 text-slate-600">
+                    <td className="px-4 py-3 font-mono text-muted-foreground">{a.admission_number}</td>
+                    <td className="px-4 py-3 font-medium text-foreground">{a.batch_name}</td>
+                    <td className="px-4 py-3 text-muted-foreground">
                       {[a.current_city, a.current_country].filter(Boolean).join(', ') || 'N/A'}
                     </td>
-                    <td className="px-4 py-3 text-slate-600">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {a.occupation_title || a.occupation_organisation ? (
                         <div>
-                          <span className="font-medium text-slate-800">{a.occupation_title}</span>
+                          <span className="font-medium text-foreground">{a.occupation_title}</span>
                           {a.occupation_organisation && (
-                            <span className="text-[11px] text-slate-400 block">{a.occupation_organisation}</span>
+                            <span className="text-[11px] text-muted-foreground block">{a.occupation_organisation}</span>
                           )}
                         </div>
                       ) : (
                         'N/A'
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-600">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {a.higher_education_institution ? (
                         <div>
-                          <span className="font-medium text-slate-800">{a.higher_education_institution}</span>
+                          <span className="font-medium text-foreground">{a.higher_education_institution}</span>
                           {a.higher_education_degree && (
-                            <span className="text-[11px] text-slate-400 block">{a.higher_education_degree}</span>
+                            <span className="text-[11px] text-muted-foreground block">{a.higher_education_degree}</span>
                           )}
                         </div>
                       ) : (
@@ -236,7 +237,7 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
                       <button
                         type="button"
                         onClick={() => setSelectedAlumniId(a.id)}
-                        className="px-2.5 py-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition"
+                        className="px-2.5 py-1 text-xs font-semibold text-primary hover:text-primary bg-primary/10 hover:bg-primary/15 rounded-lg transition"
                       >
                         {isPrincipal ? 'View Profile' : 'View / Edit'}
                       </button>
@@ -256,7 +257,7 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
                               <button
                                 type="button"
                                 onClick={() => setUnpromoteConfirmId(null)}
-                                className="px-2 py-0.5 text-[11px] text-slate-600 hover:bg-slate-100 rounded transition"
+                                className="px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted rounded transition"
                               >
                                 Cancel
                               </button>

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { alumniApi } from '../api/alumniApi'
 import { api } from '../../../services/api'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 
+import AppSelect from '@/components/ui/AppSelect'
 export default function AlumniBatchesTab({ batches = [], isPrincipal = false, onBatchesChanged }) {
   const [modalOpen, setModalOpen] = useState(false)
   const [editingBatch, setEditingBatch] = useState(null)
@@ -103,8 +104,8 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold text-slate-900">Passing-Out Batches</h3>
-          <p className="text-xs text-slate-500">
+          <h3 className="text-lg font-bold text-foreground">Passing-Out Batches</h3>
+          <p className="text-xs text-muted-foreground">
             Define graduation cohorts (e.g., &quot;Class of 2026&quot;) to organize alumni records.
           </p>
         </div>
@@ -113,7 +114,7 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-semibold text-xs rounded-xl hover:bg-indigo-700 shadow-xs transition"
+            className="inline-flex items-center px-4 py-2 bg-primary text-white font-semibold text-xs rounded-xl hover:bg-primary/90 shadow-xs transition"
           >
             <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -124,21 +125,21 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
       </div>
 
       {deleteError && (
-        <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center justify-between">
+        <div className="p-3 bg-destructive/10 border border-destructive/30 text-destructive text-xs rounded-xl flex items-center justify-between">
           <span>{deleteError}</span>
-          <button type="button" onClick={() => setDeleteError('')} className="text-red-500 hover:text-red-700 font-bold ml-2">×</button>
+          <button type="button" onClick={() => setDeleteError('')} className="text-destructive hover:text-destructive font-bold ml-2">×</button>
         </div>
       )}
 
       {/* Batches Table */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-background rounded-xl border border-border overflow-hidden shadow-xs">
         {batches.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 text-sm">
+          <div className="p-12 text-center text-muted-foreground text-sm">
             No passing-out batches configured yet.
           </div>
         ) : (
           <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-slate-50 text-slate-700">
+            <thead className="bg-muted/50 text-foreground">
               <tr>
                 <th className="px-4 py-3 text-left font-semibold">Cohort Name</th>
                 <th className="px-4 py-3 text-left font-semibold">Graduating Year</th>
@@ -149,14 +150,14 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
                 {!isPrincipal && <th className="px-4 py-3 text-right font-semibold">Actions</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-background">
               {batches.map((b) => (
-                <tr key={b.id} className="hover:bg-slate-50/60 transition">
-                  <td className="px-4 py-3 font-semibold text-slate-900">{b.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{b.graduating_academic_year_name || 'N/A'}</td>
-                  <td className="px-4 py-3 text-slate-600">{b.graduating_class_name || 'N/A'}</td>
+                <tr key={b.id} className="hover:bg-muted/50 transition">
+                  <td className="px-4 py-3 font-semibold text-foreground">{b.name}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{b.graduating_academic_year_name || 'N/A'}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{b.graduating_class_name || 'N/A'}</td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary">
                       {b.alumni_count} alumni
                     </span>
                   </td>
@@ -165,13 +166,13 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
                       {b.is_active ? 'Active' : 'Inactive'}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-slate-500">{b.created_by_name}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{b.created_by_name}</td>
                   {!isPrincipal && (
                     <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => openEditModal(b)}
-                        className="px-2.5 py-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition"
+                        className="px-2.5 py-1 text-xs font-semibold text-primary hover:text-primary bg-primary/10 hover:bg-primary/15 rounded-lg transition"
                       >
                         Edit
                       </button>
@@ -194,15 +195,15 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
       {/* Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-              <h3 className="text-base font-bold text-slate-900">
+          <div className="bg-background rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-border">
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-muted/50">
+              <h3 className="text-base font-bold text-foreground">
                 {editingBatch ? 'Edit Passing-Out Batch' : 'Create Passing-Out Batch'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200/50 transition"
+                className="text-muted-foreground hover:text-muted-foreground p-1.5 rounded-lg hover:bg-muted/50 transition"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -212,44 +213,44 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
               {errorMsg && (
-                <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl">
+                <div className="p-3 bg-destructive/10 border border-destructive/30 text-destructive rounded-xl">
                   {errorMsg}
                 </div>
               )}
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Batch Cohort Name *</label>
+                <label className="block font-semibold text-foreground mb-1">Batch Cohort Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Class of 2026"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+                  className="w-full rounded-xl border-border text-xs focus:border-primary focus:ring-ring"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Graduating Academic Year *</label>
-                <select
+                <label className="block font-semibold text-foreground mb-1">Graduating Academic Year *</label>
+                <AppSelect
                   required
                   value={formData.graduating_academic_year}
                   onChange={(e) => setFormData({ ...formData, graduating_academic_year: e.target.value })}
-                  className="w-full rounded-xl border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+                  className="w-full rounded-xl border-border text-xs focus:border-primary focus:ring-ring"
                 >
                   <option value="">Select Academic Year...</option>
                   {years.map((y) => (
                     <option key={y.id} value={y.id}>{y.name}</option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Graduating Academic Class (Optional)</label>
-                <select
+                <label className="block font-semibold text-foreground mb-1">Graduating Academic Class (Optional)</label>
+                <AppSelect
                   value={formData.graduating_class}
                   onChange={(e) => setFormData({ ...formData, graduating_class: e.target.value })}
-                  className="w-full rounded-xl border-slate-300 text-xs focus:border-indigo-500 focus:ring-indigo-500"
+                  className="w-full rounded-xl border-border text-xs focus:border-primary focus:ring-ring"
                 >
                   <option value="">None / All Classes</option>
                   {classes.map((c) => (
@@ -257,7 +258,7 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
                       {c.class_grade_name || c.name || `Class ${c.id.slice(0, 8)}`}
                     </option>
                   ))}
-                </select>
+                </AppSelect>
               </div>
 
               <div className="pt-1">
@@ -266,27 +267,27 @@ export default function AlumniBatchesTab({ batches = [], isPrincipal = false, on
                     type="checkbox"
                     checked={formData.is_active}
                     onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded border-border text-primary focus:ring-ring"
                   />
-                  <span className="font-semibold text-slate-700">Batch is Active</span>
+                  <span className="font-semibold text-foreground">Batch is Active</span>
                 </label>
-                <p className="text-[11px] text-slate-400 mt-0.5 ml-6">
+                <p className="text-[11px] text-muted-foreground mt-0.5 ml-6">
                   Inactive batches cannot receive new student promotions.
                 </p>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 font-medium rounded-xl hover:bg-slate-50 transition"
+                  className="px-4 py-2 border border-border text-foreground font-medium rounded-xl hover:bg-muted/50 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-5 py-2 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 shadow-xs transition disabled:opacity-50"
+                  className="px-5 py-2 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 shadow-xs transition disabled:opacity-50"
                 >
                   {isSaving ? 'Saving...' : editingBatch ? 'Save Changes' : 'Create Batch'}
                 </button>

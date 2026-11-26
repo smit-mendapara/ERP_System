@@ -47,7 +47,7 @@ export function RollNumberConfigForm() {
   }
 
   if (isLoading) {
-    return <div className="p-8 text-center text-slate-500">Loading roll number configuration...</div>
+    return <div className="p-8 text-center text-muted-foreground">Loading roll number configuration...</div>
   }
 
   if (isError) {
@@ -57,14 +57,14 @@ export function RollNumberConfigForm() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Roll Number Configuration</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-lg font-semibold text-foreground">Roll Number Configuration</h2>
+        <p className="text-sm text-muted-foreground mt-1">
           Configure the default sorting preference used during bulk sequential roll-number assignment for academic classes and sections.
         </p>
       </div>
 
       {successMsg && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm">
+        <div className="p-3 bg-primary/10 border border-primary/30 text-primary rounded-lg text-sm">
           {successMsg}
         </div>
       )}
@@ -77,43 +77,43 @@ export function RollNumberConfigForm() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Sort Unassigned Students By:
           </label>
           <div className="space-y-3">
-            <label className="flex items-start p-3.5 border rounded-xl cursor-pointer transition hover:bg-slate-50 border-slate-200 has-checked:border-indigo-600 has-checked:bg-indigo-50/40">
+            <label className="flex items-start p-3.5 border rounded-xl cursor-pointer transition hover:bg-muted/50 border-border has-checked:border-primary has-checked:bg-primary/10/40">
               <input
                 type="radio"
                 name="sortBy"
                 value="FIRST_NAME"
                 checked={sortBy === 'FIRST_NAME'}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="mt-0.5 text-indigo-600 focus:ring-indigo-500"
+                className="mt-0.5 text-primary focus:ring-ring"
               />
               <div className="ml-3">
-                <span className="block text-sm font-medium text-slate-900">
-                  First Name (A–Z) <span className="text-xs text-indigo-600 font-semibold">(Default)</span>
+                <span className="block text-sm font-medium text-foreground">
+                  First Name (A–Z) <span className="text-xs text-primary font-semibold">(Default)</span>
                 </span>
-                <span className="block text-xs text-slate-500 mt-0.5">
+                <span className="block text-xs text-muted-foreground mt-0.5">
                   Orders unassigned students alphabetically by given name (e.g., Aarav Patel $\rightarrow$ Bhavesh Shah).
                 </span>
               </div>
             </label>
 
-            <label className="flex items-start p-3.5 border rounded-xl cursor-pointer transition hover:bg-slate-50 border-slate-200 has-checked:border-indigo-600 has-checked:bg-indigo-50/40">
+            <label className="flex items-start p-3.5 border rounded-xl cursor-pointer transition hover:bg-muted/50 border-border has-checked:border-primary has-checked:bg-primary/10/40">
               <input
                 type="radio"
                 name="sortBy"
                 value="LAST_NAME"
                 checked={sortBy === 'LAST_NAME'}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="mt-0.5 text-indigo-600 focus:ring-indigo-500"
+                className="mt-0.5 text-primary focus:ring-ring"
               />
               <div className="ml-3">
-                <span className="block text-sm font-medium text-slate-900">
+                <span className="block text-sm font-medium text-foreground">
                   Last Name (A–Z)
                 </span>
-                <span className="block text-xs text-slate-500 mt-0.5">
+                <span className="block text-xs text-muted-foreground mt-0.5">
                   Orders unassigned students alphabetically by surname/family name (e.g., Dave Chirag $\rightarrow$ Patel Aarav).
                 </span>
               </div>
@@ -134,7 +134,7 @@ export function RollNumberConfigForm() {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition cursor-pointer disabled:opacity-50"
+          className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-medium transition cursor-pointer disabled:opacity-50"
         >
           {mutation.isPending ? 'Saving...' : 'Save Configuration'}
         </button>

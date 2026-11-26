@@ -1,5 +1,6 @@
 import React from 'react'
 
+import AppSelect from '@/components/ui/AppSelect'
 const MODULE_OPTIONS = [
   { value: '', label: 'All Modules' },
   { value: 'AUTH', label: 'Authentication & Security' },
@@ -45,15 +46,15 @@ export function ActivityLogFilters({ filters, onFilterChange, onResetFilters }) 
   )
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs mb-6">
+    <div className="bg-background rounded-xl border border-border p-5 shadow-xs mb-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Search */}
         <div className="lg:col-span-2">
-          <label className="block text-xs font-semibold text-slate-600 mb-1">
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">
             Search Description or Entity
           </label>
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-muted-foreground">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
@@ -63,45 +64,45 @@ export function ActivityLogFilters({ filters, onFilterChange, onResetFilters }) 
               value={filters.search || ''}
               onChange={(e) => handleChange('search', e.target.value)}
               placeholder="Search actions, entities, notes..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary transition"
             />
           </div>
         </div>
 
         {/* Module Filter */}
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">
             Module
           </label>
-          <select
+          <AppSelect
             value={filters.module || ''}
             onChange={(e) => handleChange('module', e.target.value)}
-            className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            className="w-full px-3 py-2 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary transition"
           >
             {MODULE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
-          </select>
+          </AppSelect>
         </div>
 
         {/* Action Filter */}
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">
             Action
           </label>
-          <select
+          <AppSelect
             value={filters.action || ''}
             onChange={(e) => handleChange('action', e.target.value)}
-            className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            className="w-full px-3 py-2 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary transition"
           >
             {ACTION_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
-          </select>
+          </AppSelect>
         </div>
 
         {/* Reset Filter Button */}
@@ -112,8 +113,8 @@ export function ActivityLogFilters({ filters, onFilterChange, onResetFilters }) 
             disabled={!hasActiveFilters}
             className={`w-full py-2 px-3 text-sm font-medium rounded-lg border transition flex items-center justify-center gap-1.5 ${
               hasActiveFilters
-                ? 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer shadow-xs'
-                : 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
+                ? 'border-border bg-background text-foreground hover:bg-muted/50 cursor-pointer shadow-xs'
+                : 'border-border bg-muted/50 text-muted-foreground cursor-not-allowed'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -125,27 +126,27 @@ export function ActivityLogFilters({ filters, onFilterChange, onResetFilters }) 
       </div>
 
       {/* Date Range Sub-row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 pt-3 border-t border-slate-100">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 pt-3 border-t border-border">
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">
             From Date
           </label>
           <input
             type="date"
             value={filters.date_from || ''}
             onChange={(e) => handleChange('date_from', e.target.value)}
-            className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary transition"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">
             To Date
           </label>
           <input
             type="date"
             value={filters.date_to || ''}
             onChange={(e) => handleChange('date_to', e.target.value)}
-            className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            className="w-full px-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary transition"
           />
         </div>
       </div>

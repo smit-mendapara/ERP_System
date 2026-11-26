@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { certificatesApi } from '../api/certificatesApi'
-import Badge from '../../../components/ui/Badge'
+import Badge from '@/components/ui/AppBadge'
 
 export default function FullPageCertificatePreview({
   isOpen,
@@ -38,7 +38,7 @@ export default function FullPageCertificatePreview({
       <header className="h-16 shrink-0 bg-slate-900 border-b border-slate-800 px-6 flex items-center justify-between shadow-lg">
         {/* Document Info */}
         <div className="flex items-center space-x-4 min-w-0">
-          <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0">
+          <div className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold shrink-0">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
@@ -54,7 +54,7 @@ export default function FullPageCertificatePreview({
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-slate-400 truncate">
+            <p className="text-xs text-muted-foreground truncate">
               {certificate ? `${certificate.certificate_type_name} • Student: ${certificate.student_name} (${certificate.admission_number})` : 'Live Rendered Full Page View'}
             </p>
           </div>
@@ -65,7 +65,7 @@ export default function FullPageCertificatePreview({
           <button
             type="button"
             onClick={() => setZoom((prev) => Math.max(50, prev - 15))}
-            className="text-slate-400 hover:text-white p-1 text-xs font-bold"
+            className="text-muted-foreground hover:text-white p-1 text-xs font-bold"
             title="Zoom Out"
           >
             -
@@ -76,7 +76,7 @@ export default function FullPageCertificatePreview({
           <button
             type="button"
             onClick={() => setZoom((prev) => Math.min(150, prev + 15))}
-            className="text-slate-400 hover:text-white p-1 text-xs font-bold"
+            className="text-muted-foreground hover:text-white p-1 text-xs font-bold"
             title="Zoom In"
           >
             +
@@ -84,7 +84,7 @@ export default function FullPageCertificatePreview({
           <button
             type="button"
             onClick={() => setZoom(100)}
-            className="text-[11px] text-slate-400 hover:text-indigo-400 ml-1 px-1.5 py-0.5 rounded"
+            className="text-[11px] text-muted-foreground hover:text-indigo-400 ml-1 px-1.5 py-0.5 rounded"
           >
             Reset
           </button>
@@ -107,7 +107,7 @@ export default function FullPageCertificatePreview({
             <button
               type="button"
               onClick={() => certificatesApi.downloadCertificatePdf(certificate.id, certificate.number)}
-              className="px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition flex items-center space-x-1.5 shadow-sm"
+              className="px-3.5 py-2 text-xs font-semibold text-white bg-primary hover:bg-indigo-500 rounded-xl transition flex items-center space-x-1.5 shadow-sm"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -140,7 +140,7 @@ export default function FullPageCertificatePreview({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition ml-2"
+            className="p-2 text-muted-foreground hover:text-white hover:bg-slate-800 rounded-xl transition ml-2"
             title="Close Preview (Esc)"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -158,13 +158,13 @@ export default function FullPageCertificatePreview({
             transformOrigin: 'top center',
             transition: 'transform 0.15s ease-out',
           }}
-          className="w-full max-w-[850px] min-h-[1100px] bg-white rounded-md shadow-2xl overflow-hidden border border-slate-700/50 my-2"
+          className="w-full max-w-[850px] min-h-[1100px] bg-background rounded-md shadow-2xl overflow-hidden border border-slate-700/50 my-2"
         >
           <iframe
             ref={iframeRef}
             title="Official Attested Certificate"
             srcDoc={renderedHtml}
-            className="w-full min-h-[1100px] h-full border-0 bg-white"
+            className="w-full min-h-[1100px] h-full border-0 bg-background"
           />
         </div>
       </main>
