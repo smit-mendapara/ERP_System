@@ -1,5 +1,6 @@
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
+import AppPagination from '@/components/ui/AppPagination'
 import leavesApi from '../api/leavesApi'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -9,6 +10,8 @@ export default function AllApplicationsTab({
   academicYears = [],
   leaveTypes = [],
   filters,
+  totalCount: totalCountProp,
+  totalPages,
   onFilterChange,
   onViewApplication = () => {},
 }) {
@@ -38,7 +41,7 @@ export default function AllApplicationsTab({
     window.open(url, '_blank')
   }
 
-  const totalCount = applications.length
+  const totalCount = totalCountProp ?? applications.length
   const pendingCount = applications.filter((a) => a.status === 'PENDING').length
   const approvedCount = applications.filter((a) => a.status === 'APPROVED').length
   const rejectedCount = applications.filter((a) => a.status === 'REJECTED').length
@@ -216,7 +219,8 @@ export default function AllApplicationsTab({
             <p className="text-xs text-muted-foreground">Try adjusting your filters or search terms.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
                 <tr>
@@ -296,7 +300,15 @@ export default function AllApplicationsTab({
               </tbody>
             </table>
           </div>
-        )}
+
+          <AppPagination
+            page={filters.page || 1}
+            totalPages={totalPages || 1}
+            totalCount={totalCount ?? applications.length}
+            onPageChange={(p) => onFilterChange('page', p)}
+          />
+        </>
+      )}
       </div>
     </div>
   )

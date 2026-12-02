@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../auth/context/AuthContext'
 import reportsApi from '../api/reportsApi'
 import PaginationBar from '../../exams/components/PaginationBar'
-
 import AppSelect from '@/components/ui/AppSelect'
+import { formatPaise } from '@/features/fees/utils/money'
+
 const PDF_SUPPORTED = new Set(['student-360', 'class-360', 'annual-review', 'parent-summary'])
 
 const REPORT_TITLES = {
@@ -18,10 +19,72 @@ const REPORT_TITLES = {
   'parent-summary': 'Parent Family Summary',
 }
 
+function formatCell(columnKey, val) {
+  if (val === null || val === undefined || val === '') return '—'
+  const col = columnKey.toLowerCase()
+  if (
+    col.endsWith('_paise') ||
+    col.includes('outstanding') ||
+    col.includes('collected') ||
+    col.includes('billed') ||
+    col.includes('total_fee') ||
+    col.includes('fee_total') ||
+    col.includes('fee_paid')
+  ) {
+    if (typeof val === 'number') return formatPaise(val)
+  }
+  return String(val)
+}
+
+function formatSummaryVal(key, val) {
+  if (val === null || val === undefined || val === '') return '—'
+  const k = key.toLowerCase()
+  if (
+    k.endsWith('_paise') ||
+    k.includes('outstanding') ||
+    k.includes('collected') ||
+    k.includes('billed') ||
+    k.includes('fee_total') ||
+    k.includes('fee_paid')
+  ) {
+    if (typeof val === 'number') return formatPaise(val)
+  }
+  return String(val)
+}
+
 export default function CrossModuleReportPage() {
   const { reportSlug } = useParams()
   const [searchParams] = useSearchParams()
-  const { user, roles } = useAuth()
+  const { user, roles, logout } = useAuth()
+  const isTeacher = roles.includes('Teacher')
+  const isClassTeacher = Boolean(user?.is_class_teacher)
+  const isSchoolAdmin = roles.includes('School Admin') || roles.includes('Admin')
+  const isPrincipal = roles.includes('Principal')
+
+  if (isTeacher && !isClassTeacher && !isSchoolAdmin && !isPrincipal) {
+    return (
+      <div className="max-w-xl mx-auto mt-12 p-8 bg-background border border-border rounded-2xl shadow-sm text-center space-y-4">
+        <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto text-xl font-bold">
+          ⚠️
+        </div>
+        <h2 className="text-lg font-bold text-foreground">Access Restricted</h2>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Centralised reports access is restricted. Subject teachers without class teacher assignments do not have access to institutional reports.
+        </p>
+        <div className="pt-2 flex items-center justify-center gap-3">
+          <Link to="/" className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-primary/90">
+            Back to Dashboard
+          </Link>
+          <button
+            onClick={logout}
+            className="px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10 border border-destructive/20 rounded-xl"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   const [academicYear, setAcademicYear] = useState('')
   const [classId, setClassId] = useState('')
@@ -48,10 +111,14 @@ export default function CrossModuleReportPage() {
   if (reportSlug === 'parent-summary' && parentId) queryParams.parent_id = parentId
   if (reportSlug === 'attendance-fees-correlation') {
     queryParams.attendance_threshold_pct = attThreshold
-    queryParams.min_outstanding_paise = minOutstanding
+    if (minOutstanding) {
+      queryParams.min_outstanding_paise = Math.round(Number(minOutstanding) * 100)
+    }
   }
   if (reportSlug === 'performance-fees-correlation') {
-    queryParams.min_outstanding_paise = minOutstanding
+    if (minOutstanding) {
+      queryParams.min_outstanding_paise = Math.round(Number(minOutstanding) * 100)
+    }
   }
 
   const ready =
@@ -147,7 +214,7 @@ export default function CrossModuleReportPage() {
           <input type="number" value={attThreshold} onChange={(e) => { setAttThreshold(e.target.value); setPage(1) }} placeholder="Attendance < %" className="w-32 px-3 py-2 text-xs border rounded-lg" />
         )}
         {['attendance-fees-correlation', 'performance-fees-correlation'].includes(reportSlug) && (
-          <input type="number" value={minOutstanding} onChange={(e) => { setMinOutstanding(e.target.value); setPage(1) }} placeholder="Min Outstanding (paise)" className="w-40 px-3 py-2 text-xs border rounded-lg" />
+          <input type="number" value={minOutstanding} onChange={(e) => { setMinOutstanding(e.target.value); setPage(1) }} placeholder="Min Outstanding (₹)" className="w-40 px-3 py-2 text-xs border rounded-lg" />
         )}
       </div>
 
@@ -155,8 +222,8 @@ export default function CrossModuleReportPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {Object.entries(data.summary).map(([k, v]) => (
             <div key={k} className="bg-background p-4 rounded-xl border border-border">
-              <div className="text-[11px] uppercase text-muted-foreground font-semibold">{k.replace(/_/g, ' ')}</div>
-              <div className="text-lg font-bold text-foreground mt-1">{String(v)}</div>
+              <div className="text-[11px] uppercase text-muted-foreground font-semibold">{k.replace(/_paise$/, '').replace(/_/g, ' ')}</div>
+              <div className="text-lg font-bold text-foreground mt-1">{formatSummaryVal(k, v)}</div>
             </div>
           ))}
         </div>
@@ -175,13 +242,13 @@ export default function CrossModuleReportPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
               <tr>
-                {columns.map((c) => <th key={c} className="py-3 px-4">{c.replace(/_/g, ' ')}</th>)}
+                {columns.map((c) => <th key={c} className="py-3 px-4">{c.replace(/_paise$/, '').replace(/_/g, ' ')}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {rows.map((r, i) => (
                 <tr key={i}>
-                  {columns.map((c) => <td key={c} className="py-2.5 px-4">{r[c] === null || r[c] === undefined ? '—' : String(r[c])}</td>)}
+                  {columns.map((c) => <td key={c} className="py-2.5 px-4">{formatCell(c, r[c])}</td>)}
                 </tr>
               ))}
             </tbody>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../../auth/context/AuthContext'
 import guardiansApi from '../api/guardiansApi'
 import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
@@ -21,6 +22,10 @@ const RELATIONSHIP_OPTIONS = [
 
 export function GuardianDetailPage() {
   const { id } = useParams()
+  const { roles } = useAuth()
+  const isSchoolAdmin = roles.some((r) => ['School Admin', 'Admin'].includes(r))
+  const isPrincipal = roles.includes('Principal')
+  const canModify = isSchoolAdmin || isPrincipal
   const queryClient = useQueryClient()
   const [feedback, setFeedback] = useState(null)
 
@@ -325,28 +330,30 @@ export function GuardianDetailPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => {
-              resetAddForm()
-              setIsAddGuardianModalOpen(true)
-            }}
-            className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
-          >
-            + Add Guardian
-          </button>
-          <button
-            onClick={() => toggleStatusMutation.mutate()}
-            disabled={toggleStatusMutation.isPending}
-            className={`px-3 py-2 border rounded-xl text-xs font-medium transition cursor-pointer ${
-              family.is_active
-                ? 'border-rose-200 text-rose-600 hover:bg-rose-50'
-                : 'border-primary/30 text-primary hover:bg-primary/10'
-            }`}
-          >
-            {family.is_active ? 'Deactivate Family' : 'Activate Family'}
-          </button>
-        </div>
+        {canModify && (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                resetAddForm()
+                setIsAddGuardianModalOpen(true)
+              }}
+              className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
+            >
+              + Add Guardian
+            </button>
+            <button
+              onClick={() => toggleStatusMutation.mutate()}
+              disabled={toggleStatusMutation.isPending}
+              className={`px-3 py-2 border rounded-xl text-xs font-medium transition cursor-pointer ${
+                family.is_active
+                  ? 'border-rose-200 text-rose-600 hover:bg-rose-50'
+                  : 'border-primary/30 text-primary hover:bg-primary/10'
+              }`}
+            >
+              {family.is_active ? 'Deactivate Family' : 'Activate Family'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Grid: Guardians and Enrolled Students */}
@@ -410,20 +417,22 @@ export function GuardianDetailPage() {
                               <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
                                 Portal: {g.latest_invitation?.status || 'No Account'}
                               </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  generateGuardianInviteMutation.mutate({
-                                    guardian: g,
-                                    action: g.latest_invitation?.status === 'PENDING' ? 'regenerate' : 'generate',
-                                  })
-                                }
-                                disabled={generateGuardianInviteMutation.isPending}
-                                className="text-[11px] font-semibold text-primary hover:text-primary underline cursor-pointer"
-                              >
-                                {g.latest_invitation?.status === 'PENDING' ? 'Regenerate Invite' : 'Send Portal Invite'}
-                              </button>
-                              {g.latest_invitation?.status === 'PENDING' && (
+                              {canModify && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    generateGuardianInviteMutation.mutate({
+                                      guardian: g,
+                                      action: g.latest_invitation?.status === 'PENDING' ? 'regenerate' : 'generate',
+                                    })
+                                  }
+                                  disabled={generateGuardianInviteMutation.isPending}
+                                  className="text-[11px] font-semibold text-primary hover:text-primary underline cursor-pointer"
+                                >
+                                  {g.latest_invitation?.status === 'PENDING' ? 'Regenerate Invite' : 'Send Portal Invite'}
+                                </button>
+                              )}
+                              {canModify && g.latest_invitation?.status === 'PENDING' && (
                                 <button
                                   type="button"
                                   onClick={() => revokeGuardianInviteMutation.mutate(g.id)}
@@ -439,36 +448,38 @@ export function GuardianDetailPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <button
-                        onClick={() => handleOpenEditGuardian(g)}
-                        className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                      {!isPrimary && (
-                        <>
-                          <button
-                            onClick={() => changePrimaryMutation.mutate(g.id)}
-                            disabled={changePrimaryMutation.isPending}
-                            className="text-xs font-medium text-amber-700 hover:text-amber-900 cursor-pointer"
-                          >
-                            Set as Primary
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (window.confirm(`Remove '${g.full_name}' from this family?`)) {
-                                removeGuardianMutation.mutate(g.id)
-                              }
-                            }}
-                            disabled={removeGuardianMutation.isPending}
-                            className="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer"
-                          >
-                            Remove
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    {canModify && (
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <button
+                          onClick={() => handleOpenEditGuardian(g)}
+                          className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        {!isPrimary && (
+                          <>
+                            <button
+                              onClick={() => changePrimaryMutation.mutate(g.id)}
+                              disabled={changePrimaryMutation.isPending}
+                              className="text-xs font-medium text-amber-700 hover:text-amber-900 cursor-pointer"
+                            >
+                              Set as Primary
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (window.confirm(`Remove '${g.full_name}' from this family?`)) {
+                                  removeGuardianMutation.mutate(g.id)
+                                }
+                              }}
+                              disabled={removeGuardianMutation.isPending}
+                              className="text-xs font-medium text-rose-600 hover:text-rose-800 cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               )
@@ -562,16 +573,18 @@ export function GuardianDetailPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => {
-                          setEditingRelationship(rel)
-                          setEditRelType(rel.relationship_type)
-                          setRelError(null)
-                        }}
-                        className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
-                      >
-                        Change Relationship
-                      </button>
+                      {canModify && (
+                        <button
+                          onClick={() => {
+                            setEditingRelationship(rel)
+                            setEditRelType(rel.relationship_type)
+                            setRelError(null)
+                          }}
+                          className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
+                        >
+                          Change Relationship
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

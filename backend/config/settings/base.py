@@ -45,6 +45,7 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
+    'core',
     'accounts',
     'school_settings',
     'academics',
@@ -190,6 +191,9 @@ SPECTACULAR_SETTINGS = {
 }
 
 # CORS & CSRF Configuration
+# Frontend App URL for emails, QR codes, verification links
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(

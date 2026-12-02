@@ -40,6 +40,12 @@ export default function MyCertificatesPage() {
     queryFn: () => certificatesApi.getCertificateTypes({ is_active: true }),
   })
 
+  useEffect(() => {
+    if (types.length > 0 && !selectedTypeCode) {
+      setSelectedTypeCode(types[0].code)
+    }
+  }, [types, selectedTypeCode])
+
   // Certificates for selected student
   const { data: certificates = [], isLoading: loadingCerts } = useQuery({
     queryKey: ['portal-my-certificates', selectedStudentId],
@@ -64,7 +70,15 @@ export default function MyCertificatesPage() {
       setTimeout(() => setFeedback({ error: '', success: '' }), 4000)
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || 'Failed to submit request.', success: '' })
+      let errMsg = 'Failed to submit request.'
+      if (err.response?.data?.detail) {
+        errMsg = err.response.data.detail
+      } else if (err.response?.data && typeof err.response.data === 'object') {
+        const firstKey = Object.keys(err.response.data)[0]
+        const val = err.response.data[firstKey]
+        errMsg = Array.isArray(val) ? `${firstKey}: ${val[0]}` : String(val)
+      }
+      setFeedback({ error: errMsg, success: '' })
     },
   })
 
@@ -84,7 +98,8 @@ export default function MyCertificatesPage() {
   const currentType = types.find((t) => t.code === selectedTypeCode) || types[0]
 
   const handleOpenRequestModal = (typeCode = '') => {
-    setSelectedTypeCode(typeCode || (types[0]?.code || 'BONAFIDE'))
+    const defaultCode = typeCode || selectedTypeCode || types[0]?.code || 'BONAFIDE'
+    setSelectedTypeCode(defaultCode)
     setInputValues({})
     setFeedback({ error: '', success: '' })
     setRequestModalOpen(true)
@@ -92,10 +107,18 @@ export default function MyCertificatesPage() {
 
   const handleRequestSubmit = (e) => {
     e.preventDefault()
-    if (!currentStudent) return
+    if (!currentStudent) {
+      setFeedback({ error: 'No student profile selected.', success: '' })
+      return
+    }
+    const typeCode = selectedTypeCode || currentType?.code
+    if (!typeCode) {
+      setFeedback({ error: 'Please select a certificate type.', success: '' })
+      return
+    }
     submitRequestMutation.mutate({
       student_id: currentStudent.id,
-      certificate_type_code: currentType.code,
+      certificate_type_code: typeCode,
       input_values: inputValues,
     })
   }

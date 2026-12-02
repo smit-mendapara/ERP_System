@@ -355,13 +355,13 @@ class Staff(models.Model):
         """
         is_library_dept = bool(
             self.department and (
-                self.department.name.strip().lower() == 'library' or
-                self.department.code.strip().upper() == 'LIB'
+                'library' in self.department.name.strip().lower() or
+                self.department.code.strip().upper() in ('LIB', 'LIBRARY', 'LIBRARY_DEPT')
             )
         )
         is_librarian_desig = bool(
             self.designation and (
-                self.designation.name.strip().lower() == 'librarian' or
+                'librarian' in self.designation.name.strip().lower() or
                 self.designation.code.strip().upper() in ('LIB', 'LIBRARIAN')
             )
         )

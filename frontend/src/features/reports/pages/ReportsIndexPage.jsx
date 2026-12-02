@@ -1,12 +1,45 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { useAuth } from '../../auth/context/AuthContext'
 import reportsApi from '../api/reportsApi'
 
 export default function ReportsIndexPage() {
+  const { user, roles, logout } = useAuth()
+  const isTeacher = roles.includes('Teacher')
+  const isClassTeacher = Boolean(user?.is_class_teacher)
+  const isSchoolAdmin = roles.includes('School Admin') || roles.includes('Admin')
+  const isPrincipal = roles.includes('Principal')
+
   const { data, isLoading, isError } = useQuery({
     queryKey: ['reports-index'],
     queryFn: reportsApi.getIndex,
+    enabled: !(isTeacher && !isClassTeacher && !isSchoolAdmin && !isPrincipal),
   })
+
+  if (isTeacher && !isClassTeacher && !isSchoolAdmin && !isPrincipal) {
+    return (
+      <div className="max-w-xl mx-auto mt-12 p-8 bg-background border border-border rounded-2xl shadow-sm text-center space-y-4">
+        <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto text-xl font-bold">
+          ⚠️
+        </div>
+        <h2 className="text-lg font-bold text-foreground">Access Restricted</h2>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Centralised reports access is restricted. Subject teachers without class teacher assignments do not have access to institutional reports.
+        </p>
+        <div className="pt-2 flex items-center justify-center gap-3">
+          <Link to="/" className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-primary/90">
+            Back to Dashboard
+          </Link>
+          <button
+            onClick={logout}
+            className="px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10 border border-destructive/20 rounded-xl"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   if (isLoading) return <div className="p-6 text-xs text-muted-foreground">Loading reports index...</div>
   if (isError || !data) return <div className="p-6 text-xs text-rose-600">Unable to load reports index.</div>

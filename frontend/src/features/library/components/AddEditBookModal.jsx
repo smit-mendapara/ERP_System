@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
-
+import { useQueryClient } from '@tanstack/react-query'
+import { libraryApi } from '../api/libraryApi'
 import AppSelect from '@/components/ui/AppSelect'
+
 export default function AddEditBookModal({
   isOpen,
   onClose,
@@ -10,6 +12,7 @@ export default function AddEditBookModal({
   authors = [],
   publishers = [],
 }) {
+  const queryClient = useQueryClient()
   const [formData, setFormData] = useState({
     title: '',
     subtitle: '',
@@ -26,6 +29,65 @@ export default function AddEditBookModal({
   const [coverFile, setCoverFile] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
+
+  // Custom Author addition state
+  const [localAuthors, setLocalAuthors] = useState(authors)
+  const [isAddingAuthor, setIsAddingAuthor] = useState(false)
+  const [newAuthorName, setNewAuthorName] = useState('')
+  const [isCreatingAuthor, setIsCreatingAuthor] = useState(false)
+  const [authorError, setAuthorError] = useState('')
+
+  useEffect(() => {
+    setLocalAuthors(authors)
+  }, [authors])
+
+  const handleCreateAuthor = async (e) => {
+    e?.preventDefault()
+    const trimmed = newAuthorName.trim()
+    if (!trimmed) {
+      setAuthorError('Author name is required.')
+      return
+    }
+
+    // Check if already in list (case-insensitive)
+    const existing = localAuthors.find(
+      (a) => a.name.toLowerCase() === trimmed.toLowerCase()
+    )
+    if (existing) {
+      if (!formData.author_ids.includes(existing.id)) {
+        setFormData((prev) => ({
+          ...prev,
+          author_ids: [...prev.author_ids, existing.id],
+        }))
+      }
+      setIsAddingAuthor(false)
+      setNewAuthorName('')
+      setAuthorError('')
+      return
+    }
+
+    setIsCreatingAuthor(true)
+    setAuthorError('')
+    try {
+      const created = await libraryApi.createAuthor({ name: trimmed })
+      setLocalAuthors((prev) => [...prev, created])
+      setFormData((prev) => ({
+        ...prev,
+        author_ids: [...prev.author_ids, created.id],
+      }))
+      queryClient.invalidateQueries({ queryKey: ['library-authors'] })
+      setNewAuthorName('')
+      setIsAddingAuthor(false)
+    } catch (err) {
+      const msg =
+        err.response?.data?.name?.[0] ||
+        err.response?.data?.detail ||
+        'Failed to add custom author.'
+      setAuthorError(msg)
+    } finally {
+      setIsCreatingAuthor(false)
+    }
+  }
 
   useEffect(() => {
     if (initialBook) {
@@ -211,21 +273,75 @@ export default function AddEditBookModal({
             </div>
           </div>
 
-          {/* Authors Checkboxes */}
-          <div>
-            <label className="block text-2xs font-bold text-foreground uppercase mb-1">Authors</label>
-            <div className="max-h-28 overflow-y-auto p-2 bg-muted/50 border border-border rounded-xl grid grid-cols-2 gap-2 text-xs">
-              {authors.map((a) => (
-                <label key={a.id} className="flex items-center space-x-2 cursor-pointer select-none">
+          {/* Authors Selection & Custom Author Creation */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-2xs font-bold text-foreground uppercase">Authors</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddingAuthor((prev) => !prev)
+                  setAuthorError('')
+                }}
+                className="text-xs text-primary hover:underline font-semibold cursor-pointer flex items-center gap-1"
+              >
+                <span>{isAddingAuthor ? 'Cancel' : '+ Add Custom Author'}</span>
+              </button>
+            </div>
+
+            {isAddingAuthor && (
+              <div className="p-2.5 bg-muted/70 border border-primary/20 rounded-xl space-y-1.5">
+                <p className="text-2xs font-semibold text-foreground uppercase tracking-wider">
+                  New Custom Author
+                </p>
+                <div className="flex gap-2">
                   <input
-                    type="checkbox"
-                    checked={formData.author_ids.includes(a.id)}
-                    onChange={() => handleAuthorToggle(a.id)}
-                    className="rounded-sm text-primary h-3.5 w-3.5"
+                    type="text"
+                    placeholder="Enter author name..."
+                    value={newAuthorName}
+                    onChange={(e) => setNewAuthorName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        handleCreateAuthor()
+                      }
+                    }}
+                    className="flex-1 px-3 py-1.5 bg-background border border-border rounded-lg text-xs focus:ring-2 focus:ring-ring focus:outline-hidden"
+                    autoFocus
                   />
-                  <span className="truncate">{a.name}</span>
-                </label>
-              ))}
+                  <button
+                    type="button"
+                    onClick={handleCreateAuthor}
+                    disabled={isCreatingAuthor}
+                    className="px-3 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 cursor-pointer shrink-0 transition"
+                  >
+                    {isCreatingAuthor ? 'Adding...' : 'Add'}
+                  </button>
+                </div>
+                {authorError && (
+                  <p className="text-xs text-destructive font-medium">{authorError}</p>
+                )}
+              </div>
+            )}
+
+            <div className="max-h-28 overflow-y-auto p-2 bg-muted/50 border border-border rounded-xl grid grid-cols-2 gap-2 text-xs">
+              {localAuthors.length === 0 ? (
+                <div className="col-span-2 text-center text-muted-foreground py-2 text-xs">
+                  No authors yet. Click "+ Add Custom Author" above!
+                </div>
+              ) : (
+                localAuthors.map((a) => (
+                  <label key={a.id} className="flex items-center space-x-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={formData.author_ids.includes(a.id)}
+                      onChange={() => handleAuthorToggle(a.id)}
+                      className="rounded-sm text-primary h-3.5 w-3.5"
+                    />
+                    <span className="truncate">{a.name}</span>
+                  </label>
+                ))
+              )}
             </div>
           </div>
 

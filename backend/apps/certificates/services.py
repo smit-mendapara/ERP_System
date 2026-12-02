@@ -6,6 +6,16 @@ from datetime import timedelta
 import jinja2
 import qrcode
 from xhtml2pdf import pisa
+from xhtml2pdf.properties import NON_INHERITED_FRAG_INITIALS
+
+# xhtml2pdf bugfix: CSS border properties are not inherited in the CSS standard, but
+# xhtml2pdf omitted border-width, border-style, and border-color from NON_INHERITED_FRAG_INITIALS.
+# This causes body border definitions (such as certificate border frames) to cascade onto
+# all descendant block and table elements (rendering unwanted rows and columns).
+for _side in ('Top', 'Bottom', 'Left', 'Right'):
+    NON_INHERITED_FRAG_INITIALS[f'border{_side}Width'] = 0
+    NON_INHERITED_FRAG_INITIALS[f'border{_side}Style'] = 'none'
+    NON_INHERITED_FRAG_INITIALS[f'border{_side}Color'] = None
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -315,7 +325,8 @@ def issue_certificate(
         cert_number, seq_val = allocate_certificate_number(certificate_type, academic_year)
         verif_code = generate_verification_code()
 
-        base_verify_url = site_url.rstrip('/') if site_url else "http://localhost:5173"
+        frontend_base = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+        base_verify_url = site_url.rstrip('/') if site_url else frontend_base
         full_verif_url = f"{base_verify_url}/verify/{verif_code}"
 
         context = build_template_context(

@@ -279,14 +279,73 @@ def _build_dashboard_payload(user, role: str) -> dict:
 
     if role == 'teacher':
         staff = getattr(user, 'staff_profile', None)
+        is_class_teacher = ClassTeacherAssignment.objects.filter(teacher=staff).exists() if staff else False
         ct_secs = set(ClassTeacherAssignment.objects.filter(teacher=staff, academic_year=ay).values_list('section_id', flat=True)) if (staff and ay) else set()
         st_secs = set(SubjectTeacherAssignment.objects.filter(teacher=staff, academic_year=ay).values_list('section_id', flat=True)) if (staff and ay) else set()
         all_secs = ct_secs | st_secs
         stu_count = StudentEnrolment.objects.filter(academic_year=ay, section_id__in=all_secs, status=StudentEnrolment.EnrolmentStatus.ACTIVE).count() if (ay and all_secs) else 0
         my_pub_ready = ExamSectionPublication.objects.filter(section_id__in=ct_secs, status=SectionPublicationStatus.READY).count() if ct_secs else 0
         my_pub_inprog = ExamSectionPublication.objects.filter(section_id__in=ct_secs, status=SectionPublicationStatus.IN_PROGRESS).count() if ct_secs else 0
+
+        # Build classes taught list
+        classes_dict = {}
+        if staff:
+            from timetables.models import TimetableEntry
+            st_qs = SubjectTeacherAssignment.objects.filter(teacher=staff)
+            if ay:
+                st_qs = st_qs.filter(academic_year=ay)
+            st_qs = st_qs.select_related('academic_class__class_grade', 'section', 'subject')
+            for a in st_qs:
+                c_name = a.academic_class.class_grade.name if a.academic_class and a.academic_class.class_grade else "Class"
+                s_name = a.section.name if a.section else ""
+                subj = a.subject.name if a.subject else ""
+                key = (c_name, s_name)
+                if key not in classes_dict:
+                    classes_dict[key] = []
+                if subj and subj not in classes_dict[key]:
+                    classes_dict[key].append(subj)
+
+            ct_qs = ClassTeacherAssignment.objects.filter(teacher=staff)
+            if ay:
+                ct_qs = ct_qs.filter(academic_year=ay)
+            ct_qs = ct_qs.select_related('section__academic_class__class_grade', 'section')
+            for a in ct_qs:
+                c_name = a.section.academic_class.class_grade.name if a.section and a.section.academic_class and a.section.academic_class.class_grade else "Class"
+                s_name = a.section.name if a.section else ""
+                key = (c_name, s_name)
+                if key not in classes_dict:
+                    classes_dict[key] = ["Class Teacher"]
+
+            tt_qs = TimetableEntry.objects.filter(teacher=staff)
+            if ay:
+                tt_qs = tt_qs.filter(academic_year=ay)
+            tt_qs = tt_qs.select_related('academic_class__class_grade', 'section', 'subject')
+            for t in tt_qs:
+                c_name = t.academic_class.class_grade.name if t.academic_class and t.academic_class.class_grade else "Class"
+                s_name = t.section.name if t.section else ""
+                subj = t.subject.name if t.subject else ""
+                key = (c_name, s_name)
+                if key not in classes_dict:
+                    classes_dict[key] = []
+                if subj and subj not in classes_dict[key]:
+                    classes_dict[key].append(subj)
+
+        classes_list = []
+        for (c_name, s_name), subjs in sorted(classes_dict.items()):
+            s_str = f" - Section {s_name}" if s_name else ""
+            sub_str = f" ({', '.join(subjs)})" if subjs else ""
+            classes_list.append(f"{c_name}{s_str}{sub_str}")
+
+        staff_data = {
+            'employee_id': staff.employee_id if staff else '',
+            'full_name': staff.full_name if staff else (user.get_full_name() or user.username),
+            'classes_taught': classes_list,
+        } if staff else None
+
         return {
             'role': role,
+            'is_class_teacher': is_class_teacher,
+            'staff_profile': staff_data,
             'cached_ttl_seconds': DASHBOARD_CACHE_TTL,
             'generated_at': timezone.now().isoformat(),
             'widgets': {
@@ -295,15 +354,25 @@ def _build_dashboard_payload(user, role: str) -> dict:
                 'my_sections.publish_status': {'value': my_pub_ready, 'trend': 'Sections marked Ready', 'link': '/teacher/exams'},
                 'my_classes.student_count': {'value': stu_count, 'trend': 'Students in your classes', 'link': '/students'},
                 'notices.latest': {'value': _latest_notices(3), 'trend': 'Latest notices', 'link': '/notices'},
-                'events.upcoming': {'value': _upcoming_events(3), 'trend': 'Upcoming events', 'link': '/calendar'},
+                'events.upcoming': {'value': _upcoming_events(3), 'trend': 'Upcoming events', 'link': '/events'},
             },
         }
 
     if role == 'parent_portal':
         guardian = getattr(user, 'guardian_profile', None)
         children = list(Student.objects.filter(family_id=guardian.family_id).order_by('first_name')) if (guardian and guardian.family_id) else []
+        guardian_data = {
+            'id': str(guardian.id),
+            'full_name': guardian.full_name,
+            'mobile_number': guardian.mobile_number,
+            'email': guardian.email or user.email,
+            'occupation': guardian.occupation,
+            'address': guardian.address,
+            'family_label': guardian.family.family_label if guardian.family else '',
+        } if guardian else None
         return {
             'role': role,
+            'guardian_profile': guardian_data,
             'cached_ttl_seconds': DASHBOARD_CACHE_TTL,
             'generated_at': timezone.now().isoformat(),
             'children': [_child_widgets(c, today, m_start, ay) for c in children],

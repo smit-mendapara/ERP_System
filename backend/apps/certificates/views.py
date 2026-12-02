@@ -1,6 +1,7 @@
 import io
+from django.conf import settings
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -65,15 +66,24 @@ from .services import (
 class CertificateTypeViewSet(viewsets.ModelViewSet):
     """
     CRUD for Certificate Types.
-    Read: School Admin & Principal.
+    Read: Authenticated users (students, parents, staff can view active types).
     Write: School Admin.
     """
-    queryset = CertificateType.objects.all().order_by('code')
     serializer_class = CertificateTypeSerializer
+
+    def get_queryset(self):
+        qs = CertificateType.objects.all().order_by('code')
+        is_active = self.request.query_params.get('is_active')
+        if is_active is not None:
+            if is_active.lower() in ['true', '1']:
+                qs = qs.filter(is_active=True)
+            elif is_active.lower() in ['false', '0']:
+                qs = qs.filter(is_active=False)
+        return qs
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:
-            return [IsSchoolAdminOrPrincipal()]
+            return [IsAuthenticated()]
         return [IsSchoolAdmin()]
 
 
@@ -188,11 +198,30 @@ class CertificateTemplateViewSet(viewsets.ModelViewSet):
 class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Certificate Register, Issuance, Cancellation, Re-issue, and PDF streaming.
-    Accessible to School Admin and Principal.
+    - list, issue, bulk-issue, reissue, cancel: School Admin and Principal.
+    - retrieve, pdf: School Admin, Principal, or student/parent if the certificate belongs to their accessible student.
     """
-    permission_classes = [IsSchoolAdminOrPrincipal]
+    def get_permissions(self):
+        if self.action in ['retrieve', 'pdf']:
+            return [IsAuthenticated()]
+        return [IsSchoolAdminOrPrincipal()]
 
     def get_queryset(self):
+        user = self.request.user
+        # For students or parents retrieving a certificate
+        is_admin_or_principal = (
+            user.is_superuser or
+            user.groups.filter(name__in=['School Admin', 'Admin', 'Principal']).exists() or
+            (hasattr(user, 'staff_profile') and user.staff_profile.role in ['School Admin', 'Admin', 'Principal'])
+        )
+        if not is_admin_or_principal:
+            # Filter certificates by accessible students
+            from .views import PortalCertificateViewSet
+            accessible = PortalCertificateViewSet._get_accessible_students(None, user)
+            return Certificate.objects.filter(student__in=accessible).select_related(
+                'student', 'certificate_type', 'academic_year', 'issued_by'
+            )
+
         return list_certificates(
             student_id=self.request.query_params.get('student_id'),
             type_code=self.request.query_params.get('type_code'),
@@ -214,12 +243,13 @@ class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
         student = get_object_or_404(Student, id=serializer.validated_data['student_id'])
         cert_type = get_object_or_404(CertificateType, code__iexact=serializer.validated_data['certificate_type_code'])
 
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
         cert = issue_certificate(
             student=student,
             certificate_type=cert_type,
             custom_inputs=serializer.validated_data.get('custom_inputs', {}),
             issuer_user=request.user,
-            site_url=request.build_absolute_uri('/')
+            site_url=frontend_url
         )
         return Response(CertificateDetailSerializer(cert).data, status=status.HTTP_201_CREATED)
 
@@ -230,12 +260,13 @@ class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
 
         cert_type = get_object_or_404(CertificateType, code__iexact=serializer.validated_data['certificate_type_code'])
 
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
         result = bulk_issue_certificates(
             student_ids=serializer.validated_data['student_ids'],
             certificate_type=cert_type,
             custom_inputs_by_student=serializer.validated_data.get('custom_inputs_by_student', {}),
             issuer_user=request.user,
-            site_url=request.build_absolute_uri('/')
+            site_url=frontend_url
         )
         return Response(result, status=status.HTTP_200_OK)
 
@@ -258,11 +289,12 @@ class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
         serializer = CertificateReissueInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
         new_cert = reissue_certificate(
             old_certificate=cert,
             custom_inputs=serializer.validated_data.get('custom_inputs', {}),
             user=request.user,
-            site_url=request.build_absolute_uri('/')
+            site_url=frontend_url
         )
         return Response(CertificateDetailSerializer(new_cert).data, status=status.HTTP_201_CREATED)
 
@@ -294,10 +326,11 @@ class CertificateRequestViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=['post'], url_path='approve')
     def approve(self, request, pk=None):
         req_obj = self.get_object()
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
         cert = approve_certificate_request(
             request_instance=req_obj,
             user=request.user,
-            site_url=request.build_absolute_uri('/')
+            site_url=frontend_url
         )
         return Response(CertificateDetailSerializer(cert).data, status=status.HTTP_200_OK)
 
@@ -366,6 +399,11 @@ class PortalCertificateViewSet(viewsets.ViewSet):
         ).order_by('-created_at')
         return Response(CertificateRequestSerializer(reqs, many=True).data, status=status.HTTP_200_OK)
 
+    @action(detail=False, methods=['get'], url_path='types')
+    def available_types(self, request):
+        types = CertificateType.objects.filter(is_active=True).order_by('code')
+        return Response(CertificateTypeSerializer(types, many=True).data, status=status.HTTP_200_OK)
+
     @action(detail=False, methods=['post'], url_path='request')
     def request_certificate(self, request):
         serializer = CertificateRequestCreateInputSerializer(data=request.data)
@@ -393,6 +431,12 @@ class PortalCertificateViewSet(viewsets.ViewSet):
         withdrawn = withdraw_certificate_request(req_obj, request.user)
         return Response(CertificateRequestSerializer(withdrawn).data, status=status.HTTP_200_OK)
 
+    @action(detail=True, methods=['get'], url_path='detail')
+    def get_certificate_detail(self, request, pk=None):
+        accessible = self._get_accessible_students(request.user)
+        cert = get_object_or_404(Certificate, id=pk, student__in=accessible)
+        return Response(CertificateDetailSerializer(cert).data, status=status.HTTP_200_OK)
+
     @action(detail=True, methods=['get'], url_path='pdf')
     def pdf(self, request, pk=None):
         accessible = self._get_accessible_students(request.user)
@@ -407,11 +451,19 @@ class PortalCertificateViewSet(viewsets.ViewSet):
 class PublicVerificationView(APIView):
     """
     Public, unauthenticated verification endpoint.
-    Exposes minimal, non-PII verification data.
+    Exposes minimal, non-PII verification data for API requests,
+    or redirects web browsers to the frontend verification UI (/verify/:code).
     """
     permission_classes = [AllowAny]
 
     def get(self, request, code=None):
+        # If an end user visits this URL directly in a browser (text/html),
+        # redirect them to the frontend verification page:
+        accept = request.META.get('HTTP_ACCEPT', '')
+        if 'text/html' in accept and 'application/json' not in accept:
+            frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+            return redirect(f"{frontend_url}/verify/{code}")
+
         cert = get_certificate_by_verification_code(code)
         if not cert:
             return Response({

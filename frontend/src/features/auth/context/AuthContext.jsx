@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import authApi from '../api/authApi'
+import { queryClient } from '@/providers/queryClient'
 
 const AuthContext = createContext(null)
 
@@ -15,6 +16,7 @@ export function AuthProvider({ children }) {
       setRoles(data.roles || [])
     } catch (err) {
       // 401 means no active session, which is normal for unauthenticated state
+      queryClient.clear()
       setUser(null)
       setRoles([])
     } finally {
@@ -27,14 +29,17 @@ export function AuthProvider({ children }) {
   }, [checkAuthStatus])
 
   const login = async (credentials) => {
-    // 1. Ensure CSRF cookie is fresh before posting credentials
+    // 1. Clear any prior user's cached queries immediately
+    queryClient.clear()
+
+    // 2. Ensure CSRF cookie is fresh before posting credentials
     try {
       await authApi.getCsrfToken()
     } catch (err) {
       // Proceed even if csrf init fails, standard cookie may already exist
     }
 
-    // 2. Perform login request
+    // 3. Perform login request
     const userData = await authApi.login(credentials)
     setUser(userData)
     setRoles(userData.roles || [])
@@ -43,8 +48,11 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
+      sessionStorage.setItem('just_logged_out', '1')
       await authApi.logout()
     } finally {
+      queryClient.clear()
+      sessionStorage.setItem('just_logged_out', '1')
       setUser(null)
       setRoles([])
     }

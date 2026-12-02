@@ -4,7 +4,7 @@ export const guardiansApi = {
   // Families Directory
   getFamilies: async (params = {}) => {
     const response = await api.get('/guardians/families/', { params })
-    return response.data?.results || response.data || []
+    return response.data
   },
 
   getFamily: async (id) => {

@@ -188,13 +188,13 @@ def create_staff_invitation(staff_instance, role_name=None):
     if not role_name:
         is_library_dept = bool(
             staff_instance.department and (
-                staff_instance.department.name.strip().lower() == 'library' or
-                staff_instance.department.code.strip().upper() == 'LIB'
+                'library' in staff_instance.department.name.strip().lower() or
+                staff_instance.department.code.strip().upper() in ('LIB', 'LIBRARY', 'LIBRARY_DEPT')
             )
         )
         is_librarian_desig = bool(
             staff_instance.designation and (
-                staff_instance.designation.name.strip().lower() == 'librarian' or
+                'librarian' in staff_instance.designation.name.strip().lower() or
                 staff_instance.designation.code.strip().upper() in ('LIB', 'LIBRARIAN')
             )
         )
@@ -309,13 +309,13 @@ def accept_staff_invitation(*, raw_token, username, password):
     # Ensure role is strictly non-privileged
     is_library_dept = bool(
         staff.department and (
-            staff.department.name.strip().lower() == 'library' or
-            staff.department.code.strip().upper() == 'LIB'
+            'library' in staff.department.name.strip().lower() or
+            staff.department.code.strip().upper() in ('LIB', 'LIBRARY', 'LIBRARY_DEPT')
         )
     )
     is_librarian_desig = bool(
         staff.designation and (
-            staff.designation.name.strip().lower() == 'librarian' or
+            'librarian' in staff.designation.name.strip().lower() or
             staff.designation.code.strip().upper() in ('LIB', 'LIBRARIAN')
         )
     )

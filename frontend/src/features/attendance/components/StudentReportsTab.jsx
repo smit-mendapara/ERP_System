@@ -33,18 +33,43 @@ export default function StudentReportsTab() {
     return active?.id || ''
   }, [academicYears, selectedYearId])
 
+  // Fetch Class Teacher Assigned Sections (if non-admin)
+  const { data: mySectionsData } = useQuery({
+    queryKey: ['attendance-my-sections'],
+    queryFn: () => attendanceApi.getMySections(),
+  })
+
+  const isTeacherRestricted = Boolean(mySectionsData && !mySectionsData.is_admin)
+  const assignments = useMemo(() => mySectionsData?.assignments || [], [mySectionsData])
+
+  // Automatically select assigned class and section if teacher-restricted
+  useState(() => {
+    // will be synced via useEffect
+  })
+  useMemo(() => {
+    if (isTeacherRestricted && assignments.length > 0) {
+      const currentValid = assignments.some((a) => a.section_id === selectedSectionId)
+      if (!currentValid) {
+        const first = assignments[0]
+        if (first.academic_year_id && !selectedYearId) setSelectedYearId(first.academic_year_id)
+        if (!selectedClassId) setSelectedClassId(first.class_id)
+        if (!selectedSectionId) setSelectedSectionId(first.section_id)
+      }
+    }
+  }, [isTeacherRestricted, assignments, selectedSectionId, selectedClassId, selectedYearId])
+
   // 2. Fetch Classes
   const { data: academicClasses = [] } = useQuery({
     queryKey: ['academic-classes', activeYearId],
     queryFn: () => academicsApi.getAcademicClasses(activeYearId),
-    enabled: !!activeYearId,
+    enabled: !!activeYearId && !isTeacherRestricted,
   })
 
   // 3. Fetch Sections
   const { data: sections = [] } = useQuery({
     queryKey: ['sections', selectedClassId],
     queryFn: () => academicsApi.getSections(selectedClassId),
-    enabled: !!selectedClassId,
+    enabled: !!selectedClassId && !isTeacherRestricted,
   })
 
   // 4. Fetch Student History Report
@@ -155,45 +180,86 @@ export default function StudentReportsTab() {
             </AppSelect>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-              Class Filter
-            </label>
-            <AppSelect
-              value={selectedClassId}
-              onChange={(e) => {
-                setSelectedClassId(e.target.value)
-                setSelectedSectionId('')
-              }}
-              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground"
-            >
-              <option value="">All Classes</option>
-              {academicClasses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.class_grade_name || c.class_grade?.name || 'Class'}
-                </option>
-              ))}
-            </AppSelect>
-          </div>
+          {/* Class & Section Filter */}
+          {isTeacherRestricted ? (
+            <div className="col-span-1 sm:col-span-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                My Class & Section
+              </label>
+              {assignments.length === 1 ? (
+                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border bg-muted/40 text-foreground font-medium text-sm">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span>{assignments[0].display_name}</span>
+                  <span className="text-xs text-muted-foreground ml-auto">(Assigned Class Teacher)</span>
+                </div>
+              ) : assignments.length > 1 ? (
+                <AppSelect
+                  value={selectedSectionId}
+                  onChange={(e) => {
+                    const found = assignments.find((a) => a.section_id === e.target.value)
+                    if (found) {
+                      if (found.academic_year_id) setSelectedYearId(found.academic_year_id)
+                      setSelectedClassId(found.class_id)
+                      setSelectedSectionId(found.section_id)
+                    }
+                  }}
+                  className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground"
+                >
+                  {assignments.map((a) => (
+                    <option key={a.section_id} value={a.section_id}>
+                      {a.display_name}
+                    </option>
+                  ))}
+                </AppSelect>
+              ) : (
+                <div className="px-3 py-2.5 rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 text-sm">
+                  No class assigned as Class Teacher
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                  Class Filter
+                </label>
+                <AppSelect
+                  value={selectedClassId}
+                  onChange={(e) => {
+                    setSelectedClassId(e.target.value)
+                    setSelectedSectionId('')
+                  }}
+                  className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground"
+                >
+                  <option value="">All Classes</option>
+                  {academicClasses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.class_grade_name || c.class_grade?.name || 'Class'}
+                    </option>
+                  ))}
+                </AppSelect>
+              </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-              Section Filter
-            </label>
-            <AppSelect
-              value={selectedSectionId}
-              onChange={(e) => setSelectedSectionId(e.target.value)}
-              className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground"
-              disabled={!selectedClassId}
-            >
-              <option value="">All Sections</option>
-              {sections.map((s) => (
-                <option key={s.id} value={s.id}>
-                  Section {s.name}
-                </option>
-              ))}
-            </AppSelect>
-          </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                  Section Filter
+                </label>
+                <AppSelect
+                  value={selectedSectionId}
+                  onChange={(e) => setSelectedSectionId(e.target.value)}
+                  className="w-full text-sm rounded-lg border border-border p-2.5 bg-background text-foreground"
+                  disabled={!selectedClassId}
+                >
+                  <option value="">All Sections</option>
+                  {sections.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      Section {s.name}
+                    </option>
+                  ))}
+                </AppSelect>
+              </div>
+            </>
+          )}
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">

@@ -12,6 +12,7 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 from fees.views import MockGatewayPageView
+from certificates.views import PublicVerificationView
 
 # Version 1 API URLs
 api_v1_patterns = [
@@ -53,6 +54,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('mock-gateway/<str:order_id>/', MockGatewayPageView.as_view(), name='mock-gateway-page'),
     path('mock-gateway/<str:order_id>', MockGatewayPageView.as_view(), name='mock-gateway-page-noslash'),
+    path('verify/<str:code>/', PublicVerificationView.as_view(), name='root-public-verify'),
+    path('verify/<str:code>', PublicVerificationView.as_view(), name='root-public-verify-noslash'),
     path('api/v1/', include(api_v1_patterns)),
 ]
 

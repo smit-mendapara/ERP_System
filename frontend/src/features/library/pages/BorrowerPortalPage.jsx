@@ -1,14 +1,24 @@
 import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '@/features/auth/context/AuthContext'
 import libraryApi from '../api/libraryApi'
 import Badge from '@/components/ui/AppBadge'
-
 import AppSelect from '@/components/ui/AppSelect'
+import AppPagination from '@/components/ui/AppPagination'
+
 export default function BorrowerPortalPage() {
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState('loans')
   const [bookSearch, setBookSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
+  const [cataloguePage, setCataloguePage] = useState(1)
+  const [loansPage, setLoansPage] = useState(1)
+  const [resPage, setResPage] = useState(1)
+  const [finesPage, setFinesPage] = useState(1)
+  const [historyPage, setHistoryPage] = useState(1)
   const [reserveModalBook, setReserveModalBook] = useState(null)
   const [reserveNotes, setReserveNotes] = useState('')
   const [actionMessage, setActionMessage] = useState(null)
@@ -20,49 +30,53 @@ export default function BorrowerPortalPage() {
     isLoading: profileLoading,
     error: profileError,
   } = useQuery({
-    queryKey: ['my-library-profile'],
+    queryKey: ['my-library-profile', user?.id],
     queryFn: libraryApi.getMyProfile,
     retry: 1,
   })
 
   // 2. Loans Query
   const { data: myLoans = [], isLoading: loansLoading } = useQuery({
-    queryKey: ['my-library-loans'],
+    queryKey: ['my-library-loans', user?.id],
     queryFn: libraryApi.getMyLoans,
     enabled: Boolean(profile),
   })
 
   // 3. Reservations Query
   const { data: myReservations = [], isLoading: resLoading } = useQuery({
-    queryKey: ['my-library-reservations'],
+    queryKey: ['my-library-reservations', user?.id],
     queryFn: libraryApi.getMyReservations,
     enabled: Boolean(profile),
   })
 
   // 4. Fines Query
   const { data: myFines = [], isLoading: finesLoading } = useQuery({
-    queryKey: ['my-library-fines'],
+    queryKey: ['my-library-fines', user?.id],
     queryFn: libraryApi.getMyFines,
     enabled: Boolean(profile),
   })
 
   // 5. Notifications Query
   const { data: myNotifications = [], isLoading: notifsLoading } = useQuery({
-    queryKey: ['my-library-notifications'],
+    queryKey: ['my-library-notifications', user?.id],
     queryFn: () => libraryApi.getMyNotifications(),
     enabled: Boolean(profile),
   })
 
   // 6. Catalogue Query (for searching and reserving)
-  const { data: books = [], isLoading: booksLoading } = useQuery({
-    queryKey: ['library-books-catalogue', bookSearch, categoryFilter],
+  const { data: booksData, isLoading: booksLoading } = useQuery({
+    queryKey: ['library-books-catalogue', bookSearch, categoryFilter, cataloguePage],
     queryFn: () =>
       libraryApi.getBooks({
         search: bookSearch,
         category: categoryFilter || undefined,
         status: 'ACTIVE',
+        page: cataloguePage,
       }),
   })
+  const books = booksData?.results || (Array.isArray(booksData) ? booksData : [])
+  const totalBooksCount = booksData?.count ?? books.length
+  const totalBookPages = Math.ceil(totalBooksCount / 20) || 1
 
   const { data: categories = [] } = useQuery({
     queryKey: ['library-categories'],
@@ -120,9 +134,29 @@ export default function BorrowerPortalPage() {
     },
   })
 
+  // Normalized arrays
+  const loansList = Array.isArray(myLoans) ? myLoans : (myLoans?.results || [])
+  const reservationsList = Array.isArray(myReservations) ? myReservations : (myReservations?.results || [])
+  const finesList = Array.isArray(myFines) ? myFines : (myFines?.results || [])
+  const notifsList = Array.isArray(myNotifications) ? myNotifications : (myNotifications?.results || [])
+
   // Derived loan subsets
-  const activeLoans = myLoans.filter((l) => l.status === 'ACTIVE')
-  const historyLoans = myLoans.filter((l) => l.status === 'RETURNED' || l.status === 'LOST')
+  const activeLoans = loansList.filter((l) => l.status === 'ACTIVE')
+  const historyLoans = loansList.filter((l) => l.status === 'RETURNED' || l.status === 'LOST')
+
+  // Pagination page sizes
+  const PAGE_SIZE = 10
+  const pagedActiveLoans = activeLoans.slice((loansPage - 1) * PAGE_SIZE, loansPage * PAGE_SIZE)
+  const totalLoanPages = Math.ceil(activeLoans.length / PAGE_SIZE) || 1
+
+  const pagedReservations = reservationsList.slice((resPage - 1) * PAGE_SIZE, resPage * PAGE_SIZE)
+  const totalResPages = Math.ceil(reservationsList.length / PAGE_SIZE) || 1
+
+  const pagedFines = finesList.slice((finesPage - 1) * PAGE_SIZE, finesPage * PAGE_SIZE)
+  const totalFinePages = Math.ceil(finesList.length / PAGE_SIZE) || 1
+
+  const pagedHistoryLoans = historyLoans.slice((historyPage - 1) * PAGE_SIZE, historyPage * PAGE_SIZE)
+  const totalHistoryPages = Math.ceil(historyLoans.length / PAGE_SIZE) || 1
 
   // Calculated metrics
   const overdueLoans = activeLoans.filter((l) => {
@@ -130,13 +164,13 @@ export default function BorrowerPortalPage() {
     return l.due_date < today
   })
 
-  const readyReservations = myReservations.filter((r) => r.status === 'READY_FOR_COLLECTION')
+  const readyReservations = reservationsList.filter((r) => r.status === 'READY_FOR_COLLECTION')
 
-  const totalAssessedFines = myFines.reduce((sum, f) => sum + parseFloat(f.assessed_amount || 0), 0)
-  const totalPaidFines = myFines.reduce((sum, f) => sum + parseFloat(f.paid_amount || 0), 0)
-  const totalWaivedFines = myFines.reduce((sum, f) => sum + parseFloat(f.waived_amount || 0), 0)
-  const outstandingFineBalance = myFines.reduce((sum, f) => sum + parseFloat(f.balance_amount || 0), 0)
-  const unreadNotifsCount = myNotifications.filter((n) => !n.is_read).length
+  const totalAssessedFines = finesList.reduce((sum, f) => sum + parseFloat(f.assessed_amount || 0), 0)
+  const totalPaidFines = finesList.reduce((sum, f) => sum + parseFloat(f.paid_amount || 0), 0)
+  const totalWaivedFines = finesList.reduce((sum, f) => sum + parseFloat(f.waived_amount || 0), 0)
+  const outstandingFineBalance = finesList.reduce((sum, f) => sum + parseFloat(f.balance_amount || 0), 0)
+  const unreadNotifsCount = notifsList.filter((n) => !n.is_read).length
 
   if (profileLoading) {
     return (
@@ -163,6 +197,24 @@ export default function BorrowerPortalPage() {
         <p className="text-xs text-muted-foreground">
           If you believe this is in error, please contact the school library administrator or registrar.
         </p>
+        <div className="pt-4 flex items-center justify-center gap-3">
+          <Link
+            to="/"
+            className="px-4 py-2 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 transition shadow-xs"
+          >
+            Return to Overview
+          </Link>
+          <button
+            type="button"
+            onClick={async () => {
+              await logout()
+              navigate('/login', { replace: true })
+            }}
+            className="px-4 py-2 text-sm font-semibold text-destructive border border-destructive/30 rounded-lg hover:bg-destructive/10 transition shadow-xs cursor-pointer"
+          >
+            Sign out
+          </button>
+        </div>
       </div>
     )
   }
@@ -285,7 +337,7 @@ export default function BorrowerPortalPage() {
           <div className={`p-4 border rounded-xl ${outstandingFineBalance > 0 ? 'bg-amber-50 border-amber-200' : 'bg-muted/50 border-border'}`}>
             <p className="text-xs font-medium text-muted-foreground">Outstanding Fines</p>
             <p className={`text-2xl font-bold mt-1 ${outstandingFineBalance > 0 ? 'text-amber-700' : 'text-foreground'}`}>
-              ${outstandingFineBalance.toFixed(2)}
+              ₹{outstandingFineBalance.toFixed(2)}
             </p>
           </div>
         </div>
@@ -354,19 +406,19 @@ export default function BorrowerPortalPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {activeLoans.map((loan) => {
+                  {pagedActiveLoans.map((loan) => {
                     const isOverdue = new Date(loan.due_date) < new Date(new Date().toISOString().split('T')[0])
-                    const canRenew = settings?.allow_self_renew && !isOverdue && loan.renewal_count < loan.max_renewals_allowed
+                    const canRenew = settings?.allow_self_renew && !isOverdue && loan.renewal_count < (loan.max_renewals_allowed || 2)
 
                     return (
                       <tr key={loan.id} className="hover:bg-muted/50 transition">
                         <td className="py-3.5 px-4">
-                          <p className="font-semibold text-foreground">{loan.book_copy?.book?.title}</p>
-                          <p className="text-xs text-muted-foreground">{loan.book_copy?.book?.isbn || 'No ISBN'}</p>
+                          <p className="font-semibold text-foreground">{loan.book_title || loan.book_copy?.book?.title || 'Untitled Book'}</p>
+                          <p className="text-xs text-muted-foreground">{loan.book_isbn || loan.book_copy?.book?.isbn || '—'}</p>
                         </td>
                         <td className="py-3.5 px-4 font-mono text-xs">
-                          {loan.book_copy?.accession_number}
-                          <span className="block text-muted-foreground font-sans">{loan.book_copy?.barcode}</span>
+                          {loan.accession_number || loan.book_copy?.accession_number || '—'}
+                          <span className="block text-muted-foreground font-sans">{loan.barcode || loan.book_copy?.barcode || ''}</span>
                         </td>
                         <td className="py-3.5 px-4 text-muted-foreground text-xs">
                           {new Date(loan.issue_date).toLocaleDateString()}
@@ -382,7 +434,7 @@ export default function BorrowerPortalPage() {
                           )}
                         </td>
                         <td className="py-3.5 px-4 text-xs text-muted-foreground">
-                          {loan.renewal_count} / {loan.max_renewals_allowed}
+                          {loan.renewal_count} / {loan.max_renewals_allowed || 2}
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           <button
@@ -398,7 +450,7 @@ export default function BorrowerPortalPage() {
                                 ? 'Self-renewals are disabled by library policy'
                                 : isOverdue
                                 ? 'Overdue books must be returned to the counter'
-                                : loan.renewal_count >= loan.max_renewals_allowed
+                                : loan.renewal_count >= (loan.max_renewals_allowed || 2)
                                 ? 'Maximum renewals reached'
                                 : 'Renew loan'
                             }
@@ -411,6 +463,17 @@ export default function BorrowerPortalPage() {
                   })}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {activeLoans.length > PAGE_SIZE && (
+            <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs mt-4">
+              <AppPagination
+                page={loansPage}
+                totalPages={totalLoanPages}
+                totalCount={activeLoans.length}
+                onPageChange={setLoansPage}
+              />
             </div>
           )}
         </div>
@@ -428,7 +491,7 @@ export default function BorrowerPortalPage() {
 
           {resLoading ? (
             <div className="text-center py-12 text-muted-foreground">Loading your reservations...</div>
-          ) : myReservations.length === 0 ? (
+          ) : reservationsList.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground space-y-2">
               <p className="text-sm font-semibold">You have no active or pending reservations.</p>
               <button
@@ -443,7 +506,7 @@ export default function BorrowerPortalPage() {
               <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead>
                   <tr className="bg-muted/50 text-muted-foreground text-xs font-semibold uppercase">
-                    <th className="py-3 px-4">Book Title</th>
+                    <th className="py-3 px-4">Book Details</th>
                     <th className="py-3 px-4">Reserved Date</th>
                     <th className="py-3 px-4">Queue Position</th>
                     <th className="py-3 px-4">Status</th>
@@ -452,14 +515,15 @@ export default function BorrowerPortalPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {myReservations.map((res) => {
+                  {pagedReservations.map((res) => {
                     const isReady = res.status === 'READY_FOR_COLLECTION'
                     const canCancel = ['PENDING', 'READY_FOR_COLLECTION'].includes(res.status)
 
                     return (
                       <tr key={res.id} className="hover:bg-muted/50 transition">
                         <td className="py-3.5 px-4 font-semibold text-foreground">
-                          {res.book?.title}
+                          <p className="font-semibold text-foreground">{res.book_title || res.book?.title || 'Untitled Book'}</p>
+                          <p className="text-xs text-muted-foreground font-mono">{res.book_isbn || res.book?.isbn || ''}</p>
                         </td>
                         <td className="py-3.5 px-4 text-xs text-muted-foreground">
                           {new Date(res.reserved_at).toLocaleDateString()}
@@ -505,6 +569,17 @@ export default function BorrowerPortalPage() {
               </table>
             </div>
           )}
+
+          {reservationsList.length > PAGE_SIZE && (
+            <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs mt-4">
+              <AppPagination
+                page={resPage}
+                totalPages={totalResPages}
+                totalCount={reservationsList.length}
+                onPageChange={setResPage}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -519,7 +594,7 @@ export default function BorrowerPortalPage() {
             <div className="text-right">
               <span className="text-xs text-muted-foreground block">Total Balance Due</span>
               <span className={`text-xl font-bold ${outstandingFineBalance > 0 ? 'text-amber-600' : 'text-primary'}`}>
-                ${outstandingFineBalance.toFixed(2)}
+                ₹{outstandingFineBalance.toFixed(2)}
               </span>
             </div>
           </div>
@@ -527,19 +602,19 @@ export default function BorrowerPortalPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="p-3 bg-muted/50 rounded-xl border border-border">
               <p className="text-xs text-muted-foreground">Total Assessed</p>
-              <p className="text-lg font-bold text-foreground">${totalAssessedFines.toFixed(2)}</p>
+              <p className="text-lg font-bold text-foreground">₹{totalAssessedFines.toFixed(2)}</p>
             </div>
             <div className="p-3 bg-primary/10 rounded-xl border border-emerald-100">
               <p className="text-xs text-primary">Total Paid</p>
-              <p className="text-lg font-bold text-primary">${totalPaidFines.toFixed(2)}</p>
+              <p className="text-lg font-bold text-primary">₹{totalPaidFines.toFixed(2)}</p>
             </div>
             <div className="p-3 bg-primary/10 rounded-xl border border-primary/30">
               <p className="text-xs text-primary">Total Waived</p>
-              <p className="text-lg font-bold text-primary">${totalWaivedFines.toFixed(2)}</p>
+              <p className="text-lg font-bold text-primary">₹{totalWaivedFines.toFixed(2)}</p>
             </div>
             <div className="p-3 bg-rose-50 rounded-xl border border-rose-100">
               <p className="text-xs text-rose-600">Outstanding Balance</p>
-              <p className="text-lg font-bold text-rose-700">${outstandingFineBalance.toFixed(2)}</p>
+              <p className="text-lg font-bold text-rose-700">₹{outstandingFineBalance.toFixed(2)}</p>
             </div>
           </div>
 
@@ -564,25 +639,25 @@ export default function BorrowerPortalPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {myFines.map((f) => (
+                  {pagedFines.map((f) => (
                     <tr key={f.id} className="hover:bg-muted/50 transition">
                       <td className="py-3.5 px-4 font-semibold text-foreground">
-                        {f.loan?.book_copy?.book?.title || 'Library Item'}
+                        {f.book_title || f.loan?.book_copy?.book?.title || 'Library Item'}
                       </td>
                       <td className="py-3.5 px-4 text-xs text-muted-foreground">
                         {f.reason}
                       </td>
                       <td className="py-3.5 px-4 text-xs font-medium text-foreground">
-                        ${parseFloat(f.assessed_amount).toFixed(2)}
+                        ₹{parseFloat(f.assessed_amount).toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-xs text-primary font-medium">
-                        ${parseFloat(f.paid_amount).toFixed(2)}
+                        ₹{parseFloat(f.paid_amount).toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-xs text-primary font-medium">
-                        ${parseFloat(f.waived_amount).toFixed(2)}
+                        ₹{parseFloat(f.waived_amount).toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-xs font-bold text-rose-600">
-                        ${parseFloat(f.balance_amount).toFixed(2)}
+                        ₹{parseFloat(f.balance_amount).toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-xs">
                         {f.status === 'PAID' ? (
@@ -597,6 +672,17 @@ export default function BorrowerPortalPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {finesList.length > PAGE_SIZE && (
+            <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs mt-4">
+              <AppPagination
+                page={finesPage}
+                totalPages={totalFinePages}
+                totalCount={finesList.length}
+                onPageChange={setFinesPage}
+              />
             </div>
           )}
         </div>
@@ -622,13 +708,13 @@ export default function BorrowerPortalPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {historyLoans.map((loan) => (
+                  {pagedHistoryLoans.map((loan) => (
                     <tr key={loan.id} className="hover:bg-muted/50 transition">
                       <td className="py-3.5 px-4 font-semibold text-foreground">
-                        {loan.book_copy?.book?.title}
+                        {loan.book_title || loan.book_copy?.book?.title || 'Untitled Book'}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground">
-                        {loan.book_copy?.accession_number}
+                        {loan.accession_number || loan.book_copy?.accession_number || '—'}
                       </td>
                       <td className="py-3.5 px-4 text-xs text-muted-foreground">
                         {new Date(loan.issue_date).toLocaleDateString()}
@@ -648,6 +734,17 @@ export default function BorrowerPortalPage() {
               </table>
             </div>
           )}
+
+          {historyLoans.length > PAGE_SIZE && (
+            <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs mt-4">
+              <AppPagination
+                page={historyPage}
+                totalPages={totalHistoryPages}
+                totalCount={historyLoans.length}
+                onPageChange={setHistoryPage}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -664,12 +761,18 @@ export default function BorrowerPortalPage() {
                 type="text"
                 placeholder="Search title, ISBN, author..."
                 value={bookSearch}
-                onChange={(e) => setBookSearch(e.target.value)}
+                onChange={(e) => {
+                  setBookSearch(e.target.value)
+                  setCataloguePage(1)
+                }}
                 className="px-3.5 py-2 border border-border rounded-xl text-xs w-64 focus:outline-none focus:ring-2 focus:ring-ring"
               />
               <AppSelect
                 value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value)
+                  setCataloguePage(1)
+                }}
                 className="px-3.5 py-2 border border-border rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">All Categories</option>
@@ -726,6 +829,17 @@ export default function BorrowerPortalPage() {
                   </div>
                 )
               })}
+            </div>
+          )}
+
+          {totalBookPages > 1 && (
+            <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs mt-6">
+              <AppPagination
+                page={cataloguePage}
+                totalPages={totalBookPages}
+                totalCount={totalBooksCount}
+                onPageChange={setCataloguePage}
+              />
             </div>
           )}
         </div>

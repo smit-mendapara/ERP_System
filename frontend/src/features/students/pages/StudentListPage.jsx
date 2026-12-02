@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../../auth/context/AuthContext'
 import studentsApi from '../api/studentsApi'
 import academicsApi from '../../academics/api/academicsApi'
 import Button from '@/components/ui/AppButton'
@@ -10,6 +11,10 @@ import RollNumberAssignModal from '../components/RollNumberAssignModal'
 
 import AppSelect from '@/components/ui/AppSelect'
 export function StudentListPage() {
+  const { roles } = useAuth()
+  const isSchoolAdmin = roles.some((r) => ['School Admin', 'Admin'].includes(r))
+  const isPrincipal = roles.includes('Principal')
+  const canModify = isSchoolAdmin || isPrincipal
   const queryClient = useQueryClient()
 
   // Filter States
@@ -121,14 +126,16 @@ export function StudentListPage() {
           </p>
         </div>
 
-        <div>
-          <Link
-            to="/students/new"
-            className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary/90 shadow-xs transition"
-          >
-            + Register New Student
-          </Link>
-        </div>
+        {canModify && (
+          <div>
+            <Link
+              to="/students/new"
+              className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary/90 shadow-xs transition"
+            >
+              + Register New Student
+            </Link>
+          </div>
+        )}
       </div>
 
       {feedback && (
@@ -247,7 +254,7 @@ export function StudentListPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            {selectedYearId && selectedClassId && selectedSectionId && (
+            {canModify && selectedYearId && selectedClassId && selectedSectionId && (
               <button
                 type="button"
                 onClick={() => setIsRollModalOpen(true)}
@@ -401,13 +408,15 @@ export function StudentListPage() {
                         >
                           View
                         </Link>
-                        <Link
-                          to={`/students/${student.id}/edit`}
-                          className="text-xs font-semibold text-muted-foreground hover:text-foreground"
-                        >
-                          Edit
-                        </Link>
-                        {student.status === 'ACTIVE' ? (
+                        {canModify && (
+                          <Link
+                            to={`/students/${student.id}/edit`}
+                            className="text-xs font-semibold text-muted-foreground hover:text-foreground"
+                          >
+                            Edit
+                          </Link>
+                        )}
+                        {canModify && (student.status === 'ACTIVE' ? (
                           <button
                             type="button"
                             onClick={() => {
@@ -431,7 +440,7 @@ export function StudentListPage() {
                           >
                             Activate
                           </button>
-                        )}
+                        ))}
                       </td>
                     </tr>
                   )

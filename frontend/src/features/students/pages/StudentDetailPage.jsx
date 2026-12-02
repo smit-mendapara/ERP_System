@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { useAuth } from '../../auth/context/AuthContext'
 import studentsApi from '../api/studentsApi'
 import academicsApi from '../../academics/api/academicsApi'
 import { promotionsApi } from '../../promotions/api/promotionsApi'
@@ -26,6 +27,10 @@ export function StudentDetailPage() {
   const { id } = useParams()
   const location = useLocation()
   const queryClient = useQueryClient()
+  const { roles } = useAuth()
+  const isSchoolAdmin = roles.some((r) => ['School Admin', 'Admin'].includes(r))
+  const isPrincipal = roles.includes('Principal')
+  const canModify = isSchoolAdmin || isPrincipal
 
   const [activeTab, setActiveTab] = useState('overview') // 'overview' | 'history' | 'documents'
   const [feedback, setFeedback] = useState(
@@ -411,39 +416,41 @@ export function StudentDetailPage() {
         </div>
 
         {/* Quick Profile Actions */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to={`/students/${student.id}/edit`}
-            className="px-4 py-2 text-sm font-semibold text-foreground bg-muted hover:bg-muted rounded-xl transition"
-          >
-            Edit Profile
-          </Link>
-          {student.status === 'ACTIVE' ? (
-            <Button
-              variant="danger"
-              onClick={() => {
-                if (window.confirm(`Deactivate student '${student.full_name}'?`)) {
-                  statusMutation.mutate('INACTIVE')
-                }
-              }}
-              className="text-xs py-2 px-3.5"
+        {canModify && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={`/students/${student.id}/edit`}
+              className="px-4 py-2 text-sm font-semibold text-foreground bg-muted hover:bg-muted rounded-xl transition"
             >
-              Deactivate
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              onClick={() => {
-                if (window.confirm(`Reactivate student '${student.full_name}'?`)) {
-                  statusMutation.mutate('ACTIVE')
-                }
-              }}
-              className="text-xs py-2 px-3.5"
-            >
-              Reactivate Student
-            </Button>
-          )}
-        </div>
+              Edit Profile
+            </Link>
+            {student.status === 'ACTIVE' ? (
+              <Button
+                variant="danger"
+                onClick={() => {
+                  if (window.confirm(`Deactivate student '${student.full_name}'?`)) {
+                    statusMutation.mutate('INACTIVE')
+                  }
+                }}
+                className="text-xs py-2 px-3.5"
+              >
+                Deactivate
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  if (window.confirm(`Reactivate student '${student.full_name}'?`)) {
+                    statusMutation.mutate('ACTIVE')
+                  }
+                }}
+                className="text-xs py-2 px-3.5"
+              >
+                Reactivate Student
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Tabs Navigation */}
@@ -458,11 +465,10 @@ export function StudentDetailPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${
-                activeTab === tab.id
-                  ? 'border-primary text-primary font-semibold'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
-              }`}
+              className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer ${activeTab === tab.id
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
             >
               {tab.label}
             </button>
@@ -502,16 +508,18 @@ export function StudentDetailPage() {
             ) : (
               <div className="py-6 text-center text-sm text-muted-foreground">
                 <p>No current academic enrolment recorded.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('history')
-                    setIsEnrolModalOpen(true)
-                  }}
-                  className="mt-2 text-xs font-semibold text-primary hover:underline"
-                >
-                  + Add Enrolment
-                </button>
+                {canModify && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('history')
+                      setIsEnrolModalOpen(true)
+                    }}
+                    className="mt-2 text-xs font-semibold text-primary hover:underline"
+                  >
+                    + Add Enrolment
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -632,8 +640,8 @@ export function StudentDetailPage() {
                     {generateInviteMutation.isPending
                       ? 'Generating...'
                       : student.latest_invitation?.status === 'PENDING'
-                      ? 'Regenerate Invite Link'
-                      : 'Generate Invite Link'}
+                        ? 'Regenerate Invite Link'
+                        : 'Generate Invite Link'}
                   </Button>
                   {student.latest_invitation?.status === 'PENDING' && (
                     <Button
@@ -679,17 +687,19 @@ export function StudentDetailPage() {
                 Preserved historical record of class placements across academic years.
               </p>
             </div>
-            <Button
-              variant="primary"
-              onClick={() => {
-                const activeYear = years.find((y) => y.is_active) || years[0]
-                setModalYearId(activeYear?.id || '')
-                setIsEnrolModalOpen(true)
-              }}
-              className="text-xs py-2 px-3"
-            >
-              + Add Enrolment
-            </Button>
+            {canModify && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  const activeYear = years.find((y) => y.is_active) || years[0]
+                  setModalYearId(activeYear?.id || '')
+                  setIsEnrolModalOpen(true)
+                }}
+                className="text-xs py-2 px-3"
+              >
+                + Add Enrolment
+              </Button>
+            )}
           </div>
 
           {enrolments.length === 0 ? (
@@ -764,11 +774,10 @@ export function StudentDetailPage() {
                         </td>
                         <td className="px-3 py-2">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                              h.action_type === 'POST_PROMOTION_CHANGE'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-primary/15 text-primary'
-                            }`}
+                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${h.action_type === 'POST_PROMOTION_CHANGE'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-primary/15 text-primary'
+                              }`}
                           >
                             {h.action_type === 'POST_PROMOTION_CHANGE' ? 'Post-Promotion Change' : 'Initial Confirmation'}
                           </span>
@@ -781,15 +790,14 @@ export function StudentDetailPage() {
                         </td>
                         <td className="px-3 py-2">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                              h.new_decision === 'PROMOTED'
-                                ? 'bg-primary/15 text-primary'
-                                : h.new_decision === 'RETAINED'
+                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${h.new_decision === 'PROMOTED'
+                              ? 'bg-primary/15 text-primary'
+                              : h.new_decision === 'RETAINED'
                                 ? 'bg-blue-100 text-blue-800'
                                 : h.new_decision === 'TRANSFERRED_OUT'
-                                ? 'bg-purple-100 text-purple-800'
-                                : 'bg-rose-100 text-rose-800'
-                            }`}
+                                  ? 'bg-purple-100 text-purple-800'
+                                  : 'bg-rose-100 text-rose-800'
+                              }`}
                           >
                             {h.new_decision}
                           </span>
@@ -823,26 +831,28 @@ export function StudentDetailPage() {
                 Official verification archives, uploaded certificates, and system-generated PDF attestations.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                onClick={() => setIsDocModalOpen(true)}
-                className="text-xs py-2 px-3"
-              >
-                + Upload Document
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  setCertError(null)
-                  setCertPreview(null)
-                  setIsCertModalOpen(true)
-                }}
-                className="text-xs py-2 px-3 bg-purple-600 hover:bg-purple-700 text-white"
-              >
-                ★ Generate Certificate
-              </Button>
-            </div>
+            {canModify && (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  onClick={() => setIsDocModalOpen(true)}
+                  className="text-xs py-2 px-3"
+                >
+                  + Upload Document
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setCertError(null)
+                    setCertPreview(null)
+                    setIsCertModalOpen(true)
+                  }}
+                  className="text-xs py-2 px-3"
+                >
+                  ★ Generate Certificate
+                </Button>
+              </div>
+            )}
           </div>
 
           {documents.length === 0 ? (
@@ -868,14 +878,14 @@ export function StudentDetailPage() {
                       <td className="px-4 py-3 font-semibold text-foreground">
                         {doc.title}
                         {doc.is_generated && (
-                          <span className="ml-2 text-xs font-normal text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                          <span className="ml-2 text-xs font-normal text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
                             v{doc.template_version}
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         {doc.is_generated ? (
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
                             Generated Certificate
                           </span>
                         ) : (
@@ -1245,7 +1255,6 @@ export function StudentDetailPage() {
                 variant="primary"
                 onClick={() => generateCertMutation.mutate()}
                 disabled={generateCertMutation.isPending}
-                className="bg-purple-600 hover:bg-purple-700 text-white"
               >
                 {generateCertMutation.isPending ? 'Generating PDF...' : 'Confirm & Generate PDF'}
               </Button>

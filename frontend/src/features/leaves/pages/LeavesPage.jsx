@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../auth/context/AuthContext'
 import leavesApi from '../api/leavesApi'
@@ -15,10 +16,36 @@ import LeaveApprovalModal from '../components/LeaveApprovalModal'
 import LeaveCancellationModal from '../components/LeaveCancellationModal'
 
 export default function LeavesPage() {
-  const { isSchoolAdmin, user } = useAuth()
+  const { isSchoolAdmin, user, roles, logout } = useAuth()
+  const isParent = Boolean(user?.is_guardian) || roles?.some((r) => ['Guardian', 'Parent'].includes(r))
 
   // Tab state
   const [activeTab, setActiveTab] = useState(isSchoolAdmin ? 'pending' : 'myleaves')
+
+  if (isParent) {
+    return (
+      <div className="max-w-xl mx-auto mt-12 p-8 bg-background border border-border rounded-2xl shadow-sm text-center space-y-4">
+        <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto text-xl font-bold">
+          ⚠️
+        </div>
+        <h2 className="text-lg font-bold text-foreground">Access Restricted</h2>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Staff Leaves management is restricted to school staff and administrative accounts. Parent accounts cannot access staff leave applications.
+        </p>
+        <div className="pt-2 flex items-center justify-center gap-3">
+          <Link to="/" className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-primary/90">
+            Back to Dashboard
+          </Link>
+          <button
+            onClick={logout}
+            className="px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10 border border-destructive/20 rounded-xl"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   // Modals state
   const [applyModalOpen, setApplyModalOpen] = useState(false)
@@ -35,6 +62,7 @@ export default function LeavesPage() {
     status: '',
     month: '',
     search: '',
+    page: 1,
   })
 
   // 1. Fetch Academic Years
@@ -73,13 +101,18 @@ export default function LeavesPage() {
     if (filters.status) params.status = filters.status
     if (filters.month) params.month = filters.month
     if (filters.search) params.search = filters.search
+    if (filters.page) params.page = filters.page
     return params
   }, [filters, activeYearId])
 
-  const { data: applications = [], isLoading: isAppsLoading } = useQuery({
+  const { data: applicationsData, isLoading: isAppsLoading } = useQuery({
     queryKey: ['leave-applications', queryParams],
     queryFn: () => leavesApi.getApplications(queryParams),
   })
+
+  const applications = applicationsData?.results || (Array.isArray(applicationsData) ? applicationsData : [])
+  const totalCount = applicationsData?.count ?? applications.length
+  const totalPages = Math.ceil(totalCount / 20) || 1
 
   // 5. Fetch Dashboard Metrics (Admin only)
   const { data: metrics = {} } = useQuery({
@@ -89,7 +122,11 @@ export default function LeavesPage() {
   })
 
   const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value }))
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+      page: key === 'page' ? value : 1,
+    }))
   }
 
   const handleViewApplication = (app) => {
@@ -130,11 +167,10 @@ export default function LeavesPage() {
             <>
               <button
                 onClick={() => setActiveTab('pending')}
-                className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg transition ${
-                  activeTab === 'pending'
-                    ? 'bg-background text-primary shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg transition ${activeTab === 'pending'
+                  ? 'bg-background text-primary shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 <span>Pending Approvals</span>
                 {pendingApprovalsCount > 0 && (
@@ -146,11 +182,10 @@ export default function LeavesPage() {
 
               <button
                 onClick={() => setActiveTab('all')}
-                className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
-                  activeTab === 'all'
-                    ? 'bg-background text-primary shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${activeTab === 'all'
+                  ? 'bg-background text-primary shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 All Applications
               </button>
@@ -159,11 +194,10 @@ export default function LeavesPage() {
 
           <button
             onClick={() => setActiveTab('myleaves')}
-            className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
-              activeTab === 'myleaves'
-                ? 'bg-background text-primary shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
+            className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${activeTab === 'myleaves'
+              ? 'bg-background text-primary shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
+              }`}
           >
             My Leaves & Balances
           </button>
@@ -171,11 +205,10 @@ export default function LeavesPage() {
           {isSchoolAdmin && (
             <button
               onClick={() => setActiveTab('types')}
-              className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${
-                activeTab === 'types'
-                  ? 'bg-background text-primary shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className={`px-3 py-2 text-xs font-semibold rounded-lg transition ${activeTab === 'types'
+                ? 'bg-background text-primary shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
+                }`}
             >
               Classifications & Quotas
             </button>
@@ -246,6 +279,8 @@ export default function LeavesPage() {
           academicYears={academicYears}
           leaveTypes={leaveTypes}
           filters={filters}
+          totalCount={totalCount}
+          totalPages={totalPages}
           onFilterChange={handleFilterChange}
           onViewApplication={handleViewApplication}
         />

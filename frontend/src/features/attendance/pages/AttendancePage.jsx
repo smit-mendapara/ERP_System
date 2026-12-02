@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/context/AuthContext'
 import StudentAttendanceTab from '../components/StudentAttendanceTab'
 import StaffAttendanceTab from '../components/StaffAttendanceTab'
@@ -6,12 +7,40 @@ import StudentReportsTab from '../components/StudentReportsTab'
 import StaffReportsTab from '../components/StaffReportsTab'
 
 export default function AttendancePage() {
-  const { roles } = useAuth()
+  const { user, roles, logout } = useAuth()
   const isSchoolAdmin = useMemo(() => {
     return roles.includes('School Admin') || roles.includes('Admin')
   }, [roles])
+  const isPrincipal = roles.includes('Principal')
+  const isTeacher = roles.includes('Teacher')
+  const isClassTeacher = Boolean(user?.is_class_teacher)
 
   const [activeTab, setActiveTab] = useState('student_attendance')
+
+  if (isTeacher && !isClassTeacher && !isSchoolAdmin && !isPrincipal) {
+    return (
+      <div className="max-w-xl mx-auto mt-12 p-8 bg-background border border-border rounded-2xl shadow-sm text-center space-y-4">
+        <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto text-xl font-bold">
+          ⚠️
+        </div>
+        <h2 className="text-lg font-bold text-foreground">Access Restricted</h2>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Attendance management is restricted to assigned Class Teachers and School Administrators. As a subject teacher, you do not have permission to view or record attendance rosters.
+        </p>
+        <div className="pt-2 flex items-center justify-center gap-3">
+          <Link to="/" className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-primary/90">
+            Back to Dashboard
+          </Link>
+          <button
+            onClick={logout}
+            className="px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10 border border-destructive/20 rounded-xl"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   const tabs = [
     { id: 'student_attendance', name: 'Student Attendance' },

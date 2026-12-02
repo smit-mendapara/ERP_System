@@ -34,6 +34,47 @@ from .services import (
 )
 
 
+class ClassTeacherSectionsView(APIView):
+    """
+    Returns sections assigned to the logged-in teacher as class teacher.
+    If the user is School Admin, returns is_admin: True.
+    """
+    permission_classes = [IsSchoolAdminOrClassTeacher]
+
+    def get(self, request):
+        user = request.user
+        is_admin = user.groups.filter(name__in=['School Admin', 'Admin']).exists()
+        if is_admin:
+            return Response({'is_admin': True, 'assignments': []})
+
+        staff = getattr(user, 'staff_profile', None) or getattr(user, 'staff', None)
+        if not staff:
+            return Response({'is_admin': False, 'assignments': []})
+
+        from staff.models import ClassTeacherAssignment
+        assignments = ClassTeacherAssignment.objects.filter(teacher=staff).select_related(
+            'section',
+            'section__academic_class',
+            'section__academic_class__class_grade',
+            'academic_year'
+        )
+
+        results = [
+            {
+                'id': str(a.id),
+                'academic_year_id': str(a.academic_year_id),
+                'academic_year_name': a.academic_year.name if a.academic_year else '',
+                'academic_class_id': str(a.section.academic_class_id),
+                'class_name': a.section.academic_class.class_grade.name,
+                'section_id': str(a.section_id),
+                'section_name': a.section.name,
+                'label': f"{a.section.academic_class.class_grade.name} - Section {a.section.name}",
+            }
+            for a in assignments
+        ]
+        return Response({'is_admin': False, 'assignments': results})
+
+
 class StudentAttendanceSheetView(APIView):
     """
     Retrieve attendance sheet for a specific section and date.
@@ -136,6 +177,20 @@ class StudentAttendanceSummaryView(APIView):
         class_id = request.query_params.get('class') or request.query_params.get('academic_class')
         section_id = request.query_params.get('section')
 
+        user = request.user
+        is_admin = user.groups.filter(name__in=['School Admin', 'Admin']).exists()
+        if not is_admin:
+            staff = getattr(user, 'staff_profile', None) or getattr(user, 'staff', None)
+            from staff.models import ClassTeacherAssignment
+            assigned = list(ClassTeacherAssignment.objects.filter(teacher=staff).values_list('section_id', flat=True)) if staff else []
+            if not assigned:
+                return Response({"detail": "You are not assigned as a class teacher to any section."}, status=status.HTTP_403_FORBIDDEN)
+            if section_id:
+                if not any(str(sec) == str(section_id) for sec in assigned):
+                    return Response({"detail": "You do not have permission to view attendance summary for this section."}, status=status.HTTP_403_FORBIDDEN)
+            else:
+                section_id = str(assigned[0])
+
         if not academic_year:
             return Response({"detail": "academic_year query parameter is required."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -169,6 +224,20 @@ class StudentAttendanceReportView(APIView):
         student_id = request.query_params.get('student')
         start_date = request.query_params.get('start_date')
         end_date = request.query_params.get('end_date')
+
+        user = request.user
+        is_admin = user.groups.filter(name__in=['School Admin', 'Admin']).exists()
+        if not is_admin:
+            staff = getattr(user, 'staff_profile', None) or getattr(user, 'staff', None)
+            from staff.models import ClassTeacherAssignment
+            assigned = list(ClassTeacherAssignment.objects.filter(teacher=staff).values_list('section_id', flat=True)) if staff else []
+            if not assigned:
+                return Response({"detail": "You are not assigned as a class teacher to any section."}, status=status.HTTP_403_FORBIDDEN)
+            if section_id:
+                if not any(str(sec) == str(section_id) for sec in assigned):
+                    return Response({"detail": "You do not have permission to view attendance reports for this section."}, status=status.HTTP_403_FORBIDDEN)
+            else:
+                section_id = str(assigned[0])
 
         try:
             s_date = datetime.date.fromisoformat(start_date) if start_date else None

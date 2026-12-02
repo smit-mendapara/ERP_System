@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { admissionsApi } from '../api/admissionsApi'
 import { academicsApi } from '../../academics/api/academicsApi'
 import Badge from '@/components/ui/AppBadge'
+import AppPagination from '@/components/ui/AppPagination'
 import EnquiryModal from '../components/EnquiryModal'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -391,6 +392,13 @@ export function EnquiryListPage() {
             </table>
           </div>
         )}
+
+        <AppPagination
+          page={filters.page}
+          totalPages={Math.ceil(totalCount / 20) || 1}
+          totalCount={totalCount}
+          onPageChange={(newPage) => setFilters((prev) => ({ ...prev, page: newPage }))}
+        />
       </div>
 
       {/* Enquiry Modal */}

@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '@/features/auth/context/AuthContext'
 import { activityLogsApi } from '../api/activityLogsApi'
 import ActivityLogFilters from '../components/ActivityLogFilters'
 import ActivityLogTable from '../components/ActivityLogTable'
 import ActivityLogDetailModal from '../components/ActivityLogDetailModal'
 
 export function ActivityLogsPage() {
+  const navigate = useNavigate()
+  const { logout } = useAuth()
   const [filters, setFilters] = useState({
     search: '',
     module: '',
@@ -165,13 +169,25 @@ export function ActivityLogsPage() {
             </svg>
             <span>{error}</span>
           </div>
-          <button
-            type="button"
-            onClick={fetchLogs}
-            className="text-xs font-semibold text-rose-900 underline hover:no-underline cursor-pointer"
-          >
-            Retry
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={fetchLogs}
+              className="text-xs font-semibold text-rose-900 underline hover:no-underline cursor-pointer"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await logout()
+                navigate('/login', { replace: true })
+              }}
+              className="text-xs font-semibold text-rose-800 border border-rose-300 bg-white px-2.5 py-1 rounded-md hover:bg-rose-50 cursor-pointer shadow-2xs"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       )}
 

@@ -5,11 +5,13 @@ import { noticesApi } from '../api/noticesApi'
 import NoticeFormModal from '../components/NoticeFormModal'
 import NoticeDetailModal from '../components/NoticeDetailModal'
 import DeleteNoticeModal from '../components/DeleteNoticeModal'
+import PortalNoticesPage from './PortalNoticesPage'
 
 export default function NoticeManagementPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
 
+  const [activeSection, setActiveSection] = useState('SCHOOL_NOTICES') // 'SCHOOL_NOTICES' | 'MANAGE_NOTICES'
   const [activeTab, setActiveTab] = useState('ALL') // ALL, PUBLISHED, SCHEDULED, DRAFT, EXPIRED
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -104,49 +106,81 @@ export default function NoticeManagementPage() {
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Notice Board</h1>
             {isTeacher && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/30">
-                Teacher Publisher View
+                Teacher View
               </span>
             )}
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            {isTeacher
-              ? 'Publish and manage announcements for your assigned classes.'
-              : 'Broadcast institution-wide announcements with audience and class targeting.'}
+            Browse official school announcements or publish notices for your classes.
           </p>
         </div>
 
+        {activeSection === 'MANAGE_NOTICES' && (
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="inline-flex items-center px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold shadow-xs transition"
+          >
+            <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            Create Notice
+          </button>
+        )}
+      </div>
+
+      {/* Top Level Sections */}
+      <div className="flex border-b border-border space-x-6">
         <button
           type="button"
-          onClick={handleOpenCreate}
-          className="inline-flex items-center px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold shadow-xs transition"
+          onClick={() => setActiveSection('SCHOOL_NOTICES')}
+          className={`pb-3 text-sm font-semibold border-b-2 transition cursor-pointer flex items-center gap-2 ${
+            activeSection === 'SCHOOL_NOTICES'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          }`}
         >
-          <svg className="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          Create Notice
+          <span>📢</span>
+          <span>1. School Notices</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveSection('MANAGE_NOTICES')}
+          className={`pb-3 text-sm font-semibold border-b-2 transition cursor-pointer flex items-center gap-2 ${
+            activeSection === 'MANAGE_NOTICES'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <span>✍️</span>
+          <span>{isTeacher ? '2. Publish Notice for Class' : '2. Manage & Publish Notices'}</span>
         </button>
       </div>
 
-      {/* Filter Tabs & Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex space-x-2 overflow-x-auto">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setActiveTab(tab.id)
-                setPage(1)
-              }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
-                activeTab === tab.id
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      {activeSection === 'SCHOOL_NOTICES' ? (
+        <PortalNoticesPage isEmbedded={true} />
+      ) : (
+        <div className="space-y-6">
+          {/* Filter Tabs & Search */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
+            <div className="flex space-x-2 overflow-x-auto">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setActiveTab(tab.id)
+                    setPage(1)
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                    activeTab === tab.id
+                      ? 'bg-primary text-white shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
 
         <div className="relative sm:w-72">
           <input
@@ -293,6 +327,8 @@ export default function NoticeManagementPage() {
           </div>
         )}
       </div>
+    </div>
+  )}
 
       {/* Modals */}
       <NoticeFormModal

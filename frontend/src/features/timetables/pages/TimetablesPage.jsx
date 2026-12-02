@@ -4,6 +4,7 @@ import TimetableBuilderTab from '../components/TimetableBuilderTab'
 import PeriodStructuresTab from '../components/PeriodStructuresTab'
 import TeacherScheduleTab from '../components/TeacherScheduleTab'
 import ParentScheduleTab from '../components/ParentScheduleTab'
+import StudentScheduleTab from '../components/StudentScheduleTab'
 import RoomsModal from '../components/RoomsModal'
 
 export default function TimetablesPage() {
@@ -17,7 +18,9 @@ export default function TimetablesPage() {
     return roles.includes('Teacher') || Boolean(user?.staff_profile)
   }, [roles, user])
 
-  const isParent = Boolean(user?.guardian_profile)
+  const isAlumni = Boolean(user?.is_alumni) || roles.includes('Alumni')
+  const isParent = !isAlumni && Boolean(user?.is_guardian || user?.guardian_profile || roles.some((r) => ['Guardian', 'Parent'].includes(r)))
+  const isStudent = !isAlumni && Boolean(user?.is_student || roles.includes('Student'))
 
   const tabs = useMemo(() => {
     const list = []
@@ -25,22 +28,26 @@ export default function TimetablesPage() {
       list.push({ id: 'builder', name: 'Class Timetable Builder' })
       list.push({ id: 'periods', name: 'Period Structures' })
     }
-    if (isTeacher || isAdmin) {
+    if ((isTeacher || isAdmin) && !isStudent) {
       list.push({ id: 'my_schedule', name: 'My Teaching Schedule' })
     }
     if (isParent) {
       list.push({ id: 'parent', name: 'Children Schedules' })
     }
+    if (isStudent) {
+      list.push({ id: 'student', name: 'My Class Timetable' })
+    }
     return list
-  }, [isAdmin, isTeacher, isParent])
+  }, [isAdmin, isTeacher, isParent, isStudent])
 
   // Default active tab based on primary role
   const defaultTab = useMemo(() => {
+    if (isStudent) return 'student'
     if (isAdmin) return 'builder'
     if (isTeacher) return 'my_schedule'
     if (isParent) return 'parent'
-    return 'builder'
-  }, [isAdmin, isTeacher, isParent])
+    return 'student'
+  }, [isAdmin, isTeacher, isParent, isStudent])
 
   const [activeTab, setActiveTab] = useState(defaultTab)
   const [isRoomsModalOpen, setIsRoomsModalOpen] = useState(false)
@@ -98,6 +105,7 @@ export default function TimetablesPage() {
         {activeTab === 'periods' && <PeriodStructuresTab />}
         {activeTab === 'my_schedule' && <TeacherScheduleTab />}
         {activeTab === 'parent' && <ParentScheduleTab />}
+        {activeTab === 'student' && <StudentScheduleTab />}
       </div>
 
       {/* Rooms Modal */}

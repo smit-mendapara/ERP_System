@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
+import AppPagination from '@/components/ui/AppPagination'
 import TeacherAssignmentTab from '../components/TeacherAssignmentTab'
 import DepartmentDesignationTab from '../components/DepartmentDesignationTab'
 import StaffCategoryTab from '../components/StaffCategoryTab'
@@ -22,6 +23,7 @@ export default function StaffListPage() {
   const [typeFilter, setTypeFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [teachingFilter, setTeachingFilter] = useState('')
+  const [page, setPage] = useState(1)
 
   // Metadata queries
   const { data: categories = [] } = useQuery({
@@ -50,6 +52,7 @@ export default function StaffListPage() {
       typeFilter,
       statusFilter,
       teachingFilter,
+      page,
     ],
     queryFn: () =>
       staffApi.getStaffMembers({
@@ -60,10 +63,13 @@ export default function StaffListPage() {
         employment_type: typeFilter || undefined,
         employment_status: statusFilter || undefined,
         is_teaching: teachingFilter || undefined,
+        page,
       }),
   })
 
   const staffList = staffData?.results || (Array.isArray(staffData) ? staffData : [])
+  const totalCount = staffData?.count ?? staffList.length
+  const totalPages = Math.ceil(totalCount / 20) || 1
 
   const toggleStatusMutation = useMutation({
     mutationFn: ({ id, is_active }) => {
@@ -199,7 +205,10 @@ export default function StaffListPage() {
                   type="text"
                   placeholder="Search by name, employee ID, mobile, or email..."
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value)
+                    setPage(1)
+                  }}
                   className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-border focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-transparent"
                 />
                 <svg
@@ -216,7 +225,10 @@ export default function StaffListPage() {
               <div>
                 <AppSelect
                   value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  onChange={(e) => {
+                    setCategoryFilter(e.target.value)
+                    setPage(1)
+                  }}
                   className="w-full text-xs rounded-lg border border-border bg-background py-2 px-3 text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
                 >
                   <option value="">All Categories</option>
@@ -235,6 +247,7 @@ export default function StaffListPage() {
                   onChange={(e) => {
                     setDeptFilter(e.target.value)
                     setDesigFilter('')
+                    setPage(1)
                   }}
                   className="w-full text-xs rounded-lg border border-border bg-background py-2 px-3 text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
                 >
@@ -251,7 +264,10 @@ export default function StaffListPage() {
               <div>
                 <AppSelect
                   value={desigFilter}
-                  onChange={(e) => setDesigFilter(e.target.value)}
+                  onChange={(e) => {
+                    setDesigFilter(e.target.value)
+                    setPage(1)
+                  }}
                   className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-foreground"
                 >
                   <option value="">All Designations</option>
@@ -264,7 +280,10 @@ export default function StaffListPage() {
               <div>
                 <AppSelect
                   value={typeFilter}
-                  onChange={(e) => setTypeFilter(e.target.value)}
+                  onChange={(e) => {
+                    setTypeFilter(e.target.value)
+                    setPage(1)
+                  }}
                   className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-foreground"
                 >
                   <option value="">All Employment Types</option>
@@ -278,7 +297,10 @@ export default function StaffListPage() {
               <div>
                 <AppSelect
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value)
+                    setPage(1)
+                  }}
                   className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-foreground"
                 >
                   <option value="">All Statuses</option>
@@ -292,7 +314,10 @@ export default function StaffListPage() {
               <div>
                 <AppSelect
                   value={teachingFilter}
-                  onChange={(e) => setTeachingFilter(e.target.value)}
+                  onChange={(e) => {
+                    setTeachingFilter(e.target.value)
+                    setPage(1)
+                  }}
                   className="w-full rounded-md border border-border bg-background py-1.5 px-2 text-foreground"
                 >
                   <option value="">All Roles</option>
@@ -312,6 +337,7 @@ export default function StaffListPage() {
                       setTypeFilter('')
                       setStatusFilter('')
                       setTeachingFilter('')
+                      setPage(1)
                     }}
                     className="text-xs text-primary hover:text-primary font-semibold cursor-pointer"
                   >
@@ -452,6 +478,13 @@ export default function StaffListPage() {
                 </tbody>
               </table>
             </div>
+
+            <AppPagination
+              page={page}
+              totalPages={totalPages}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
           </div>
         </div>
       )}

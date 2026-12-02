@@ -22,7 +22,8 @@ export function LoginPage() {
   const [errorMessage, setErrorMessage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const from = location.state?.from?.pathname || '/'
+  const justLoggedOut = sessionStorage.getItem('just_logged_out') === '1'
+  const from = justLoggedOut ? '/' : (location.state?.from?.pathname || '/')
 
   const {
     register,
@@ -45,6 +46,7 @@ export function LoginPage() {
     setErrorMessage(null)
     setIsSubmitting(true)
     try {
+      sessionStorage.removeItem('just_logged_out')
       await login(data)
       navigate(from, { replace: true })
     } catch (err) {

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
 import { api } from '../../../services/api'
 import Badge from '@/components/ui/AppBadge'
+import AppPagination from '@/components/ui/AppPagination'
 import IssueCertificateModal from './IssueCertificateModal'
 import BulkIssueModal from './BulkIssueModal'
 import CertificateDetailModal from './CertificateDetailModal'
@@ -13,6 +14,7 @@ export default function CertificateRegisterTab() {
   const [statusFilter, setStatusFilter] = useState('')
   const [academicYearFilter, setAcademicYearFilter] = useState('')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [selectedCertId, setSelectedCertId] = useState(null)
   const [issueModalOpen, setIssueModalOpen] = useState(false)
   const [bulkModalOpen, setBulkModalOpen] = useState(false)
@@ -30,16 +32,21 @@ export default function CertificateRegisterTab() {
     },
   })
 
-  const { data: certificates = [], isLoading } = useQuery({
-    queryKey: ['certificates-register', typeFilter, statusFilter, academicYearFilter, search],
+  const { data: certResponse, isLoading } = useQuery({
+    queryKey: ['certificates-register', typeFilter, statusFilter, academicYearFilter, search, page],
     queryFn: () =>
       certificatesApi.getCertificates({
         type_code: typeFilter || undefined,
         status: statusFilter || undefined,
         academic_year_id: academicYearFilter || undefined,
         search: search || undefined,
+        page,
       }),
   })
+
+  const certificates = certResponse?.results || (Array.isArray(certResponse) ? certResponse : [])
+  const totalCount = certResponse?.count ?? certificates.length
+  const totalPages = Math.ceil(totalCount / 20) || 1
 
   const handleExportCSV = () => {
     if (certificates.length === 0) return
@@ -115,7 +122,10 @@ export default function CertificateRegisterTab() {
             type="text"
             placeholder="Search number, student, admission no..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
             className="w-full px-3 py-1.5 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
           />
         </div>
@@ -124,7 +134,10 @@ export default function CertificateRegisterTab() {
           <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Certificate Type</label>
           <AppSelect
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
+            onChange={(e) => {
+              setTypeFilter(e.target.value)
+              setPage(1)
+            }}
             className="w-full px-3 py-1.5 text-xs border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             <option value="">All Certificate Types</option>
@@ -140,7 +153,10 @@ export default function CertificateRegisterTab() {
           <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Status</label>
           <AppSelect
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value)
+              setPage(1)
+            }}
             className="w-full px-3 py-1.5 text-xs border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             <option value="">All Statuses</option>
@@ -153,7 +169,10 @@ export default function CertificateRegisterTab() {
           <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Academic Year</label>
           <AppSelect
             value={academicYearFilter}
-            onChange={(e) => setAcademicYearFilter(e.target.value)}
+            onChange={(e) => {
+              setAcademicYearFilter(e.target.value)
+              setPage(1)
+            }}
             className="w-full px-3 py-1.5 text-xs border border-border bg-background rounded-xl focus:ring-2 focus:ring-ring focus:outline-hidden"
           >
             <option value="">All Academic Years</option>
@@ -173,7 +192,8 @@ export default function CertificateRegisterTab() {
         ) : certificates.length === 0 ? (
           <div className="py-12 text-center text-xs text-muted-foreground">No certificates match the selected filters.</div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-muted/50 border-b border-border text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
@@ -242,7 +262,15 @@ export default function CertificateRegisterTab() {
               </tbody>
             </table>
           </div>
-        )}
+
+          <AppPagination
+            page={page}
+            totalPages={totalPages}
+            totalCount={totalCount}
+            onPageChange={setPage}
+          />
+        </>
+      )}
       </div>
 
       {/* Modals */}

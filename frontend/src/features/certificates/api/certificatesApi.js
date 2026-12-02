@@ -3,8 +3,14 @@ import { api } from '../../../services/api'
 export const certificatesApi = {
   // Types
   getCertificateTypes: async (params = {}) => {
-    const res = await api.get('/certificates/types/', { params })
-    return res.data.results || res.data
+    try {
+      const res = await api.get('/certificates/types/', { params })
+      return res.data.results || res.data
+    } catch (err) {
+      // Fallback to portal types endpoint if restricted or for students/parents
+      const res = await api.get('/certificates/portal/types/')
+      return res.data.results || res.data
+    }
   },
 
   getCertificateType: async (id) => {
@@ -51,12 +57,18 @@ export const certificatesApi = {
   // Register & Issuance
   getCertificates: async (params = {}) => {
     const res = await api.get('/certificates/register/', { params })
-    return res.data.results || res.data
+    return res.data
   },
 
   getCertificate: async (id) => {
-    const res = await api.get(`/certificates/register/${id}/`)
-    return res.data
+    try {
+      const res = await api.get(`/certificates/register/${id}/`)
+      return res.data
+    } catch (err) {
+      // Fallback for students and parents via portal endpoint
+      const res = await api.get(`/certificates/portal/${id}/detail/`)
+      return res.data
+    }
   },
 
   issueCertificate: async (data) => {
@@ -94,7 +106,7 @@ export const certificatesApi = {
   // Requests Queue (Admin / Principal)
   getRequests: async (params = {}) => {
     const res = await api.get('/certificates/requests/', { params })
-    return res.data.results || res.data
+    return res.data
   },
 
   approveRequest: async (id) => {

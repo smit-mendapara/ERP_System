@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { noticesApi } from '../api/noticesApi'
 import NoticeDetailModal from '../components/NoticeDetailModal'
 
-export default function PortalNoticesPage({ isAlumniNews = false }) {
+export default function PortalNoticesPage({ isAlumniNews = false, isEmbedded = false }) {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [selectedNotice, setSelectedNotice] = useState(null)
@@ -33,37 +33,62 @@ export default function PortalNoticesPage({ isAlumniNews = false }) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className={isEmbedded ? "space-y-6" : "max-w-4xl mx-auto space-y-6"}>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            {isAlumniNews ? 'School News & Announcements' : 'Notice Board'}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {isAlumniNews
-              ? 'Stay connected with official school newsletters, institutional milestones, and campus updates.'
-              : 'Official school broadcasts, academic circulars, and departmental announcements.'}
-          </p>
-        </div>
+      {!isEmbedded && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              {isAlumniNews ? 'School News & Announcements' : 'Notice Board'}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              {isAlumniNews
+                ? 'Stay connected with official school newsletters, institutional milestones, and campus updates.'
+                : 'Official school broadcasts, academic circulars, and departmental announcements.'}
+            </p>
+          </div>
 
-        {/* Search */}
-        <div className="relative sm:w-72">
-          <input
-            type="text"
-            placeholder="Search announcements..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setPage(1)
-            }}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition bg-background"
-          />
-          <svg className="w-4 h-4 text-muted-foreground absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+          {/* Search */}
+          <div className="relative sm:w-72">
+            <input
+              type="text"
+              placeholder="Search announcements..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(1)
+              }}
+              className="w-full pl-9 pr-3 py-2 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition bg-background"
+            />
+            <svg className="w-4 h-4 text-muted-foreground absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
         </div>
-      </div>
+      )}
+
+      {isEmbedded && (
+        <div className="flex items-center justify-between gap-4">
+          <div className="text-xs text-muted-foreground">
+            Official announcements, institutional updates, and school-wide circulars published for you.
+          </div>
+          <div className="relative w-72">
+            <input
+              type="text"
+              placeholder="Search announcements..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(1)
+              }}
+              className="w-full pl-9 pr-3 py-2 text-xs border border-border rounded-xl focus:ring-2 focus:ring-ring/20 focus:border-primary outline-none transition bg-background"
+            />
+            <svg className="w-4 h-4 text-muted-foreground absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+      )}
 
       {/* Feed Listing */}
       {isLoading ? (

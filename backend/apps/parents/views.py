@@ -7,7 +7,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from accounts.permissions import IsSchoolAdmin, IsSchoolAdminOrSuperAdmin
+from accounts.permissions import IsSchoolAdmin, IsSchoolAdminOrSuperAdmin, IsSchoolAdminOrReadOnly
 from .models import Family, Guardian, StudentGuardian
 from .selectors import (
     list_families,
@@ -49,9 +49,14 @@ from .services import (
 class FamilyViewSet(viewsets.ModelViewSet):
     """
     CRUD management of Family units in the School ERP.
-    Guarded strictly for School Admin users.
+    Guarded strictly for School Admin users for modifications, read-only for teachers.
     """
-    permission_classes = [IsAuthenticated, IsSchoolAdminOrSuperAdmin]
+    permission_classes = [IsAuthenticated, IsSchoolAdminOrReadOnly]
+
+    def get_permissions(self):
+        if self.action in ['create', 'destroy', 'change_primary', 'toggle_status', 'add_guardian', 'remove_guardian']:
+            return [IsAuthenticated(), IsSchoolAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsSchoolAdminOrReadOnly()]
 
     def get_serializer_class(self):
         if self.action == 'retrieve':
@@ -136,9 +141,14 @@ class GuardianViewSet(viewsets.ModelViewSet):
     """
     Direct CRUD management of individual Guardian profile details.
     """
-    permission_classes = [IsAuthenticated, IsSchoolAdminOrSuperAdmin]
+    permission_classes = [IsAuthenticated, IsSchoolAdminOrReadOnly]
     serializer_class = GuardianSerializer
     queryset = Guardian.objects.all().order_by('full_name')
+
+    def get_permissions(self):
+        if self.action in ['create', 'update', 'partial_update', 'destroy', 'toggle_status']:
+            return [IsAuthenticated(), IsSchoolAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsSchoolAdminOrReadOnly()]
 
     def perform_update(self, serializer):
         serializer.instance = update_guardian(
@@ -158,7 +168,7 @@ class StudentGuardiansView(APIView):
     List or add guardians for a specific student.
     GET: /api/v1/students/{student_id}/guardians/
     """
-    permission_classes = [IsAuthenticated, IsSchoolAdminOrSuperAdmin]
+    permission_classes = [IsAuthenticated, IsSchoolAdminOrReadOnly]
 
     @extend_schema(responses={200: StudentGuardianRelationshipItemSerializer(many=True)})
     def get(self, request, student_id):

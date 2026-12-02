@@ -12,17 +12,31 @@ const formatPaise = (paise) => {
 }
 
 function WidgetCard({ title, value, trend, link }) {
-  return (
-    <Link
-      to={link || '/'}
-      className="bg-background p-5 rounded-2xl border border-border shadow-xs hover:border-primary/30 transition-all flex flex-col justify-between gap-3"
-    >
+  const content = (
+    <>
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{title}</span>
-        <span className="text-xs font-semibold text-primary">Open →</span>
+        {link && <span className="text-xs font-semibold text-primary">Open →</span>}
       </div>
       <div className="text-2xl font-extrabold text-foreground">{value ?? '—'}</div>
       <div className="text-xs text-muted-foreground">{trend || 'No data'}</div>
+    </>
+  )
+
+  if (!link) {
+    return (
+      <div className="bg-background p-5 rounded-2xl border border-border shadow-xs flex flex-col justify-between gap-3">
+        {content}
+      </div>
+    )
+  }
+
+  return (
+    <Link
+      to={link}
+      className="bg-background p-5 rounded-2xl border border-border shadow-xs hover:border-primary/30 transition-all flex flex-col justify-between gap-3"
+    >
+      {content}
     </Link>
   )
 }
@@ -64,8 +78,8 @@ export function OverviewPage() {
           <WidgetCard title="Certificates" value="Request Certificate" trend={w['certificates.shortcut']?.trend} link="/my-certificates" />
           <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-muted-foreground uppercase">Latest Notices</span>
-              <Link to="/portal/notices" className="text-xs font-semibold text-primary">Open →</Link>
+              <span className="text-xs font-semibold text-muted-foreground uppercase">School News</span>
+              <Link to="/school-news" className="text-xs font-semibold text-primary">Open →</Link>
             </div>
             {(w['notices.latest_3']?.value || []).length === 0 ? (
               <p className="text-xs text-muted-foreground">No published notices.</p>
@@ -94,6 +108,7 @@ export function OverviewPage() {
     const visibleChildren = selectedChildId && children.length > 1
       ? children.filter((c) => c.student_id === selectedChildId)
       : children
+    const guardianData = user?.guardian_profile || data?.guardian_profile || {}
 
     return (
       <div className="space-y-6">
@@ -116,6 +131,56 @@ export function OverviewPage() {
           )}
         </div>
 
+        {/* Parent Profile Card */}
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xl shrink-0">
+                {(guardianData?.full_name || displayName).charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-bold text-foreground">{guardianData?.full_name || displayName}</h2>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                    Parent / Guardian
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {guardianData?.family_label ? `Family: ${guardianData.family_label}` : 'Registered Guardian Profile'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="px-3.5 py-2 rounded-xl bg-muted/60 text-xs">
+                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Enrolled Children</span>
+                <span className="font-bold text-foreground">{children.length} {children.length === 1 ? 'Child' : 'Children'}</span>
+              </div>
+              {guardianData?.occupation && (
+                <div className="px-3.5 py-2 rounded-xl bg-muted/60 text-xs">
+                  <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Occupation</span>
+                  <span className="font-bold text-foreground">{guardianData.occupation}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-4 text-xs">
+            <div>
+              <span className="text-muted-foreground font-semibold uppercase text-[10px] tracking-wider block mb-0.5">Contact Phone</span>
+              <span className="font-medium text-foreground">{guardianData?.mobile_number || 'Not provided'}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground font-semibold uppercase text-[10px] tracking-wider block mb-0.5">Contact Email</span>
+              <span className="font-medium text-foreground">{guardianData?.email || user?.email || 'Not provided'}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground font-semibold uppercase text-[10px] tracking-wider block mb-0.5">Residential Address</span>
+              <span className="font-medium text-foreground truncate block">{guardianData?.address || 'Not recorded'}</span>
+            </div>
+          </div>
+        </div>
+
         {visibleChildren.map((child) => {
           const cw = child.widgets || {}
           return (
@@ -130,7 +195,7 @@ export function OverviewPage() {
                 </Link>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <WidgetCard title="Month Attendance" value={cw['attendance.this_month_pct']?.value != null ? `${cw['attendance.this_month_pct'].value}%` : 'N/A'} trend={cw['attendance.this_month_pct']?.trend} link="/attendance" />
+                <WidgetCard title="Month Attendance" value={cw['attendance.this_month_pct']?.value != null ? `${cw['attendance.this_month_pct'].value}%` : 'N/A'} trend={cw['attendance.this_month_pct']?.trend} link={null} />
                 <WidgetCard title="Fees Due" value={formatPaise(cw['fees.due']?.value)} trend={cw['fees.due']?.trend} link="/portal/fees" />
                 <WidgetCard title="Fees Overdue" value={formatPaise(cw['fees.overdue']?.value)} trend={cw['fees.overdue']?.trend} link="/portal/fees" />
                 <WidgetCard title="Last Exam" value={cw['exams.last_result']?.value || 'None'} trend={cw['exams.last_result']?.trend} link="/portal/results" />
@@ -143,8 +208,8 @@ export function OverviewPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-muted-foreground uppercase">Latest Notices</span>
-              <Link to="/portal/notices" className="text-xs font-semibold text-primary">Open →</Link>
+              <span className="text-xs font-semibold text-muted-foreground uppercase">School News</span>
+              <Link to="/school-news" className="text-xs font-semibold text-primary">Open →</Link>
             </div>
             {(w['notices.latest_3']?.value || []).length === 0 ? (
               <p className="text-xs text-muted-foreground">No published notices.</p>
@@ -182,6 +247,132 @@ export function OverviewPage() {
           <WidgetCard title="Fee Status (Read-Only)" value={formatPaise(w['fees.status_readonly']?.value)} trend="Contact parent portal for payment" link="/portal/notices" />
           <WidgetCard title="Last Exam Result" value={w['exams.last_result']?.value || 'None'} trend={w['exams.last_result']?.trend} link="/portal/results" />
           <WidgetCard title="Active Library Loans" value={w['library.active_loans']?.value ?? 0} trend={w['library.active_loans']?.trend} link="/my-library" />
+        </div>
+      </div>
+    )
+  }
+
+  const isClassTeacher = Boolean(user?.is_class_teacher || data?.is_class_teacher)
+
+  // Teacher who is not a Class Teacher: 3 Cards (Profile description, Upcoming events, Latest notice)
+  if (role === 'teacher' && !isClassTeacher) {
+    const staff = user?.staff_profile || data?.staff_profile || {}
+    const empId = staff.employee_id || 'N/A'
+    const staffName = staff.full_name || displayName
+    const classesTaught = staff.classes_taught || []
+    const upcomingEvents = w['events.upcoming']?.value || []
+    const latestNotices = w['notices.latest']?.value || []
+
+    return (
+      <div className="space-y-6">
+        <div className="bg-background p-6 rounded-2xl border border-border shadow-xs">
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30">
+            Teacher
+          </span>
+          <h1 className="text-2xl font-extrabold text-foreground mt-2">Welcome back, {displayName}</h1>
+          <p className="text-xs text-muted-foreground mt-1">Teacher Dashboard — Institutional overview, schedule, and announcements.</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Card 1: Profile Description (EMPID, Name, Classes taught) */}
+          <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-3 pb-4 border-b border-border">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-lg shrink-0">
+                  {staffName.charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base font-bold text-foreground truncate">{staffName}</h2>
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">
+                    EMP ID: <span className="font-semibold text-foreground">{empId}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">
+                  Classes Taught
+                </span>
+                {classesTaught.length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">No classes currently assigned</p>
+                ) : (
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {classesTaught.map((cls, idx) => (
+                      <div key={idx} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 text-xs font-medium text-foreground">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                        <span className="truncate">{cls}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Upcoming Events */}
+          <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <span className="text-base">📅</span>
+                  <h2 className="text-sm font-bold text-foreground">Upcoming Events</h2>
+                </div>
+                <Link to="/events" className="text-xs font-semibold text-primary hover:underline">
+                  View All →
+                </Link>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {upcomingEvents.length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">No upcoming events scheduled.</p>
+                ) : (
+                  upcomingEvents.map((evt) => (
+                    <div key={evt.id} className="p-3 rounded-xl border border-border/80 hover:border-primary/40 transition bg-muted/30">
+                      <p className="text-xs font-bold text-foreground line-clamp-1">{evt.title}</p>
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-1.5">
+                        <span>{new Date(evt.start_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        {evt.category && (
+                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-primary/10 text-primary font-medium">
+                            {evt.category}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: Latest Notice */}
+          <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <span className="text-base">📢</span>
+                  <h2 className="text-sm font-bold text-foreground">Latest Notice</h2>
+                </div>
+                <Link to="/notices" className="text-xs font-semibold text-primary hover:underline">
+                  View All →
+                </Link>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {latestNotices.length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">No active announcements.</p>
+                ) : (
+                  latestNotices.map((n) => (
+                    <div key={n.id} className="p-3 rounded-xl border border-border/80 hover:border-primary/40 transition bg-muted/30">
+                      <p className="text-xs font-bold text-foreground line-clamp-1">{n.title}</p>
+                      <span className="text-[11px] text-muted-foreground block mt-1.5">
+                        {new Date(n.publish_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     )
@@ -237,7 +428,7 @@ export function OverviewPage() {
           <h1 className="text-2xl font-extrabold text-foreground mt-2">Welcome back, {displayName}</h1>
           <p className="text-xs text-muted-foreground mt-1">Read-only overview (cached up to 60s). Click any card to open its module.</p>
         </div>
-        {role !== 'librarian' && (
+        {role !== 'librarian' && (role !== 'teacher' || isClassTeacher) && (
           <Link to="/reports" className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-primary/90">
             Open Centralised Reports →
           </Link>

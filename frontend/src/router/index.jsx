@@ -108,7 +108,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: (
-      <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher', 'Librarian', 'Accountant', 'Student', 'Guardian', 'Parent']}>
+      <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher', 'Librarian', 'Accountant', 'Student', 'Guardian', 'Parent', 'Alumni']}>
         <AppShell />
       </ProtectedRoute>
     ),
@@ -119,67 +119,131 @@ export const router = createBrowserRouter([
       },
       {
         path: 'settings',
-        element: <SchoolSettingsPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin']}>
+            <SchoolSettingsPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'academics',
-        element: <AcademicManagementPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal']}>
+            <AcademicManagementPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'students',
-        element: <StudentListPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher']}>
+            <StudentListPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'students/new',
-        element: <StudentCreatePage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal']}>
+            <StudentCreatePage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'students/:id',
-        element: <StudentDetailPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher']}>
+            <StudentDetailPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'students/:id/edit',
-        element: <StudentEditPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal']}>
+            <StudentEditPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'guardians',
-        element: <GuardianListPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher']}>
+            <GuardianListPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'guardians/:id',
-        element: <GuardianDetailPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher']}>
+            <GuardianDetailPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'staff',
-        element: <StaffListPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal']}>
+            <StaffListPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'staff/new',
-        element: <StaffCreatePage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal']}>
+            <StaffCreatePage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'staff/:id',
-        element: <StaffDetailPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal']}>
+            <StaffDetailPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'staff/:id/edit',
-        element: <StaffEditPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal']}>
+            <StaffEditPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'attendance',
-        element: <AttendancePage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher']}>
+            <AttendancePage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'holidays',
-        element: <HolidaysPage />,
+        element: (
+          <ProtectedRoute disallowAlumni allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher', 'Student', 'Guardian', 'Parent', 'Staff', 'Accountant', 'Librarian']}>
+            <HolidaysPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'leaves',
-        element: <LeavesPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher', 'Accountant', 'Librarian', 'Staff']}>
+            <LeavesPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'timetables',
-        element: <TimetablesPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['School Admin', 'Admin', 'Principal', 'Teacher', 'Student', 'Guardian', 'Parent']}>
+            <TimetablesPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'admissions',
@@ -255,7 +319,11 @@ export const router = createBrowserRouter([
       },
       {
         path: 'my-library',
-        element: <BorrowerPortalPage />,
+        element: (
+          <ProtectedRoute disallowAlumni allowedRoles={['School Admin', 'Admin', 'Teacher', 'Student', 'Staff']}>
+            <BorrowerPortalPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'certificates',

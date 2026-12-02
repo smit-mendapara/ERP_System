@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
-
+import AppPagination from '@/components/ui/AppPagination'
 import AppSelect from '@/components/ui/AppSelect'
+
 export default function CatalogueTab({
   books = [],
   categories = [],
@@ -16,6 +17,10 @@ export default function CatalogueTab({
   setCategoryFilter,
   availableOnly,
   setAvailableOnly,
+  bookPage = 1,
+  totalBookPages = 1,
+  totalBooksCount,
+  onBookPageChange,
 }) {
   const [selectedBook, setSelectedBook] = useState(null)
 
@@ -163,6 +168,17 @@ export default function CatalogueTab({
               </div>
             )
           })}
+        </div>
+      )}
+
+      {onBookPageChange && (
+        <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
+          <AppPagination
+            page={bookPage}
+            totalPages={totalBookPages}
+            totalCount={totalBooksCount}
+            onPageChange={onBookPageChange}
+          />
         </div>
       )}
     </div>

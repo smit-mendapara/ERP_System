@@ -4,7 +4,7 @@ export const libraryApi = {
   // Books & Catalogue
   getBooks: async (params = {}) => {
     const response = await api.get('/library/books/', { params })
-    return response.data.results || response.data
+    return response.data
   },
 
   getBook: async (id) => {
@@ -58,7 +58,7 @@ export const libraryApi = {
   // Physical Copies
   getCopies: async (params = {}) => {
     const response = await api.get('/library/copies/', { params })
-    return response.data.results || response.data
+    return response.data
   },
 
   getCopy: async (id) => {
@@ -166,7 +166,7 @@ export const libraryApi = {
 
   getLoans: async (params = {}) => {
     const response = await api.get('/library/loans/', { params })
-    return response.data.results || response.data
+    return response.data
   },
 
   getLoan: async (id) => {
@@ -177,7 +177,7 @@ export const libraryApi = {
   // Reservations
   getReservations: async (params = {}) => {
     const response = await api.get('/library/reservations/', { params })
-    return response.data.results || response.data
+    return response.data
   },
 
   createReservation: async (data) => {
@@ -193,7 +193,7 @@ export const libraryApi = {
   // Fines & Payments
   getFines: async (params = {}) => {
     const response = await api.get('/library/fines/', { params })
-    return response.data.results || response.data
+    return response.data
   },
 
   payFine: async (data) => {
@@ -209,7 +209,7 @@ export const libraryApi = {
   // Lost & Damaged Incidents
   getIncidents: async (params = {}) => {
     const response = await api.get('/library/incidents/', { params })
-    return response.data.results || response.data
+    return response.data
   },
 
   reportIncident: async (data) => {

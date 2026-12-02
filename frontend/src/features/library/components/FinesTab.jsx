@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
 import AppSelect from '@/components/ui/AppSelect'
+import AppPagination from '@/components/ui/AppPagination'
 export default function FinesTab({
   fines = [],
   onOpenPaymentModal,
@@ -11,6 +12,10 @@ export default function FinesTab({
   setStatusFilter,
   outstandingOnly,
   setOutstandingOnly,
+  page = 1,
+  totalPages = 1,
+  totalCount = 0,
+  onPageChange,
 }) {
   return (
     <div className="space-y-6">
@@ -133,6 +138,17 @@ export default function FinesTab({
           </table>
         </div>
       </div>
+
+      {onPageChange && totalPages > 0 && (
+        <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
+          <AppPagination
+            page={page}
+            totalPages={totalPages}
+            totalCount={totalCount}
+            onPageChange={onPageChange}
+          />
+        </div>
+      )}
     </div>
   )
 }

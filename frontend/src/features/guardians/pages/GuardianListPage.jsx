@@ -1,14 +1,21 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../../auth/context/AuthContext'
 import guardiansApi from '../api/guardiansApi'
 import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
+import AppPagination from '@/components/ui/AppPagination'
 
 export function GuardianListPage() {
+  const { roles } = useAuth()
+  const isSchoolAdmin = roles.some((r) => ['School Admin', 'Admin'].includes(r))
+  const isPrincipal = roles.includes('Principal')
+  const canModify = isSchoolAdmin || isPrincipal
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL') // 'ALL' | 'ACTIVE' | 'INACTIVE'
+  const [page, setPage] = useState(1)
   const [feedback, setFeedback] = useState(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
@@ -22,16 +29,20 @@ export function GuardianListPage() {
   const [formError, setFormError] = useState(null)
 
   // Fetch families directory
-  const { data: families = [], isLoading, isError, error } = useQuery({
-    queryKey: ['families', search, statusFilter],
+  const { data: familiesData, isLoading, isError, error } = useQuery({
+    queryKey: ['families', search, statusFilter, page],
     queryFn: () => {
-      const params = {}
+      const params = { page }
       if (search.trim()) params.search = search.trim()
       if (statusFilter === 'ACTIVE') params.is_active = true
       if (statusFilter === 'INACTIVE') params.is_active = false
       return guardiansApi.getFamilies(params)
     },
   })
+
+  const families = familiesData?.results || (Array.isArray(familiesData) ? familiesData : [])
+  const totalCount = familiesData?.count ?? families.length
+  const totalPages = Math.ceil(totalCount / 20) || 1
 
   // Toggle Family Status
   const toggleStatusMutation = useMutation({
@@ -125,18 +136,20 @@ export function GuardianListPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            resetForm()
-            setIsCreateModalOpen(true)
-          }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-xl text-sm font-semibold shadow-xs transition cursor-pointer self-start sm:self-auto"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Register Family</span>
-        </button>
+        {canModify && (
+          <button
+            onClick={() => {
+              resetForm()
+              setIsCreateModalOpen(true)
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-xl text-sm font-semibold shadow-xs transition cursor-pointer self-start sm:self-auto"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Register Family</span>
+          </button>
+        )}
       </div>
 
       {feedback && (
@@ -153,7 +166,10 @@ export function GuardianListPage() {
             className="w-full pl-9 pr-4 py-2 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-primary"
             placeholder="Search by primary guardian, guardian name, mobile, or label..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
           />
           <svg
             className="w-4 h-4 text-muted-foreground absolute left-3 top-3"
@@ -173,7 +189,10 @@ export function GuardianListPage() {
           ].map((pill) => (
             <button
               key={pill.id}
-              onClick={() => setStatusFilter(pill.id)}
+              onClick={() => {
+                setStatusFilter(pill.id)
+                setPage(1)
+              }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
                 statusFilter === pill.id
                   ? 'bg-primary text-white shadow-xs'
@@ -301,17 +320,19 @@ export function GuardianListPage() {
                         >
                           View Dossier
                         </Link>
-                        <button
-                          onClick={() => toggleStatusMutation.mutate(fam.id)}
-                          disabled={toggleStatusMutation.isPending}
-                          className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
-                            fam.is_active
-                              ? 'text-rose-600 hover:bg-rose-50'
-                              : 'text-primary hover:bg-primary/10'
-                          }`}
-                        >
-                          {fam.is_active ? 'Deactivate' : 'Activate'}
-                        </button>
+                        {canModify && (
+                          <button
+                            onClick={() => toggleStatusMutation.mutate(fam.id)}
+                            disabled={toggleStatusMutation.isPending}
+                            className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                              fam.is_active
+                                ? 'text-rose-600 hover:bg-rose-50'
+                                : 'text-primary hover:bg-primary/10'
+                            }`}
+                          >
+                            {fam.is_active ? 'Deactivate' : 'Activate'}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -319,6 +340,13 @@ export function GuardianListPage() {
               </tbody>
             </table>
           </div>
+
+          <AppPagination
+            page={page}
+            totalPages={totalPages}
+            totalCount={totalCount}
+            onPageChange={setPage}
+          />
         </div>
       )}
 

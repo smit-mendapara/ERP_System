@@ -22,10 +22,19 @@ const REPORT_TYPES = [
   { key: 'payment-reconciliation', label: 'Payment Reconciliation' },
 ]
 
-function formatReportCell(key, value) {
+function formatReportCell(key, value, row) {
   if (value === null || value === undefined || value === '') return '—'
   if (key === 'amount_formatted' || key === 'outstanding_formatted') return value
-  if (key.endsWith('_paise')) return formatPaise(value)
+  if (key.endsWith('_paise') || key === 'amount' || key === 'outstanding' || key === 'collected' || key === 'billed') {
+    return formatPaise(value)
+  }
+  if (key === 'value') {
+    if (row?.type === 'FIXED') return formatPaise(value)
+    if (row?.type === 'PERCENTAGE') return `${(Number(value) / 100).toFixed(2)}%`
+    if (row?.type === 'FULL_EXEMPTION') return '100%'
+    if (typeof value === 'number') return formatPaise(value)
+    return String(value)
+  }
   if (key === 'is_active') return value ? 'Active' : 'Revoked'
   if (key.endsWith('_at')) return new Date(value).toLocaleString()
   return String(value)
@@ -621,7 +630,7 @@ export default function FeeManagementPage() {
                     <tr key={idx} className="hover:bg-muted/50">
                       {reportColumns.map((col) => (
                         <td key={col} className="py-3 px-4 whitespace-nowrap">
-                          {formatReportCell(col, row[col])}
+                          {formatReportCell(col, row[col], row)}
                         </td>
                       ))}
                     </tr>

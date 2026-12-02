@@ -150,22 +150,25 @@ export default function IssueReturnTab({
                 Select Borrower
               </h3>
               <div className="flex space-x-1 bg-muted p-0.5 rounded-xl">
-                {['STUDENT', 'TEACHER', 'OTHER_STAFF'].map((type) => (
+                {[
+                  { id: 'STUDENT', label: 'Student' },
+                  { id: 'STAFF', label: 'Staff' },
+                ].map(({ id, label }) => (
                   <button
-                    key={type}
+                    key={id}
                     type="button"
                     onClick={() => {
-                      setBorrowerType(type)
+                      setBorrowerType(id)
                       setSelectedBorrower(null)
                       setBorrowerResults([])
                     }}
-                    className={`px-2.5 py-1 text-2xs font-bold rounded-lg transition ${
-                      borrowerType === type
+                    className={`px-3 py-1 text-2xs font-bold rounded-lg transition cursor-pointer ${
+                      borrowerType === id
                         ? 'bg-background text-primary shadow-2xs'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    {type === 'STUDENT' ? 'Student' : type === 'TEACHER' ? 'Teacher' : 'Staff'}
+                    {label}
                   </button>
                 ))}
               </div>

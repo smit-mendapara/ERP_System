@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { alumniApi } from '../api/alumniApi'
 import Badge from '@/components/ui/AppBadge'
+import AppPagination from '@/components/ui/AppPagination'
 import PromoteStudentsModal from './PromoteStudentsModal'
 import AlumniDetailModal from './AlumniDetailModal'
 
@@ -12,14 +13,15 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
   const [countryFilter, setCountryFilter] = useState('')
   const [occupationFilter, setOccupationFilter] = useState('')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
 
   const [selectedAlumniId, setSelectedAlumniId] = useState(null)
   const [promoteModalOpen, setPromoteModalOpen] = useState(false)
   const [unpromotingId, setUnpromotingId] = useState(null)
   const [unpromoteConfirmId, setUnpromoteConfirmId] = useState(null)
 
-  const { data: alumniList = [], isLoading, refetch } = useQuery({
-    queryKey: ['alumni-register', batchFilter, cityFilter, countryFilter, occupationFilter, search],
+  const { data: alumniData, isLoading, refetch } = useQuery({
+    queryKey: ['alumni-register', batchFilter, cityFilter, countryFilter, occupationFilter, search, page],
     queryFn: () =>
       alumniApi.getAlumniList({
         batch: batchFilter || undefined,
@@ -27,8 +29,13 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
         country: countryFilter || undefined,
         occupation: occupationFilter || undefined,
         search: search || undefined,
+        page,
       }),
   })
+
+  const alumniList = alumniData?.results || (Array.isArray(alumniData) ? alumniData : [])
+  const totalCount = alumniData?.count ?? alumniList.length
+  const totalPages = Math.ceil(totalCount / 20) || 1
 
   const handleExportCSV = () => {
     const params = new URLSearchParams()
@@ -98,7 +105,10 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
           <label className="block font-semibold text-muted-foreground mb-1">Batch Cohort</label>
           <AppSelect
             value={batchFilter}
-            onChange={(e) => setBatchFilter(e.target.value)}
+            onChange={(e) => {
+              setBatchFilter(e.target.value)
+              setPage(1)
+            }}
             className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           >
             <option value="">All Batches</option>
@@ -114,7 +124,10 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
             type="text"
             placeholder="e.g. Mumbai"
             value={cityFilter}
-            onChange={(e) => setCityFilter(e.target.value)}
+            onChange={(e) => {
+              setCityFilter(e.target.value)
+              setPage(1)
+            }}
             className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           />
         </div>
@@ -125,7 +138,10 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
             type="text"
             placeholder="e.g. India"
             value={countryFilter}
-            onChange={(e) => setCountryFilter(e.target.value)}
+            onChange={(e) => {
+              setCountryFilter(e.target.value)
+              setPage(1)
+            }}
             className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           />
         </div>
@@ -136,7 +152,10 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
             type="text"
             placeholder="e.g. Google"
             value={occupationFilter}
-            onChange={(e) => setOccupationFilter(e.target.value)}
+            onChange={(e) => {
+              setOccupationFilter(e.target.value)
+              setPage(1)
+            }}
             className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           />
         </div>
@@ -147,7 +166,10 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
             type="text"
             placeholder="Name or Admission..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
             className="w-full rounded-lg border-border text-xs focus:border-primary focus:ring-ring"
           />
         </div>
@@ -162,7 +184,8 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
             No alumni records match the selected filters.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-xs">
               <thead className="bg-muted/50 text-foreground">
                 <tr>
@@ -280,7 +303,15 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
               </tbody>
             </table>
           </div>
-        )}
+
+          <AppPagination
+            page={page}
+            totalPages={totalPages}
+            totalCount={totalCount}
+            onPageChange={setPage}
+          />
+        </>
+      )}
       </div>
 
       {/* Modals */}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { admissionsApi } from '../api/admissionsApi'
 import { academicsApi } from '../../academics/api/academicsApi'
 import Badge from '@/components/ui/AppBadge'
+import AppPagination from '@/components/ui/AppPagination'
 import ApplicationFormModal from '../components/ApplicationFormModal'
 import AdmissionConfirmModal from '../components/AdmissionConfirmModal'
 
@@ -387,6 +388,13 @@ export function ApplicationListPage() {
             </table>
           </div>
         )}
+
+        <AppPagination
+          page={filters.page}
+          totalPages={Math.ceil(totalCount / 20) || 1}
+          totalCount={totalCount}
+          onPageChange={(newPage) => setFilters((prev) => ({ ...prev, page: newPage }))}
+        />
       </div>
 
       {/* Application Create Modal */}

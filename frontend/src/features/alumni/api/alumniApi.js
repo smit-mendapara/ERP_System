@@ -30,7 +30,7 @@ export const alumniApi = {
   // Alumni Register
   getAlumniList: async (params = {}) => {
     const res = await api.get('/alumni/', { params })
-    return res.data.results || res.data
+    return res.data
   },
 
   getAlumniDetail: async (id) => {

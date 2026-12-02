@@ -7,12 +7,14 @@ import EventDetailModal from '../components/EventDetailModal'
 import CancelEventModal from '../components/CancelEventModal'
 import DeleteEventModal from '../components/DeleteEventModal'
 import CalendarView from '../components/CalendarView'
-
+import PortalEventsPage from './PortalEventsPage'
 import AppSelect from '@/components/ui/AppSelect'
+
 export default function EventManagementPage() {
   const queryClient = useQueryClient()
 
   // State
+  const [activeSection, setActiveSection] = useState('SCHOOL_EVENTS') // 'SCHOOL_EVENTS' | 'MANAGE_EVENTS'
   const [viewTab, setViewTab] = useState('TABLE') // 'TABLE' | 'CALENDAR'
   const [statusFilter, setStatusFilter] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -74,47 +76,81 @@ export default function EventManagementPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Events and Calendar</h1>
+          <h1 className="text-2xl font-bold text-foreground">Events & Calendar</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Manage school events, parent-teacher meetings, sports, and aggregated holidays.
+            Explore institutional events, school holidays, or manage class schedules.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          {/* Table vs Calendar Toggle */}
-          <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted text-xs font-semibold">
+        {activeSection === 'MANAGE_EVENTS' && (
+          <div className="flex items-center gap-3">
+            {/* Table vs Calendar Toggle */}
+            <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted text-xs font-semibold">
+              <button
+                onClick={() => setViewTab('TABLE')}
+                className={`px-3 py-1.5 rounded-md transition-all ${
+                  viewTab === 'TABLE' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
+                }`}
+              >
+                List View
+              </button>
+              <button
+                onClick={() => setViewTab('CALENDAR')}
+                className={`px-3 py-1.5 rounded-md transition-all ${
+                  viewTab === 'CALENDAR' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
+                }`}
+              >
+                Calendar View
+              </button>
+            </div>
+
             <button
-              onClick={() => setViewTab('TABLE')}
-              className={`px-3 py-1.5 rounded-md transition-all ${
-                viewTab === 'TABLE' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
-              }`}
+              onClick={handleOpenCreate}
+              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-primary hover:bg-primary/90 shadow-xs transition-colors flex items-center gap-1.5 shrink-0"
             >
-              List View
-            </button>
-            <button
-              onClick={() => setViewTab('CALENDAR')}
-              className={`px-3 py-1.5 rounded-md transition-all ${
-                viewTab === 'CALENDAR' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
-              }`}
-            >
-              Calendar View
+              <span>+</span> New Event
             </button>
           </div>
-
-          <button
-            onClick={handleOpenCreate}
-            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-primary hover:bg-primary/90 shadow-xs transition-colors flex items-center gap-1.5 shrink-0"
-          >
-            <span>+</span> New Event
-          </button>
-        </div>
+        )}
       </div>
 
-      {viewTab === 'CALENDAR' ? (
-        <CalendarView onOpenEditModal={handleOpenEdit} />
+      {/* Top Level Sections: 1. School Events & Calendar, 2. Manage Events */}
+      <div className="flex border-b border-border space-x-6">
+        <button
+          type="button"
+          onClick={() => setActiveSection('SCHOOL_EVENTS')}
+          className={`pb-3 text-sm font-semibold border-b-2 transition cursor-pointer flex items-center gap-2 ${
+            activeSection === 'SCHOOL_EVENTS'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <span>📅</span>
+          <span>1. School Events & Calendar</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveSection('MANAGE_EVENTS')}
+          className={`pb-3 text-sm font-semibold border-b-2 transition cursor-pointer flex items-center gap-2 ${
+            activeSection === 'MANAGE_EVENTS'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <span>⚙️</span>
+          <span>2. Manage & Schedule Events</span>
+        </button>
+      </div>
+
+      {activeSection === 'SCHOOL_EVENTS' ? (
+        <PortalEventsPage isEmbedded={true} />
       ) : (
+        <>
+          {viewTab === 'CALENDAR' ? (
+            <CalendarView onOpenEditModal={handleOpenEdit} />
+          ) : (
         <>
           {/* Filters Bar */}
           <div className="bg-background rounded-xl border border-border p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -318,6 +354,8 @@ export default function EventManagementPage() {
               </div>
             )}
           </div>
+        </>
+      )}
         </>
       )}
 

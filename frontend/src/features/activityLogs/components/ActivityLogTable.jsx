@@ -97,7 +97,7 @@ export function ActivityLogTable({
               <tr key={log.id} className="hover:bg-muted/50 transition">
                 {/* Timestamp */}
                 <td className="py-3 px-4 whitespace-nowrap text-xs text-muted-foreground font-mono">
-                  {formatTimestamp(log.timestamp)}
+                  {formatTimestamp(log.timestamp || log.created_at)}
                 </td>
 
                 {/* Actor */}

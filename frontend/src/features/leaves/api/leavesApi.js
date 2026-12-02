@@ -67,7 +67,7 @@ export const leavesApi = {
   // Applications
   getApplications: async (params = {}) => {
     const response = await api.get('/leaves/applications/', { params })
-    return response.data.results || response.data
+    return response.data
   },
 
   getApplication: async (id) => {

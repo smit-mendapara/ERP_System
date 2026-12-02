@@ -53,6 +53,9 @@ BASE_CSS = """
         border-bottom: 2px solid #4338ca;
         padding-bottom: 4px;
     }
+    table, tr, td, th {
+        border: none;
+    }
     .cert-meta-row {
         margin-bottom: 20px;
         font-size: 10pt;
@@ -60,15 +63,18 @@ BASE_CSS = """
     .cert-meta-table {
         width: 100%;
         border-collapse: collapse;
+        border: none;
     }
     .cert-meta-table td {
         padding: 4px 0;
+        border: none;
     }
     .content-body {
         font-size: 11pt;
         line-height: 2.0;
         text-align: justify;
         margin-bottom: 40px;
+        border: none;
     }
     .highlight {
         font-weight: bold;
@@ -79,11 +85,13 @@ BASE_CSS = """
         width: 100%;
         margin-top: 50px;
         margin-bottom: 30px;
+        border: none;
     }
     .signature-box {
         text-align: center;
         width: 33%;
         vertical-align: bottom;
+        border: none;
     }
     .sig-line {
         border-top: 1px solid #94a3b8;

@@ -6,7 +6,7 @@ import EventDetailModal from '../components/EventDetailModal'
 import CalendarView from '../components/CalendarView'
 
 import AppSelect from '@/components/ui/AppSelect'
-export default function PortalEventsPage() {
+export default function PortalEventsPage({ isEmbedded = false }) {
   const [viewTab, setViewTab] = useState('FEED') // 'FEED' | 'CALENDAR'
   const [categoryFilter, setCategoryFilter] = useState('')
   const [search, setSearch] = useState('')
@@ -26,34 +26,62 @@ export default function PortalEventsPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Events & Calendar</h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Announcements, celebrations, and schedules relevant to you.
-          </p>
-        </div>
+      {!isEmbedded && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Events & Calendar</h1>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+              Announcements, celebrations, and schedules relevant to you.
+            </p>
+          </div>
 
-        {/* View Toggle */}
-        <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted text-xs font-semibold self-start sm:self-auto">
-          <button
-            onClick={() => setViewTab('FEED')}
-            className={`px-3 py-1.5 rounded-md transition-all ${
-              viewTab === 'FEED' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
-            }`}
-          >
-            Feed View
-          </button>
-          <button
-            onClick={() => setViewTab('CALENDAR')}
-            className={`px-3 py-1.5 rounded-md transition-all ${
-              viewTab === 'CALENDAR' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
-            }`}
-          >
-            Calendar View
-          </button>
+          {/* View Toggle */}
+          <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted text-xs font-semibold self-start sm:self-auto">
+            <button
+              onClick={() => setViewTab('FEED')}
+              className={`px-3 py-1.5 rounded-md transition-all ${
+                viewTab === 'FEED' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
+              }`}
+            >
+              Feed View
+            </button>
+            <button
+              onClick={() => setViewTab('CALENDAR')}
+              className={`px-3 py-1.5 rounded-md transition-all ${
+                viewTab === 'CALENDAR' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
+              }`}
+            >
+              Calendar View
+            </button>
+          </div>
         </div>
-      </div>
+      )}
+
+      {isEmbedded && (
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-xs text-muted-foreground">
+            Explore official school events, academic deadlines, and celebrations.
+          </p>
+          <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted text-xs font-semibold self-start sm:self-auto">
+            <button
+              onClick={() => setViewTab('FEED')}
+              className={`px-3 py-1.5 rounded-md transition-all ${
+                viewTab === 'FEED' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
+              }`}
+            >
+              Feed View
+            </button>
+            <button
+              onClick={() => setViewTab('CALENDAR')}
+              className={`px-3 py-1.5 rounded-md transition-all ${
+                viewTab === 'CALENDAR' ? 'bg-background text-primary shadow-xs' : 'text-muted-foreground'
+              }`}
+            >
+              Calendar View
+            </button>
+          </div>
+        </div>
+      )}
 
       {viewTab === 'CALENDAR' ? (
         <CalendarView />

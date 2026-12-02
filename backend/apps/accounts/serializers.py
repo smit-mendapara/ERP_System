@@ -15,7 +15,10 @@ class UserMeSerializer(serializers.ModelSerializer):
     has_borrower_profile = serializers.SerializerMethodField()
     is_alumni = serializers.SerializerMethodField()
     is_guardian = serializers.SerializerMethodField()
+    guardian_profile = serializers.SerializerMethodField()
     is_student = serializers.SerializerMethodField()
+    is_class_teacher = serializers.SerializerMethodField()
+    staff_profile = serializers.SerializerMethodField()
     portal_children = serializers.SerializerMethodField()
 
     class Meta:
@@ -31,7 +34,10 @@ class UserMeSerializer(serializers.ModelSerializer):
             'has_borrower_profile',
             'is_alumni',
             'is_guardian',
+            'guardian_profile',
             'is_student',
+            'is_class_teacher',
+            'staff_profile',
             'portal_children',
             'is_active',
             'date_joined'
@@ -64,11 +70,107 @@ class UserMeSerializer(serializers.ModelSerializer):
         except Exception:
             return False
 
+    def get_guardian_profile(self, obj):
+        try:
+            g = getattr(obj, 'guardian_profile', None)
+            if not g:
+                return None
+            return {
+                'id': str(g.id),
+                'full_name': g.full_name,
+                'mobile_number': g.mobile_number,
+                'email': g.email or obj.email,
+                'occupation': g.occupation,
+                'address': g.address,
+                'family_label': g.family.family_label if g.family else '',
+            }
+        except Exception:
+            return None
+
     def get_is_student(self, obj):
         try:
             return hasattr(obj, 'student_profile') and obj.student_profile is not None
         except Exception:
             return False
+
+    def get_is_class_teacher(self, obj):
+        try:
+            staff = getattr(obj, 'staff_profile', None)
+            if not staff:
+                return False
+            from staff.models import ClassTeacherAssignment
+            return ClassTeacherAssignment.objects.filter(teacher=staff).exists()
+        except Exception:
+            return False
+
+    def get_staff_profile(self, obj):
+        try:
+            staff = getattr(obj, 'staff_profile', None)
+            if not staff:
+                return None
+            from staff.models import SubjectTeacherAssignment, ClassTeacherAssignment
+            from timetables.models import TimetableEntry
+            from academics.models import AcademicYear
+
+            ay = AcademicYear.objects.filter(is_active=True).first()
+            classes_dict = {}
+
+            # 1. SubjectTeacherAssignment
+            st_qs = SubjectTeacherAssignment.objects.filter(teacher=staff)
+            if ay:
+                st_qs = st_qs.filter(academic_year=ay)
+            st_qs = st_qs.select_related('academic_class__class_grade', 'section', 'subject')
+            for a in st_qs:
+                c_name = a.academic_class.class_grade.name if a.academic_class and a.academic_class.class_grade else "Class"
+                s_name = a.section.name if a.section else ""
+                subj = a.subject.name if a.subject else ""
+                key = (c_name, s_name)
+                if key not in classes_dict:
+                    classes_dict[key] = []
+                if subj and subj not in classes_dict[key]:
+                    classes_dict[key].append(subj)
+
+            # 2. ClassTeacherAssignment
+            ct_qs = ClassTeacherAssignment.objects.filter(teacher=staff)
+            if ay:
+                ct_qs = ct_qs.filter(academic_year=ay)
+            ct_qs = ct_qs.select_related('section__academic_class__class_grade', 'section')
+            for a in ct_qs:
+                c_name = a.section.academic_class.class_grade.name if a.section and a.section.academic_class and a.section.academic_class.class_grade else "Class"
+                s_name = a.section.name if a.section else ""
+                key = (c_name, s_name)
+                if key not in classes_dict:
+                    classes_dict[key] = ["Class Teacher"]
+
+            # 3. TimetableEntry
+            tt_qs = TimetableEntry.objects.filter(teacher=staff)
+            if ay:
+                tt_qs = tt_qs.filter(academic_year=ay)
+            tt_qs = tt_qs.select_related('academic_class__class_grade', 'section', 'subject')
+            for t in tt_qs:
+                c_name = t.academic_class.class_grade.name if t.academic_class and t.academic_class.class_grade else "Class"
+                s_name = t.section.name if t.section else ""
+                subj = t.subject.name if t.subject else ""
+                key = (c_name, s_name)
+                if key not in classes_dict:
+                    classes_dict[key] = []
+                if subj and subj not in classes_dict[key]:
+                    classes_dict[key].append(subj)
+
+            classes_list = []
+            for (c_name, s_name), subjs in sorted(classes_dict.items()):
+                s_str = f" - Section {s_name}" if s_name else ""
+                sub_str = f" ({', '.join(subjs)})" if subjs else ""
+                classes_list.append(f"{c_name}{s_str}{sub_str}")
+
+            return {
+                'id': str(staff.id),
+                'employee_id': staff.employee_id,
+                'full_name': staff.full_name,
+                'classes_taught': classes_list,
+            }
+        except Exception:
+            return None
 
     def get_portal_children(self, obj):
         try:

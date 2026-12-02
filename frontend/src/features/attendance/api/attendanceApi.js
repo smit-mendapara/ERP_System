@@ -1,6 +1,11 @@
 import api from '../../../services/api'
 
 export const attendanceApi = {
+  getMySections: async () => {
+    const response = await api.get('/attendance/my-sections/')
+    return response.data
+  },
+
   // Student Attendance
   getStudentSheet: async ({ academic_year, section, date }) => {
     const params = { academic_year, section, date }

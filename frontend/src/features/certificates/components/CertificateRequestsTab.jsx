@@ -2,19 +2,25 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
 import Badge from '@/components/ui/AppBadge'
+import AppPagination from '@/components/ui/AppPagination'
 
 export default function CertificateRequestsTab() {
   const queryClient = useQueryClient()
   const [statusFilter, setStatusFilter] = useState('PENDING')
+  const [page, setPage] = useState(1)
   const [rejectModalOpen, setRejectModalOpen] = useState(false)
   const [activeRequest, setActiveRequest] = useState(null)
   const [rejectionReason, setRejectionReason] = useState('')
   const [feedback, setFeedback] = useState({ error: '', success: '' })
 
-  const { data: requests = [], isLoading } = useQuery({
-    queryKey: ['certificate-requests', statusFilter],
-    queryFn: () => certificatesApi.getRequests({ status: statusFilter || undefined }),
+  const { data: requestsResponse, isLoading } = useQuery({
+    queryKey: ['certificate-requests', statusFilter, page],
+    queryFn: () => certificatesApi.getRequests({ status: statusFilter || undefined, page }),
   })
+
+  const requests = requestsResponse?.results || (Array.isArray(requestsResponse) ? requestsResponse : [])
+  const totalCount = requestsResponse?.count ?? requests.length
+  const totalPages = Math.ceil(totalCount / 20) || 1
 
   const approveMutation = useMutation({
     mutationFn: (id) => certificatesApi.approveRequest(id),
@@ -75,12 +81,14 @@ export default function CertificateRequestsTab() {
             <button
               key={st}
               type="button"
-              onClick={() => setStatusFilter(st === 'ALL' ? '' : st)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition ${
-                (st === 'ALL' && !statusFilter) || statusFilter === st
+              onClick={() => {
+                setStatusFilter(st === 'ALL' ? '' : st)
+                setPage(1)
+              }}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition ${(st === 'ALL' && !statusFilter) || statusFilter === st
                   ? 'bg-primary text-white shadow-xs'
                   : 'bg-background border border-border text-muted-foreground hover:bg-muted/50'
-              }`}
+                }`}
             >
               {st}
             </button>
@@ -108,92 +116,101 @@ export default function CertificateRequestsTab() {
             No certificate requests found for this filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-muted/50 border-b border-border text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-4">Student</th>
-                  <th className="py-3 px-4">Certificate Type</th>
-                  <th className="py-3 px-4">Requested By</th>
-                  <th className="py-3 px-4">Submitted Date</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Custom Details</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {requests.map((req) => (
-                  <tr key={req.id} className="hover:bg-muted/50 transition">
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-foreground">{req.student_name}</div>
-                      <div className="text-[11px] text-muted-foreground font-mono">{req.admission_number}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="font-semibold text-foreground">{req.certificate_type_name}</span>
-                      <span className="block text-[10px] font-mono text-primary">{req.certificate_type_code}</span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="font-medium text-foreground">{req.requested_by_name}</span>
-                      <span className="block text-[10px] text-muted-foreground capitalize">{req.requested_by_role}</span>
-                    </td>
-                    <td className="py-3 px-4 text-muted-foreground">
-                      {new Date(req.created_at).toLocaleDateString()}
-                    </td>
-                    <td className="py-3 px-4">
-                      {getStatusBadge(req.status)}
-                    </td>
-                    <td className="py-3 px-4 max-w-xs truncate text-muted-foreground">
-                      {req.input_values && Object.keys(req.input_values).length > 0 ? (
-                        <div className="space-y-0.5">
-                          {Object.entries(req.input_values).map(([k, v]) => (
-                            <div key={k} className="text-[11px]">
-                              <span className="text-muted-foreground">{k}:</span> <strong>{String(v)}</strong>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground italic">None</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-right space-x-2">
-                      {req.status === 'PENDING' ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => approveMutation.mutate(req.id)}
-                            disabled={approveMutation.isLoading}
-                            className="px-3 py-1 text-xs font-semibold text-white bg-primary hover:bg-emerald-700 rounded-lg transition shadow-2xs"
-                          >
-                            Approve & Issue
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveRequest(req)
-                              setRejectModalOpen(true)
-                            }}
-                            className="px-3 py-1 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition"
-                          >
-                            Reject
-                          </button>
-                        </>
-                      ) : (
-                        <span className="text-[11px] text-muted-foreground">
-                          {req.status === 'APPROVED' && req.issued_certificate_number ? (
-                            <span className="font-mono text-primary font-semibold">
-                              {req.issued_certificate_number}
-                            </span>
-                          ) : (
-                            req.rejection_reason || 'Resolved'
-                          )}
-                        </span>
-                      )}
-                    </td>
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-muted/50 border-b border-border text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
+                    <th className="py-3 px-4">Student</th>
+                    <th className="py-3 px-4">Certificate Type</th>
+                    <th className="py-3 px-4">Requested By</th>
+                    <th className="py-3 px-4">Submitted Date</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Custom Details</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {requests.map((req) => (
+                    <tr key={req.id} className="hover:bg-muted/50 transition">
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-foreground">{req.student_name}</div>
+                        <div className="text-[11px] text-muted-foreground font-mono">{req.admission_number}</div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="font-semibold text-foreground">{req.certificate_type_name}</span>
+                        <span className="block text-[10px] font-mono text-primary">{req.certificate_type_code}</span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="font-medium text-foreground">{req.requested_by_name}</span>
+                        <span className="block text-[10px] text-muted-foreground capitalize">{req.requested_by_role}</span>
+                      </td>
+                      <td className="py-3 px-4 text-muted-foreground">
+                        {new Date(req.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="py-3 px-4">
+                        {getStatusBadge(req.status)}
+                      </td>
+                      <td className="py-3 px-4 max-w-xs truncate text-muted-foreground">
+                        {req.input_values && Object.keys(req.input_values).length > 0 ? (
+                          <div className="space-y-0.5">
+                            {Object.entries(req.input_values).map(([k, v]) => (
+                              <div key={k} className="text-[11px]">
+                                <span className="text-muted-foreground">{k}:</span> <strong>{String(v)}</strong>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground italic">None</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-right space-x-2">
+                        {req.status === 'PENDING' ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => approveMutation.mutate(req.id)}
+                              disabled={approveMutation.isLoading}
+                              className="px-3 py-1 text-xs font-semibold text-white bg-primary hover:bg-emerald-700 rounded-lg transition shadow-2xs"
+                            >
+                              Approve & Issue
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveRequest(req)
+                                setRejectModalOpen(true)
+                              }}
+                              className="px-3 py-1 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-[11px] text-muted-foreground">
+                            {req.status === 'APPROVED' && req.issued_certificate_number ? (
+                              <span className="font-mono text-primary font-semibold">
+                                {req.issued_certificate_number}
+                              </span>
+                            ) : (
+                              req.rejection_reason || 'Resolved'
+                            )}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <AppPagination
+              page={page}
+              totalPages={totalPages}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
+          </>
         )}
       </div>
 

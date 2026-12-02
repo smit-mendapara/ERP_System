@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import (
+    ClassTeacherSectionsView,
     StudentAttendanceSheetView,
     StudentAttendanceBulkView,
     StudentAttendanceCorrectionView,
@@ -18,6 +19,7 @@ app_name = 'attendance'
 
 urlpatterns = [
     # Student Attendance
+    path('my-sections/', ClassTeacherSectionsView.as_view(), name='class-teacher-sections'),
     path('students/sheet/', StudentAttendanceSheetView.as_view(), name='student-sheet'),
     path('students/bulk/', StudentAttendanceBulkView.as_view(), name='student-bulk'),
     path('students/<uuid:pk>/correct/', StudentAttendanceCorrectionView.as_view(), name='student-correct'),

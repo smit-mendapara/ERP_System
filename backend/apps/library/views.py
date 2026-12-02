@@ -1,7 +1,8 @@
 import csv
 from decimal import Decimal
 from django.contrib.auth import get_user_model
-from django.db.models import Q
+from django.db.models import Q, Value
+from django.db.models.functions import Concat
 from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework import viewsets, status
@@ -382,22 +383,27 @@ class BookCopyViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='lookup')
     def lookup(self, request):
-        barcode = request.query_params.get('barcode')
-        accession = request.query_params.get('accession')
+        barcode = (request.query_params.get('barcode') or '').strip()
+        accession = (request.query_params.get('accession') or '').strip()
+        identifier = (request.query_params.get('identifier') or '').strip()
 
-        if barcode:
-            try:
-                copy = get_copy_by_barcode(barcode)
-                return Response(BookCopySerializer(copy).data)
-            except BookCopy.DoesNotExist:
-                return Response({'detail': f"No copy found with barcode '{barcode}'."}, status=status.HTTP_404_NOT_FOUND)
-        elif accession:
-            try:
-                copy = get_copy_by_accession(accession)
-                return Response(BookCopySerializer(copy).data)
-            except BookCopy.DoesNotExist:
-                return Response({'detail': f"No copy found with accession number '{accession}'."}, status=status.HTTP_404_NOT_FOUND)
-        return Response({'detail': "Please provide barcode or accession parameter."}, status=status.HTTP_400_BAD_REQUEST)
+        search_val = identifier or barcode or accession
+        if not search_val:
+            return Response({'detail': "Please provide barcode or accession parameter."}, status=status.HTTP_400_BAD_REQUEST)
+
+        copy = BookCopy.objects.select_related('book').filter(
+            Q(barcode__iexact=search_val) | Q(accession_number__iexact=search_val)
+        ).first()
+
+        if not copy and barcode and accession and barcode != accession:
+            copy = BookCopy.objects.select_related('book').filter(
+                Q(barcode__iexact=barcode) | Q(accession_number__iexact=accession)
+            ).first()
+
+        if copy:
+            return Response(BookCopySerializer(copy).data)
+
+        return Response({'detail': f"No copy found with barcode or accession number '{search_val}'."}, status=status.HTTP_404_NOT_FOUND)
 
 
 # ==============================================================================
@@ -439,7 +445,7 @@ class BookAcquisitionViewSet(viewsets.ModelViewSet):
 # ==============================================================================
 
 class BorrowingRuleViewSet(viewsets.ViewSet):
-    permission_classes = [IsSchoolAdmin]
+    permission_classes = [IsLibrarianOrSchoolAdmin]
 
     def list(self, request):
         rules = get_borrowing_rules()
@@ -467,7 +473,7 @@ class BorrowingRuleViewSet(viewsets.ViewSet):
 
 
 class LibrarySettingsView(APIView):
-    permission_classes = [IsSchoolAdmin]
+    permission_classes = [IsLibrarianOrSchoolAdmin]
 
     def get(self, request):
         settings = get_library_settings()
@@ -485,15 +491,15 @@ class LibrarySettingsView(APIView):
 
 
 class LibrarianManagementViewSet(viewsets.ViewSet):
-    permission_classes = [IsSchoolAdmin]
+    permission_classes = [IsLibrarianOrSchoolAdmin]
 
     @action(detail=False, methods=['get'], url_path='librarians')
     def list_librarians(self, request):
         from staff.models import Staff
         # Synchronize any active staff members assigned as Department=Library & Designation=Librarian
         lib_staff = Staff.objects.filter(is_active=True).filter(
-            Q(department__name__iexact='Library') | Q(department__code__iexact='LIB'),
-            Q(designation__name__iexact='Librarian') | Q(designation__code__iexact='LIB')
+            Q(department__name__icontains='Library') | Q(department__code__in=['LIB', 'LIBRARY', 'LIBRARY_DEPT']),
+            Q(designation__name__icontains='Librarian') | Q(designation__code__in=['LIB', 'LIBRARIAN'])
         )
         for s in lib_staff:
             s.sync_librarian_role()
@@ -533,18 +539,34 @@ class BorrowerLookupView(APIView):
         borrower_type = request.query_params.get('borrower_type')
         query = request.query_params.get('query', '').strip()
 
-        if not borrower_type or borrower_type not in BorrowerType.values:
-            return Response({'detail': "Valid borrower_type is required (STUDENT, TEACHER, OTHER_STAFF)."}, status=status.HTTP_400_BAD_REQUEST)
+        allowed_types = list(BorrowerType.values) + ['STAFF']
+        if not borrower_type or borrower_type not in allowed_types:
+            return Response({'detail': "Valid borrower_type is required (STUDENT, STAFF, TEACHER, OTHER_STAFF)."}, status=status.HTTP_400_BAD_REQUEST)
 
         results = []
         if borrower_type == BorrowerType.STUDENT:
-            qs = Student.objects.all()
+            qs = Student.objects.annotate(
+                full_name_annotated=Concat('first_name', Value(' '), 'last_name')
+            ).all()
             if query:
-                qs = qs.filter(
+                parts = query.split()
+                name_q = (
                     Q(admission_number__icontains=query) |
                     Q(first_name__icontains=query) |
-                    Q(last_name__icontains=query)
+                    Q(last_name__icontains=query) |
+                    Q(full_name_annotated__icontains=query)
                 )
+                if len(parts) > 1:
+                    multi_q = Q()
+                    for p in parts:
+                        multi_q &= (
+                            Q(first_name__icontains=p) |
+                            Q(last_name__icontains=p) |
+                            Q(admission_number__icontains=p)
+                        )
+                    name_q |= multi_q
+                qs = qs.filter(name_q)
+
             for student in qs[:20]:
                 eligibility = check_borrower_eligibility(
                     borrower_type=BorrowerType.STUDENT,
@@ -568,17 +590,30 @@ class BorrowerLookupView(APIView):
             qs = Staff.objects.select_related('category').all()
             if borrower_type == BorrowerType.TEACHER:
                 qs = qs.filter(category__is_teaching=True)
-            else:
+            elif borrower_type == BorrowerType.OTHER_STAFF:
                 qs = qs.filter(category__is_teaching=False)
 
             if query:
-                qs = qs.filter(
+                parts = query.split()
+                staff_q = (
                     Q(employee_id__icontains=query) |
                     Q(full_name__icontains=query)
                 )
+                if len(parts) > 1:
+                    multi_q = Q()
+                    for p in parts:
+                        multi_q &= (
+                            Q(full_name__icontains=p) |
+                            Q(employee_id__icontains=p)
+                        )
+                    staff_q |= multi_q
+                qs = qs.filter(staff_q)
+
             for staff in qs[:20]:
+                is_teaching = bool(staff.category and getattr(staff.category, 'is_teaching', False))
+                actual_type = BorrowerType.TEACHER if is_teaching else BorrowerType.OTHER_STAFF
                 eligibility = check_borrower_eligibility(
-                    borrower_type=borrower_type,
+                    borrower_type=actual_type,
                     staff_id=staff.id
                 )
                 results.append({
@@ -586,7 +621,7 @@ class BorrowerLookupView(APIView):
                     'identifier': staff.employee_id,
                     'name': staff.full_name,
                     'status': staff.employment_status,
-                    'borrower_type': borrower_type,
+                    'borrower_type': actual_type,
                     'eligibility': {
                         'is_eligible': eligibility['is_eligible'],
                         'reasons': eligibility['reasons'],
@@ -1036,11 +1071,18 @@ class BorrowerSelfServiceViewSet(viewsets.ViewSet):
         if not b_type:
             return Response({'detail': "No Student or Staff borrower profile is linked to your user account."}, status=status.HTTP_404_NOT_FOUND)
 
-        eligibility = check_borrower_eligibility(
+        eligibility_raw = check_borrower_eligibility(
             borrower_type=b_type,
             student_id=student.id if student else None,
             staff_id=staff.id if staff else None
         )
+        eligibility = {
+            'is_eligible': eligibility_raw.get('is_eligible', False),
+            'reasons': eligibility_raw.get('reasons', []),
+            'active_loans_count': eligibility_raw.get('active_loans_count', 0),
+            'max_active_books': eligibility_raw.get('max_active_books', 0),
+            'borrowing_period_days': eligibility_raw.get('borrowing_period_days', 0),
+        }
         settings = get_library_settings()
 
         return Response({

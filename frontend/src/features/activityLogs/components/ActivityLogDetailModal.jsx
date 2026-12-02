@@ -67,7 +67,7 @@ export function ActivityLogDetailModal({ log, isOpen, onClose }) {
             <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
               Timestamp
             </div>
-            <div className="font-semibold text-foreground">{formatTimestamp(log.timestamp)}</div>
+            <div className="font-semibold text-foreground">{formatTimestamp(log.timestamp || log.created_at)}</div>
           </div>
 
           <div>

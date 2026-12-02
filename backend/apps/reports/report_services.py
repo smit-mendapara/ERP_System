@@ -600,7 +600,7 @@ def build_annual_review(*, user, academic_year_id: str | None = None) -> dict:
             'redacted_for_role': 'accountant',
             'academic_year': ay.name,
             'fee_collection_summary': fee_summary,
-            'rows': [{'metric': 'Fee Billed (paise)', 'value': fee_summary['billed_paise']}, {'metric': 'Fee Collected (paise)', 'value': fee_summary['collected_paise']}],
+            'rows': [{'metric': 'Fee Billed (₹)', 'value': f"₹{fee_summary['billed_paise'] / 100:,.2f}"}, {'metric': 'Fee Collected (₹)', 'value': f"₹{fee_summary['collected_paise'] / 100:,.2f}"}],
         }
 
     admissions_count = AdmissionApplication.objects.filter(academic_year=ay).count()
@@ -619,8 +619,8 @@ def build_annual_review(*, user, academic_year_id: str | None = None) -> dict:
     rows = [
         {'section': 'Admissions', 'metric': 'Applications', 'value': admissions_count},
         {'section': 'Attendance', 'metric': 'Average %', 'value': att_avg if att_avg is not None else 'N/A'},
-        {'section': 'Fees', 'metric': 'Collected (paise)', 'value': fee_summary['collected_paise']},
-        {'section': 'Fees', 'metric': 'Outstanding (paise)', 'value': fee_summary['outstanding_paise']},
+        {'section': 'Fees', 'metric': 'Collected (₹)', 'value': f"₹{fee_summary['collected_paise'] / 100:,.2f}"},
+        {'section': 'Fees', 'metric': 'Outstanding (₹)', 'value': f"₹{fee_summary['outstanding_paise'] / 100:,.2f}"},
         {'section': 'Exams', 'metric': 'Active Exams', 'value': exams_count},
         {'section': 'Exams', 'metric': 'Published Report Cards', 'value': cards_count},
         {'section': 'Library', 'metric': 'Loans Issued', 'value': loans_count},
