@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
+import showToast from '@/utils/toast'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
 
 export default function HolidayCategoryModal({
   isOpen,
@@ -19,7 +19,6 @@ export default function HolidayCategoryModal({
     description: '',
     is_active: true,
   })
-  const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     if (category) {
@@ -37,7 +36,6 @@ export default function HolidayCategoryModal({
         is_active: true,
       })
     }
-    setErrorMsg('')
   }, [category, isOpen])
 
   const mutation = useMutation({
@@ -50,14 +48,15 @@ export default function HolidayCategoryModal({
     onSuccess: () => {
       queryClient.invalidateQueries(['holiday-categories'])
       queryClient.invalidateQueries(['holidays'])
+      showToast.success(isEditing ? 'Holiday category updated.' : 'Holiday category created.')
       onClose()
     },
     onError: (err) => {
       const data = err.response?.data
       if (typeof data === 'object') {
-        setErrorMsg(Object.values(data).flat().join(' '))
+        showToast.error(Object.values(data).flat().join(' '))
       } else {
-        setErrorMsg(err.message || 'Failed to save holiday category.')
+        showToast.error(err.message || 'Failed to save holiday category.')
       }
     },
   })
@@ -65,7 +64,7 @@ export default function HolidayCategoryModal({
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!formData.name.trim()) {
-      setErrorMsg('Category name is required.')
+      showToast.error('Category name is required.')
       return
     }
 
@@ -90,12 +89,6 @@ export default function HolidayCategoryModal({
       maxWidth="max-w-md"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {errorMsg && (
-          <Alert variant="danger" onClose={() => setErrorMsg('')}>
-            {errorMsg}
-          </Alert>
-        )}
-
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
             Category Name *

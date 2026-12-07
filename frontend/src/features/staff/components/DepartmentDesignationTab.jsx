@@ -5,7 +5,7 @@ import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
 import Modal from '@/components/ui/AppModal'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function DepartmentDesignationTab() {
@@ -21,8 +21,6 @@ export default function DepartmentDesignationTab() {
   const [desigModalOpen, setDesigModalOpen] = useState(false)
   const [editingDesig, setEditingDesig] = useState(null)
   const [desigForm, setDesigForm] = useState({ name: '', code: '', department: '', description: '', is_active: true })
-
-  const [message, setMessage] = useState({ type: '', text: '' })
 
   const { data: departments = [], isLoading: deptsLoading } = useQuery({
     queryKey: ['staff-departments'],
@@ -42,13 +40,12 @@ export default function DepartmentDesignationTab() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['staff-departments'])
-      setMessage({ type: 'success', text: editingDept ? 'Department updated!' : 'Department created!' })
+      showToast.success(editingDept ? 'Department updated!' : 'Department created!')
       setDeptModalOpen(false)
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000)
     },
     onError: (err) => {
       const detail = err.response?.data
-      setMessage({ type: 'danger', text: typeof detail === 'object' ? JSON.stringify(detail) : err.message })
+      showToast.error(typeof detail === 'object' ? JSON.stringify(detail) : err.message)
     },
   })
 
@@ -66,13 +63,12 @@ export default function DepartmentDesignationTab() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['staff-designations'])
-      setMessage({ type: 'success', text: editingDesig ? 'Designation updated!' : 'Designation created!' })
+      showToast.success(editingDesig ? 'Designation updated!' : 'Designation created!')
       setDesigModalOpen(false)
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000)
     },
     onError: (err) => {
       const detail = err.response?.data
-      setMessage({ type: 'danger', text: typeof detail === 'object' ? JSON.stringify(detail) : err.message })
+      showToast.error(typeof detail === 'object' ? JSON.stringify(detail) : err.message)
     },
   })
 
@@ -116,8 +112,6 @@ export default function DepartmentDesignationTab() {
           )}
         </div>
       </div>
-
-      {message.text && <Alert variant={message.type}>{message.text}</Alert>}
 
       {/* Sub-tabs */}
       <div className="flex border-b border-border gap-4">

@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import leavesApi from '../api/leavesApi'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
 import Badge from '@/components/ui/AppBadge'
+import showToast from '@/utils/toast'
 
 export default function LeaveApprovalModal({
   isOpen,
@@ -15,7 +15,6 @@ export default function LeaveApprovalModal({
   const [remarks, setRemarks] = useState('')
   const [confirmConflicts, setConfirmConflicts] = useState(false)
   const [allowNegative, setAllowNegative] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   // Fetch attendance conflicts
   const { data: conflictsData, isLoading: isConflictsLoading } = useQuery({
@@ -29,7 +28,6 @@ export default function LeaveApprovalModal({
       setRemarks('')
       setConfirmConflicts(false)
       setAllowNegative(false)
-      setErrorMsg('')
     }
   }, [isOpen])
 
@@ -45,14 +43,15 @@ export default function LeaveApprovalModal({
       queryClient.invalidateQueries(['leave-balances'])
       queryClient.invalidateQueries(['leave-dashboard-metrics'])
       queryClient.invalidateQueries(['staff-attendance-sheet'])
+      showToast.success('Leave application approved.')
       onClose()
     },
     onError: (err) => {
       const data = err.response?.data
       if (typeof data === 'object') {
-        setErrorMsg(data.detail || Object.values(data).flat().join(' '))
+        showToast.error(data.detail || Object.values(data).flat().join(' '))
       } else {
-        setErrorMsg(err.message || 'Failed to approve application.')
+        showToast.error(err.message || 'Failed to approve application.')
       }
     },
   })
@@ -69,11 +68,6 @@ export default function LeaveApprovalModal({
       maxWidth="max-w-xl"
     >
       <div className="space-y-4">
-        {errorMsg && (
-          <Alert variant="danger" onClose={() => setErrorMsg('')}>
-            {errorMsg}
-          </Alert>
-        )}
 
         {/* Application Summary Card */}
         <div className="bg-muted/50 p-4 rounded-xl border border-border text-xs space-y-2">

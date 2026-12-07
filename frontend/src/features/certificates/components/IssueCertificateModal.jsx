@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
+import showToast from '@/utils/toast'
 import { api } from '../../../services/api'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -11,7 +12,6 @@ export default function IssueCertificateModal({ isOpen, onClose }) {
   const [selectedTypeCode, setSelectedTypeCode] = useState('')
   const [customInputs, setCustomInputs] = useState({})
   const [tcConfirmationOpen, setTcConfirmationOpen] = useState(false)
-  const [feedback, setFeedback] = useState({ error: '', success: '' })
 
   const { data: types = [] } = useQuery({
     queryKey: ['certificate-types'],
@@ -43,10 +43,11 @@ export default function IssueCertificateModal({ isOpen, onClose }) {
       queryClient.invalidateQueries(['certificates-register'])
       queryClient.invalidateQueries(['students'])
       setTcConfirmationOpen(false)
+      showToast.success('Certificate issued successfully.')
       onClose()
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || err.response?.data?.error || 'Failed to issue certificate.', success: '' })
+      showToast.error(err.response?.data?.detail || err.response?.data?.error || 'Failed to issue certificate.')
       setTcConfirmationOpen(false)
     },
   })
@@ -54,7 +55,7 @@ export default function IssueCertificateModal({ isOpen, onClose }) {
   const handleFormSubmit = (e) => {
     e.preventDefault()
     if (!selectedStudent) {
-      setFeedback({ error: 'Please select a student.', success: '' })
+      showToast.error('Please select a student.')
       return
     }
 
@@ -94,12 +95,6 @@ export default function IssueCertificateModal({ isOpen, onClose }) {
             </svg>
           </button>
         </div>
-
-        {feedback.error && (
-          <div className="p-3 mb-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl">
-            {feedback.error}
-          </div>
-        )}
 
         <form onSubmit={handleFormSubmit} className="space-y-4">
           {/* Certificate Type Selection */}

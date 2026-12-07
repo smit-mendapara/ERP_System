@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import libraryApi from '../api/libraryApi'
 import Button from '@/components/ui/AppButton'
+import showToast from '@/utils/toast'
 
 import LibraryDashboardTab from '../components/LibraryDashboardTab'
 import CatalogueTab from '../components/CatalogueTab'
@@ -235,8 +236,9 @@ export default function LibraryManagementPage() {
             try {
                 await libraryApi.archiveBook(book.id)
                 invalidateLibrary()
+                showToast.success('Book archived successfully.')
             } catch (err) {
-                alert(err.response?.data?.detail || 'Failed to archive book.')
+                showToast.error(err.response?.data?.detail || 'Failed to archive book.')
             }
         }
     }
@@ -251,8 +253,9 @@ export default function LibraryManagementPage() {
             try {
                 await libraryApi.archiveCopy(copy.id)
                 invalidateLibrary()
+                showToast.success('Physical copy archived successfully.')
             } catch (err) {
-                alert(err.response?.data?.detail || 'Failed to archive copy.')
+                showToast.error(err.response?.data?.detail || 'Failed to archive copy.')
             }
         }
     }
@@ -261,9 +264,9 @@ export default function LibraryManagementPage() {
         try {
             await libraryApi.issueBook(payload)
             invalidateLibrary()
-            alert('Book copy issued successfully!')
+            showToast.success('Book copy issued successfully!')
         } catch (err) {
-            alert(err.response?.data?.detail || 'Failed to issue book.')
+            showToast.error(err.response?.data?.detail || 'Failed to issue book.')
         }
     }
 
@@ -271,9 +274,9 @@ export default function LibraryManagementPage() {
         try {
             await libraryApi.returnBook(payload)
             invalidateLibrary()
-            alert('Book copy returned successfully!')
+            showToast.success('Book copy returned successfully!')
         } catch (err) {
-            alert(err.response?.data?.detail || 'Failed to return book.')
+            showToast.error(err.response?.data?.detail || 'Failed to return book.')
         }
     }
 
@@ -282,8 +285,9 @@ export default function LibraryManagementPage() {
             try {
                 await libraryApi.renewLoan({ loan_id: loan.id })
                 invalidateLibrary()
+                showToast.success('Loan renewed successfully.')
             } catch (err) {
-                alert(err.response?.data?.detail || 'Failed to renew loan.')
+                showToast.error(err.response?.data?.detail || 'Failed to renew loan.')
             }
         }
     }
@@ -293,8 +297,9 @@ export default function LibraryManagementPage() {
             try {
                 await libraryApi.cancelReservation(res.id)
                 invalidateLibrary()
+                showToast.success('Reservation cancelled successfully.')
             } catch (err) {
-                alert(err.response?.data?.detail || 'Failed to cancel reservation.')
+                showToast.error(err.response?.data?.detail || 'Failed to cancel reservation.')
             }
         }
     }

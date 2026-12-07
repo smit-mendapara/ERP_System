@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import leavesApi from '../api/leavesApi'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 export default function LeaveCancellationModal({
   isOpen,
@@ -14,7 +14,6 @@ export default function LeaveCancellationModal({
   const queryClient = useQueryClient()
   const [reason, setReason] = useState('')
   const [remarks, setRemarks] = useState('')
-  const [errorMsg, setErrorMsg] = useState('')
 
   // Request cancellation mutation (staff or admin)
   const requestMutation = useMutation({
@@ -24,11 +23,12 @@ export default function LeaveCancellationModal({
       queryClient.invalidateQueries(['leave-balances'])
       queryClient.invalidateQueries(['leave-dashboard-metrics'])
       queryClient.invalidateQueries(['staff-attendance-sheet'])
+      showToast.success('Cancellation request submitted.')
       onClose()
     },
     onError: (err) => {
       const data = err.response?.data
-      setErrorMsg(typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message)
+      showToast.error(typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message)
     },
   })
 
@@ -44,11 +44,12 @@ export default function LeaveCancellationModal({
       queryClient.invalidateQueries(['leave-balances'])
       queryClient.invalidateQueries(['leave-dashboard-metrics'])
       queryClient.invalidateQueries(['staff-attendance-sheet'])
+      showToast.success('Cancellation decision recorded.')
       onClose()
     },
     onError: (err) => {
       const data = err.response?.data
-      setErrorMsg(typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message)
+      showToast.error(typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message)
     },
   })
 
@@ -62,11 +63,6 @@ export default function LeaveCancellationModal({
       maxWidth="max-w-md"
     >
       <div className="space-y-4">
-        {errorMsg && (
-          <Alert variant="danger" onClose={() => setErrorMsg('')}>
-            {errorMsg}
-          </Alert>
-        )}
 
         <div className="bg-muted/50 p-3 rounded-lg border border-border text-xs space-y-1">
           <div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { promotionsApi } from '../api/promotionsApi'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function RollNumberReshuffleModal({
@@ -14,14 +15,12 @@ export default function RollNumberReshuffleModal({
   const [previewData, setPreviewData] = useState(null)
   const [isLoadingPreview, setIsLoadingPreview] = useState(false)
   const [isApplying, setIsApplying] = useState(false)
-  const [error, setError] = useState(null)
 
   if (!isOpen || !academicClass) return null
 
   const handleFetchPreview = async (secId) => {
     setSelectedSectionId(secId)
     setPreviewData(null)
-    setError(null)
 
     if (!secId) return
 
@@ -35,7 +34,7 @@ export default function RollNumberReshuffleModal({
       setPreviewData(data)
     } catch (err) {
       const msg = err.response?.data?.detail || err.message
-      setError(msg)
+      showToast.error(msg)
     } finally {
       setIsLoadingPreview(false)
     }
@@ -44,18 +43,18 @@ export default function RollNumberReshuffleModal({
   const handleConfirmReshuffle = async () => {
     if (!selectedSectionId) return
     setIsApplying(true)
-    setError(null)
     try {
       const result = await promotionsApi.confirmRollNumberReshuffle({
         academic_class_id: academicClass.id,
         section_id: selectedSectionId,
         academic_year_id: destinationYearId,
       })
+      showToast.success('Roll numbers reshuffled successfully.')
       onSuccess(result)
       onClose()
     } catch (err) {
       const msg = err.response?.data?.detail || err.message
-      setError(msg)
+      showToast.error(msg)
     } finally {
       setIsApplying(false)
     }
@@ -82,11 +81,6 @@ export default function RollNumberReshuffleModal({
         </div>
 
         <div className="p-6 overflow-y-auto space-y-4 flex-1">
-          {error && (
-            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
-              {error}
-            </div>
-          )}
 
           <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl text-xs text-primary space-y-1">
             <span className="font-semibold">Reshuffle Rules:</span>

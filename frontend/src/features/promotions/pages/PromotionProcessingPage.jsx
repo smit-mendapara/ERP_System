@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { promotionsApi } from '../api/promotionsApi'
 import PromotionPreviewModal from '../components/PromotionPreviewModal'
 import ChangeDecisionModal from '../components/ChangeDecisionModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function PromotionProcessingPage() {
@@ -34,8 +35,6 @@ export default function PromotionProcessingPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isSavingDrafts, setIsSavingDrafts] = useState(false)
   const [isConfirming, setIsConfirming] = useState(false)
-  const [error, setError] = useState(null)
-  const [successMsg, setSuccessMsg] = useState(null)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
   // Selection for bulk actions
@@ -57,7 +56,6 @@ export default function PromotionProcessingPage() {
 
   const loadTransitionsAndMetadata = async () => {
     setIsLoading(true)
-    setError(null)
     try {
       const transList = await promotionsApi.getTransitions()
       setAllTransitions(transList)
@@ -125,7 +123,7 @@ export default function PromotionProcessingPage() {
       }
     } catch (err) {
       console.error(err)
-      setError('Failed to load promotion transition details.')
+      showToast.error('Failed to load promotion transition details.')
     } finally {
       setIsLoading(false)
     }
@@ -195,7 +193,6 @@ export default function PromotionProcessingPage() {
   const loadDecisions = async (activeId = transitionId || transition?.id) => {
     if (!activeId) return
     setIsLoading(true)
-    setError(null)
     try {
       const params = {
         all: 'true',
@@ -213,7 +210,7 @@ export default function PromotionProcessingPage() {
       setCurrentPage(1)
     } catch (err) {
       console.error(err)
-      setError('Failed to load student promotion decisions.')
+      showToast.error('Failed to load student promotion decisions.')
     } finally {
       setIsLoading(false)
     }
@@ -353,8 +350,6 @@ export default function PromotionProcessingPage() {
     const activeId = transitionId || transition?.id
     if (!activeId) return
     setIsSavingDrafts(true)
-    setError(null)
-    setSuccessMsg(null)
     try {
       const payload = decisions
         .filter((d) => !d.is_finalized)
@@ -370,7 +365,7 @@ export default function PromotionProcessingPage() {
         }))
 
       if (payload.length === 0) {
-        setSuccessMsg('No unfinalized draft changes to save.')
+        showToast.info('No unfinalized draft changes to save.')
         return
       }
 
@@ -382,11 +377,11 @@ export default function PromotionProcessingPage() {
 
       await promotionsApi.saveDecisions(activeId, payload, meta)
       setHasUnsavedChanges(false)
-      setSuccessMsg(`Successfully saved ${payload.length} student placement drafts!`)
+      showToast.success(`Successfully saved ${payload.length} student placement drafts!`)
       await loadDecisions(activeId)
     } catch (err) {
       const msg = err.response?.data?.detail || err.response?.data?.decisions || err.message
-      setError(typeof msg === 'object' ? JSON.stringify(msg) : msg)
+      showToast.error(typeof msg === 'object' ? JSON.stringify(msg) : msg)
     } finally {
       setIsSavingDrafts(false)
     }
@@ -396,7 +391,6 @@ export default function PromotionProcessingPage() {
   const handlePreviewConfirmation = async () => {
     const activeId = transitionId || transition?.id
     if (!activeId) return
-    setError(null)
     try {
       if (hasUnsavedChanges) {
         await handleSaveDrafts()
@@ -411,7 +405,7 @@ export default function PromotionProcessingPage() {
       setPreviewSummary(summary)
       setIsPreviewOpen(true)
     } catch (err) {
-      setError(err.response?.data?.detail || err.message)
+      showToast.error(err.response?.data?.detail || err.message)
     }
   }
 
@@ -420,19 +414,18 @@ export default function PromotionProcessingPage() {
     const activeId = transitionId || transition?.id
     if (!activeId) return
     setIsConfirming(true)
-    setError(null)
     try {
       if (selectedClassId) {
         await promotionsApi.confirmClassPromotion(activeId, selectedClassId)
-        setSuccessMsg('Class promotion successfully confirmed and enacted into enrolments!')
+        showToast.success('Class promotion successfully confirmed and enacted into enrolments!')
       } else {
         await promotionsApi.confirmWholeSchoolPromotion(activeId)
-        setSuccessMsg('Whole-school promotion successfully confirmed and enacted into enrolments!')
+        showToast.success('Whole-school promotion successfully confirmed and enacted into enrolments!')
       }
       setIsPreviewOpen(false)
       await loadDecisions(activeId)
     } catch (err) {
-      setError(err.response?.data?.detail || err.message)
+      showToast.error(err.response?.data?.detail || err.message)
     } finally {
       setIsConfirming(false)
     }
@@ -474,7 +467,7 @@ export default function PromotionProcessingPage() {
       })
     )
     setHasUnsavedChanges(true)
-    setSuccessMsg(`Applied bulk placement to ${selectedIds.size} student(s). Remember to click "Save Drafts"!`)
+    showToast.info(`Applied bulk placement to ${selectedIds.size} student(s). Remember to click "Save Drafts"!`)
   }
 
   const handleToggleSelect = (id) => {
@@ -577,24 +570,6 @@ export default function PromotionProcessingPage() {
           </button>
         </div>
       </div>
-
-      {/* Alerts */}
-      {error && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive flex items-center justify-between">
-          <span>{error}</span>
-          <button onClick={() => setError(null)} className="font-semibold text-destructive hover:text-destructive">
-            Dismiss
-          </button>
-        </div>
-      )}
-      {successMsg && (
-        <div className="p-4 bg-primary/10 border border-primary/30 rounded-xl text-xs text-primary flex items-center justify-between">
-          <span>{successMsg}</span>
-          <button onClick={() => setSuccessMsg(null)} className="font-semibold text-emerald-500 hover:text-primary">
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Filter and Mode Bar */}
       <div className="bg-background rounded-2xl border border-border shadow-2xs p-4 space-y-3">
@@ -1152,7 +1127,7 @@ export default function PromotionProcessingPage() {
         destinationYearId={transition?.destination_academic_year}
         onSuccess={async (decisionId, payload) => {
           await promotionsApi.changeFinalizedDecision(decisionId, payload)
-          setSuccessMsg('Successfully altered finalized placement decision and recorded in audit history!')
+          showToast.success('Successfully altered finalized placement decision and recorded in audit history!')
           const activeId = transitionId || transition?.id
           await loadDecisions(activeId)
         }}

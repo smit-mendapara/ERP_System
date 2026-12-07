@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { alumniApi } from '../api/alumniApi'
+import showToast from '@/utils/toast'
 import Badge from '@/components/ui/AppBadge'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function AlumniDetailModal({ alumniId, isOpen, onClose, onUpdated, batches = [], isPrincipal = false }) {
   const [formData, setFormData] = useState({})
   const [isSaving, setIsSaving] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
 
   const { data: profile, isLoading, refetch } = useQuery({
     queryKey: ['alumni-detail', alumniId],
@@ -38,8 +37,6 @@ export default function AlumniDetailModal({ alumniId, isOpen, onClose, onUpdated
         hide_from_directory: profile.hide_from_directory || false,
         do_not_contact: profile.do_not_contact || false,
       })
-      setErrorMsg('')
-      setSuccessMsg('')
     }
   }, [profile])
 
@@ -55,16 +52,14 @@ export default function AlumniDetailModal({ alumniId, isOpen, onClose, onUpdated
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setErrorMsg('')
-    setSuccessMsg('')
     try {
       setIsSaving(true)
       await alumniApi.updateAlumniProfile(alumniId, formData)
-      setSuccessMsg('Alumni profile updated successfully.')
+      showToast.success('Alumni profile updated successfully.')
       refetch()
       if (onUpdated) onUpdated()
     } catch (err) {
-      setErrorMsg(err.response?.data?.detail || err.message || 'Failed to update profile.')
+      showToast.error(err.response?.data?.detail || err.message || 'Failed to update profile.')
     } finally {
       setIsSaving(false)
     }
@@ -115,17 +110,6 @@ export default function AlumniDetailModal({ alumniId, isOpen, onClose, onUpdated
             <div className="p-12 text-center text-muted-foreground">Loading profile details...</div>
           ) : (
             <>
-              {errorMsg && (
-                <div className="p-3 bg-destructive/10 border border-destructive/30 text-destructive text-sm rounded-xl">
-                  {errorMsg}
-                </div>
-              )}
-              {successMsg && (
-                <div className="p-3 bg-primary/10 border border-primary/30 text-primary text-sm rounded-xl">
-                  {successMsg}
-                </div>
-              )}
-
               {/* Read-Only Institutional Record */}
               <div className="bg-muted/50 p-4 rounded-xl border border-border/80">
                 <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">

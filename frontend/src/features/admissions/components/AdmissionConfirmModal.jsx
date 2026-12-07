@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import Modal from '@/components/ui/AppModal'
+import showToast from '@/utils/toast'
 import { admissionsApi } from '../api/admissionsApi'
 import { academicsApi } from '../../academics/api/academicsApi'
 import { guardiansApi } from '../../guardians/api/guardiansApi'
@@ -30,7 +31,6 @@ export function AdmissionConfirmModal({
   const [capacityOverrideReason, setCapacityOverrideReason] = useState('')
 
   const [confirming, setConfirming] = useState(false)
-  const [error, setError] = useState(null)
   const [confirmationSuccess, setConfirmationSuccess] = useState(null)
   const [copiedLink, setCopiedLink] = useState(false)
 
@@ -39,7 +39,6 @@ export function AdmissionConfirmModal({
     if (!application || !isOpen) return
 
     setConfirmationSuccess(null)
-    setError(null)
     setSectionId('')
     setFamilyWorkflow('NEW')
     setFamilyLabel(`${application.last_name || 'Student'} Household`)
@@ -100,20 +99,19 @@ export function AdmissionConfirmModal({
 
   const handleConfirmAdmission = async (e) => {
     e.preventDefault()
-    setError(null)
 
     if (!sectionId) {
-      setError('Please select an active section cohort for enrolment.')
+      showToast.error('Please select an active section cohort for enrolment.')
       return
     }
 
     if (familyWorkflow === 'EXISTING' && !selectedFamily) {
-      setError('Please search and select an existing family for sibling admission.')
+      showToast.error('Please search and select an existing family for sibling admission.')
       return
     }
 
     if (capacityStatus?.is_full && (!capacityOverride || !capacityOverrideReason.trim())) {
-      setError('Class is at full capacity. Please provide a mandatory capacity override reason to proceed.')
+      showToast.error('Class is at full capacity. Please provide a mandatory capacity override reason to proceed.')
       return
     }
 
@@ -130,6 +128,7 @@ export function AdmissionConfirmModal({
 
       const res = await admissionsApi.confirmAdmission(application.id, payload)
       setConfirmationSuccess(res)
+      showToast.success('Admission confirmed and student enrolled!')
       if (onConfirmed) onConfirmed(res)
     } catch (err) {
       console.error('Admission confirmation failed:', err)
@@ -138,9 +137,9 @@ export function AdmissionConfirmModal({
         const msg = Object.entries(data)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
           .join('\n')
-        setError(msg)
+        showToast.error(msg)
       } else {
-        setError('Confirmation failed. Please review the inputs and retry.')
+        showToast.error('Confirmation failed. Please review the inputs and retry.')
       }
     } finally {
       setConfirming(false)
@@ -152,6 +151,7 @@ export function AdmissionConfirmModal({
     const fullUrl = `${window.location.origin}/student-invite/${confirmationSuccess.invitation_token}`
     navigator.clipboard.writeText(fullUrl)
     setCopiedLink(true)
+    showToast.success('Invitation link copied to clipboard.')
     setTimeout(() => setCopiedLink(false), 3000)
   }
 
@@ -218,12 +218,6 @@ export function AdmissionConfirmModal({
       maxWidth="max-w-2xl"
     >
       <form onSubmit={handleConfirmAdmission} className="space-y-5">
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg whitespace-pre-line">
-            {error}
-          </div>
-        )}
-
         {/* Section 1: Target Placement Summary & Section Selection */}
         <div className="bg-muted/50 p-4 rounded-xl border border-border space-y-3">
           <div className="flex flex-wrap items-center justify-between text-xs">

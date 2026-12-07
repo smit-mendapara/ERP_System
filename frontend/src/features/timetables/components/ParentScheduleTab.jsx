@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react'
 import { timetablesApi } from '../api/timetablesApi'
 import TimetableGrid from './TimetableGrid'
+import showToast from '@/utils/toast'
 
 export default function ParentScheduleTab() {
   const [children, setChildren] = useState([])
   const [selectedStudentId, setSelectedStudentId] = useState('')
   const [scheduleData, setScheduleData] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState(null)
 
   useEffect(() => {
     loadChildren()
@@ -23,7 +23,7 @@ export default function ParentScheduleTab() {
         setSelectedStudentId(list[0].student_id)
       }
     } catch (err) {
-      setErrorMessage(err.response?.data?.error || 'Failed to load children.')
+      showToast.error(err.response?.data?.error || 'Failed to load children.')
     } finally {
       setLoading(false)
     }
@@ -36,12 +36,11 @@ export default function ParentScheduleTab() {
 
   const loadChildSchedule = async (studentId) => {
     setLoading(true)
-    setErrorMessage(null)
     try {
       const res = await timetablesApi.getChildSchedule(studentId)
       setScheduleData(res.data || res)
     } catch (err) {
-      setErrorMessage(err.response?.data?.error || 'Failed to load child timetable.')
+      showToast.error(err.response?.data?.error || 'Failed to load child timetable.')
     } finally {
       setLoading(false)
     }
@@ -86,12 +85,6 @@ export default function ParentScheduleTab() {
           Print Schedule
         </button>
       </div>
-
-      {errorMessage && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-red-800">
-          {errorMessage}
-        </div>
-      )}
 
       {loading ? (
         <div className="p-16 text-center text-muted-foreground bg-background rounded-xl border border-border">

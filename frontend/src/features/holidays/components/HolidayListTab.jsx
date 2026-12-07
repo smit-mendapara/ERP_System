@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -23,7 +23,6 @@ export default function HolidayListTab({
 
   const [confirmDeleteHoliday, setConfirmDeleteHoliday] = useState(null)
   const [toggleWarning, setToggleWarning] = useState(null)
-  const [alertMessage, setAlertMessage] = useState({ type: '', text: '' })
 
   // Toggle active mutation
   const toggleMutation = useMutation({
@@ -32,16 +31,12 @@ export default function HolidayListTab({
       queryClient.invalidateQueries(['holidays'])
       queryClient.invalidateQueries(['holiday-calendar'])
       setToggleWarning(null)
-      setAlertMessage({
-        type: 'success',
-        text: `Holiday "${updated.name}" is now ${updated.is_active ? 'Active' : 'Inactive'}.`,
-      })
-      setTimeout(() => setAlertMessage({ type: '', text: '' }), 4000)
+      showToast.success(`Holiday "${updated.name}" is now ${updated.is_active ? 'Active' : 'Inactive'}.`)
     },
     onError: (err) => {
       const data = err.response?.data
       const msg = typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message
-      setAlertMessage({ type: 'danger', text: msg || 'Failed to toggle holiday status.' })
+      showToast.error(msg || 'Failed to toggle holiday status.')
     },
   })
 
@@ -52,13 +47,12 @@ export default function HolidayListTab({
       queryClient.invalidateQueries(['holidays'])
       queryClient.invalidateQueries(['holiday-calendar'])
       setConfirmDeleteHoliday(null)
-      setAlertMessage({ type: 'success', text: 'Holiday deleted successfully.' })
-      setTimeout(() => setAlertMessage({ type: '', text: '' }), 4000)
+      showToast.success('Holiday deleted successfully.')
     },
     onError: (err) => {
       const data = err.response?.data
       const msg = typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message
-      setAlertMessage({ type: 'danger', text: msg || 'Failed to delete holiday.' })
+      showToast.error(msg || 'Failed to delete holiday.')
       setConfirmDeleteHoliday(null)
     },
   })
@@ -88,12 +82,6 @@ export default function HolidayListTab({
 
   return (
     <div className="space-y-6">
-      {alertMessage.text && (
-        <Alert variant={alertMessage.type} onClose={() => setAlertMessage({ type: '', text: '' })}>
-          {alertMessage.text}
-        </Alert>
-      )}
-
       {/* Filter and Action Bar */}
       <div className="bg-background p-5 rounded-xl border border-border shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

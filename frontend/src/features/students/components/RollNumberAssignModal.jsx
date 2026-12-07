@@ -4,7 +4,7 @@ import studentsApi from '../api/studentsApi'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 export function RollNumberAssignModal({
   isOpen,
@@ -17,7 +17,6 @@ export function RollNumberAssignModal({
   sectionName,
 }) {
   const queryClient = useQueryClient()
-  const [feedback, setFeedback] = useState(null)
 
   // Fetch Roll Number Status
   const {
@@ -47,16 +46,10 @@ export function RollNumberAssignModal({
     onSuccess: (result) => {
       refetch()
       queryClient.invalidateQueries({ queryKey: ['students'] })
-      setFeedback({
-        type: 'success',
-        message: `Successfully assigned roll numbers to ${result.assigned_count} student(s).`,
-      })
+      showToast.success(`Successfully assigned roll numbers to ${result.assigned_count} student(s).`)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to assign roll numbers.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to assign roll numbers.')
     },
   })
 
@@ -87,12 +80,6 @@ export function RollNumberAssignModal({
             <span className="font-bold text-primary">Section {sectionName || '—'}</span>
           </div>
         </div>
-
-        {feedback && (
-          <Alert variant={feedback.type} onClose={() => setFeedback(null)}>
-            {feedback.message}
-          </Alert>
-        )}
 
         {isLoading ? (
           <div className="py-8 text-center text-sm text-muted-foreground">

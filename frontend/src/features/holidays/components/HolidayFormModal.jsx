@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
+import showToast from '@/utils/toast'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function HolidayFormModal({
@@ -30,7 +30,6 @@ export default function HolidayFormModal({
 
   const [conflictWarning, setConflictWarning] = useState(null)
   const [confirmConflict, setConfirmConflict] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     if (holiday) {
@@ -60,7 +59,6 @@ export default function HolidayFormModal({
     }
     setConflictWarning(null)
     setConfirmConflict(false)
-    setErrorMsg('')
   }, [holiday, isOpen, defaultYearId, academicYears, categories])
 
   const mutation = useMutation({
@@ -73,25 +71,25 @@ export default function HolidayFormModal({
     onSuccess: () => {
       queryClient.invalidateQueries(['holidays'])
       queryClient.invalidateQueries(['holiday-calendar'])
+      showToast.success(isEditing ? 'Holiday updated successfully.' : 'Holiday created successfully.')
       onClose()
     },
     onError: (err) => {
       const errData = err.response?.data
       if (errData?.attendance_conflict) {
         setConflictWarning(errData.conflict_info)
-        setErrorMsg(errData.detail || 'Attendance records exist on these dates.')
+        showToast.warning(errData.detail || 'Attendance records exist on these dates.')
       } else if (typeof errData === 'object') {
         const messages = Object.values(errData).flat()
-        setErrorMsg(messages.join(' '))
+        showToast.error(messages.join(' '))
       } else {
-        setErrorMsg(err.message || 'Failed to save holiday.')
+        showToast.error(err.message || 'Failed to save holiday.')
       }
     },
   })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setErrorMsg('')
 
     const payload = {
       name: formData.name.trim(),
@@ -114,12 +112,6 @@ export default function HolidayFormModal({
       title={isEditing ? 'Edit Holiday' : 'Add New Holiday'}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {errorMsg && (
-          <Alert variant="danger" onClose={() => setErrorMsg('')}>
-            {errorMsg}
-          </Alert>
-        )}
-
         {/* Attendance Conflict Notice */}
         {conflictWarning && (
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-3">

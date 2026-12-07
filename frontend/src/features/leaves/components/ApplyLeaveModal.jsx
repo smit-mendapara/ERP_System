@@ -3,8 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import leavesApi from '../api/leavesApi'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
 import Badge from '@/components/ui/AppBadge'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function ApplyLeaveModal({
@@ -33,7 +33,6 @@ export default function ApplyLeaveModal({
   const [selectedFile, setSelectedFile] = useState(null)
   const [calculation, setCalculation] = useState(null)
   const [isCalculating, setIsCalculating] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   // Current selected leave type
   const selectedLeaveType = useMemo(() => {
@@ -64,7 +63,6 @@ export default function ApplyLeaveModal({
       })
       setSelectedFile(null)
       setCalculation(null)
-      setErrorMsg('')
     }
   }, [isOpen, defaultAcademicYearId, academicYears, leaveTypes, todayStr])
 
@@ -110,39 +108,39 @@ export default function ApplyLeaveModal({
       queryClient.invalidateQueries(['leave-applications'])
       queryClient.invalidateQueries(['leave-balances'])
       queryClient.invalidateQueries(['leave-dashboard-metrics'])
+      showToast.success('Leave application submitted successfully.')
       onClose()
     },
     onError: (err) => {
       const data = err.response?.data
       if (typeof data === 'object') {
-        setErrorMsg(Object.values(data).flat().join(' '))
+        showToast.error(Object.values(data).flat().join(' '))
       } else {
-        setErrorMsg(err.message || 'Failed to submit leave application.')
+        showToast.error(err.message || 'Failed to submit leave application.')
       }
     },
   })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setErrorMsg('')
 
     if (formData.end_date < formData.start_date) {
-      setErrorMsg('End date cannot be earlier than start date.')
+      showToast.error('End date cannot be earlier than start date.')
       return
     }
 
     if (isPastDate && !formData.past_date_explanation.trim()) {
-      setErrorMsg('An explanation is mandatory for leave applications covering past dates.')
+      showToast.error('An explanation is mandatory for leave applications covering past dates.')
       return
     }
 
     if (selectedLeaveType?.is_document_required && !selectedFile) {
-      setErrorMsg(`A supporting document is mandatory for ${selectedLeaveType.name}.`)
+      showToast.error(`A supporting document is mandatory for ${selectedLeaveType.name}.`)
       return
     }
 
     if (calculation && calculation.chargeable_days <= 0) {
-      setErrorMsg('The selected date range contains no working days (all dates are holidays or weekends).')
+      showToast.error('The selected date range contains no working days (all dates are holidays or weekends).')
       return
     }
 
@@ -153,7 +151,7 @@ export default function ApplyLeaveModal({
       calculation &&
       Number(calculation.chargeable_days) > Number(currentBalance.remaining_balance)
     ) {
-      setErrorMsg(
+      showToast.error(
         `Insufficient leave balance. You have ${currentBalance.remaining_balance} day(s) remaining for ${selectedLeaveType.name}, but requested ${calculation.chargeable_days} day(s).`
       )
       return
@@ -192,11 +190,6 @@ export default function ApplyLeaveModal({
       maxWidth="max-w-2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {errorMsg && (
-          <Alert variant="danger" onClose={() => setErrorMsg('')}>
-            {errorMsg}
-          </Alert>
-        )}
 
         {/* Leave Type and Academic Year */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

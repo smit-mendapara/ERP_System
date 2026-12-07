@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useChild } from '../../auth/context/ChildContext'
 import feesApi from '../api/feesApi'
+import showToast from '@/utils/toast'
 import { formatPaise } from '../utils/money'
 import Badge from '@/components/ui/AppBadge'
 import Button from '@/components/ui/AppButton'
@@ -13,7 +14,6 @@ export default function MyFeesPage() {
   const { portalChildren, selectedChildId, setSelectedChildId } = useChild()
   const [selectedInvoice, setSelectedInvoice] = useState(null)
   const [gatewayOrder, setGatewayOrder] = useState(null)
-  const [feedback, setFeedback] = useState('')
 
   const { data: invoices = [], isLoading } = useQuery({
     queryKey: ['portal-fees', selectedChildId],
@@ -30,9 +30,8 @@ export default function MyFeesPage() {
     mutationFn: (invoiceId) => feesApi.payOnline(invoiceId),
     onSuccess: (res) => {
       setGatewayOrder(res)
-      setFeedback('')
     },
-    onError: (err) => setFeedback(err.response?.data?.detail || 'Failed to initiate payment.'),
+    onError: (err) => showToast.error(err.response?.data?.detail || 'Failed to initiate payment.'),
   })
 
   const simulateOutcomeMutation = useMutation({
@@ -43,12 +42,13 @@ export default function MyFeesPage() {
       queryClient.invalidateQueries({ queryKey: ['portal-fee-detail'] })
       setGatewayOrder(null)
       setSelectedInvoice(null)
-      setFeedback(
-        res.status === 'SUCCESS'
-          ? `Payment successful! Receipt ${res.receipt_number} issued.`
-          : 'Simulated payment failed. Invoice remains payable.'
-      )
+      if (res.status === 'SUCCESS') {
+        showToast.success(`Payment successful! Receipt ${res.receipt_number} issued.`)
+      } else {
+        showToast.error('Simulated payment failed. Invoice remains payable.')
+      }
     },
+    onError: (err) => showToast.error(err.response?.data?.detail || 'Payment callback failed.'),
   })
 
   return (
@@ -73,12 +73,6 @@ export default function MyFeesPage() {
           </AppSelect>
         )}
       </div>
-
-      {feedback && (
-        <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl text-xs font-semibold text-primary">
-          {feedback}
-        </div>
-      )}
 
       {isLoading ? (
         <div className="p-12 text-center text-xs text-muted-foreground bg-background rounded-2xl border border-border">

@@ -4,13 +4,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 function StaffEditForm({ staff, id }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [errorMessage, setErrorMessage] = useState('')
 
   const [form, setForm] = useState({
     full_name: staff.full_name || '',
@@ -52,7 +51,7 @@ function StaffEditForm({ staff, id }) {
     const file = e.target.files[0]
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        setErrorMessage('Profile photo must be smaller than 2MB.')
+        showToast.error('Profile photo must be smaller than 2MB.')
         return
       }
       setPhotoFile(file)
@@ -66,6 +65,7 @@ function StaffEditForm({ staff, id }) {
       queryClient.invalidateQueries(['staff-detail', id])
       queryClient.invalidateQueries(['staff-list'])
       queryClient.invalidateQueries(['library-librarians'])
+      showToast.success('Staff profile updated successfully.')
       navigate(`/staff/${id}`)
     },
     onError: (err) => {
@@ -74,16 +74,15 @@ function StaffEditForm({ staff, id }) {
         const errors = Object.entries(detail)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
           .join(' | ')
-        setErrorMessage(errors)
+        showToast.error(errors)
       } else {
-        setErrorMessage(err.message || 'Failed to update staff member.')
+        showToast.error(err.message || 'Failed to update staff member.')
       }
     },
   })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setErrorMessage('')
 
     const formData = new FormData()
     Object.entries(form).forEach(([k, v]) => {
@@ -122,8 +121,6 @@ function StaffEditForm({ staff, id }) {
           </div>
         </div>
       </div>
-
-      {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="bg-background p-6 rounded-xl border border-border shadow-xs space-y-4">

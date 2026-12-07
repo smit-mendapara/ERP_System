@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { timetablesApi } from '../api/timetablesApi'
+import showToast from '@/utils/toast'
 
 export default function RoomsModal({ isOpen, onClose }) {
   const [rooms, setRooms] = useState([])
@@ -10,8 +11,6 @@ export default function RoomsModal({ isOpen, onClose }) {
     capacity: '',
     description: '',
   })
-  const [statusMessage, setStatusMessage] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
 
   useEffect(() => {
     if (isOpen) {
@@ -35,7 +34,6 @@ export default function RoomsModal({ isOpen, onClose }) {
   const resetForm = () => {
     setEditingRoom(null)
     setFormData({ name: '', capacity: '', description: '' })
-    setErrorMessage(null)
   }
 
   const handleEdit = (r) => {
@@ -49,8 +47,6 @@ export default function RoomsModal({ isOpen, onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setErrorMessage(null)
-    setStatusMessage(null)
 
     const payload = {
       name: formData.name.trim(),
@@ -61,25 +57,26 @@ export default function RoomsModal({ isOpen, onClose }) {
     try {
       if (editingRoom) {
         await timetablesApi.updateRoom(editingRoom.id, payload)
-        setStatusMessage('Room updated.')
+        showToast.success('Room updated.')
       } else {
         await timetablesApi.createRoom(payload)
-        setStatusMessage('Room added.')
+        showToast.success('Room added.')
       }
       resetForm()
       await loadRooms()
     } catch (err) {
       const errObj = err.response?.data
-      setErrorMessage(typeof errObj === 'object' ? JSON.stringify(errObj) : 'Failed to save room.')
+      showToast.error(typeof errObj === 'object' ? JSON.stringify(errObj) : 'Failed to save room.')
     }
   }
 
   const handleToggleActive = async (room) => {
     try {
       await timetablesApi.updateRoom(room.id, { is_active: !room.is_active })
+      showToast.success(`Room ${room.is_active ? 'deactivated' : 'activated'}.`)
       await loadRooms()
     } catch (err) {
-      setErrorMessage('Failed to update room status.')
+      showToast.error('Failed to update room status.')
     }
   }
 
@@ -106,17 +103,6 @@ export default function RoomsModal({ isOpen, onClose }) {
 
         {/* Content */}
         <div className="p-6 space-y-5 overflow-y-auto grow">
-          {statusMessage && (
-            <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl text-xs font-semibold text-primary">
-              {statusMessage}
-            </div>
-          )}
-          {errorMessage && (
-            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-red-800">
-              {errorMessage}
-            </div>
-          )}
-
           {/* Form */}
           <form onSubmit={handleSubmit} className="bg-muted/50 p-4 rounded-xl border border-border space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

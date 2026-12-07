@@ -3,6 +3,7 @@ import { timetablesApi } from '../api/timetablesApi'
 import TimetableGrid from './TimetableGrid'
 import EditSlotModal from './EditSlotModal'
 import CopyTimetableModal from './CopyTimetableModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function TimetableBuilderTab() {
@@ -20,8 +21,6 @@ export default function TimetableBuilderTab() {
   const [scheduleData, setScheduleData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [statusMessage, setStatusMessage] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
 
   // Local entries cache for editing
   const [pendingEntries, setPendingEntries] = useState([])
@@ -125,8 +124,6 @@ export default function TimetableBuilderTab() {
 
   const loadSectionSchedule = async (sectionId, structureId = null) => {
     setLoading(true)
-    setErrorMessage(null)
-    setStatusMessage(null)
     try {
       const res = await timetablesApi.getSectionSchedule(sectionId, structureId)
       const data = res.data || res
@@ -147,7 +144,7 @@ export default function TimetableBuilderTab() {
       }
     } catch (err) {
       const msg = err.response?.data?.error || 'Failed to load timetable for selected section.'
-      setErrorMessage(typeof msg === 'object' ? JSON.stringify(msg) : msg)
+      showToast.error(typeof msg === 'object' ? JSON.stringify(msg) : msg)
       setScheduleData(null)
     } finally {
       setLoading(false)
@@ -216,8 +213,6 @@ export default function TimetableBuilderTab() {
   const handleSaveTimetable = async () => {
     if (!selectedSectionId) return
     setSaving(true)
-    setErrorMessage(null)
-    setStatusMessage(null)
 
     const entriesPayload = pendingEntries.map((e) => ({
       day_of_week: e.day_of_week,
@@ -234,16 +229,16 @@ export default function TimetableBuilderTab() {
         period_structure_id: selectedStructureId || null,
         entries: entriesPayload,
       })
-      setStatusMessage(res.data?.message || 'Timetable saved successfully.')
+      showToast.success(res.data?.message || 'Timetable saved successfully.')
       setHasUnsavedChanges(false)
       await loadSectionSchedule(selectedSectionId, selectedStructureId || null)
     } catch (err) {
       const errObj = err.response?.data?.error
       if (typeof errObj === 'object') {
         const errorList = Object.entries(errObj).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
-        setErrorMessage(errorList.join(' | '))
+        showToast.error(errorList.join(' | '))
       } else {
-        setErrorMessage(errObj || 'Failed to save timetable changes.')
+        showToast.error(errObj || 'Failed to save timetable changes.')
       }
     } finally {
       setSaving(false)
@@ -406,20 +401,6 @@ export default function TimetableBuilderTab() {
           </div>
         )}
       </div>
-
-      {/* Alert Messages */}
-      {statusMessage && (
-        <div className="p-4 bg-primary/10 border border-primary/30 rounded-xl text-xs font-semibold text-primary flex items-center justify-between">
-          <span>{statusMessage}</span>
-          <button onClick={() => setStatusMessage(null)} className="text-primary hover:text-emerald-900 font-bold ml-2 cursor-pointer">✕</button>
-        </div>
-      )}
-      {errorMessage && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-red-800 flex items-center justify-between">
-          <span>{errorMessage}</span>
-          <button onClick={() => setErrorMessage(null)} className="text-destructive hover:text-red-900 font-bold ml-2 cursor-pointer">✕</button>
-        </div>
-      )}
 
       {/* Grid Content */}
       {loading ? (

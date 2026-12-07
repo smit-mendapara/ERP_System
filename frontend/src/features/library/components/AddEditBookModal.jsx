@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { libraryApi } from '../api/libraryApi'
 import AppSelect from '@/components/ui/AppSelect'
+import showToast from '@/utils/toast'
 
 export default function AddEditBookModal({
   isOpen,
@@ -28,7 +29,6 @@ export default function AddEditBookModal({
   })
   const [coverFile, setCoverFile] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
 
   // Custom Author addition state
   const [localAuthors, setLocalAuthors] = useState(authors)
@@ -120,7 +120,6 @@ export default function AddEditBookModal({
       })
     }
     setCoverFile(null)
-    setError('')
   }, [initialBook, isOpen])
 
   if (!isOpen) return null
@@ -128,11 +127,10 @@ export default function AddEditBookModal({
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!formData.title.trim()) {
-      setError('Title is required.')
+      showToast.error('Title is required.')
       return
     }
     setIsSubmitting(true)
-    setError('')
     try {
       const payload = {
         ...formData,
@@ -140,9 +138,10 @@ export default function AddEditBookModal({
         cover_image: coverFile,
       }
       await onSubmit(payload)
+      showToast.success(initialBook ? 'Book updated successfully.' : 'Book added to catalogue.')
       onClose()
     } catch (err) {
-      setError(err.response?.data?.detail || JSON.stringify(err.response?.data) || 'Failed to save book.')
+      showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data) || 'Failed to save book.')
     } finally {
       setIsSubmitting(false)
     }
@@ -169,12 +168,6 @@ export default function AddEditBookModal({
           </h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
-
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

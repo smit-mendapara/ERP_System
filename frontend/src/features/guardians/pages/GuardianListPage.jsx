@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/context/AuthContext'
 import guardiansApi from '../api/guardiansApi'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 import Modal from '@/components/ui/AppModal'
 import AppPagination from '@/components/ui/AppPagination'
 
@@ -16,7 +16,6 @@ export function GuardianListPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL') // 'ALL' | 'ACTIVE' | 'INACTIVE'
   const [page, setPage] = useState(1)
-  const [feedback, setFeedback] = useState(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
   // New Family Form State
@@ -26,7 +25,6 @@ export function GuardianListPage() {
   const [primaryEmail, setPrimaryEmail] = useState('')
   const [primaryOccupation, setPrimaryOccupation] = useState('')
   const [primaryAddress, setPrimaryAddress] = useState('')
-  const [formError, setFormError] = useState(null)
 
   // Fetch families directory
   const { data: familiesData, isLoading, isError, error } = useQuery({
@@ -49,17 +47,10 @@ export function GuardianListPage() {
     mutationFn: (id) => guardiansApi.toggleFamilyStatus(id),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['families'] })
-      setFeedback({
-        type: 'success',
-        message: `Family '${updated.display_name}' status changed to ${updated.is_active ? 'Active' : 'Inactive'}.`,
-      })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success(`Family '${updated.display_name}' status changed to ${updated.is_active ? 'Active' : 'Inactive'}.`)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to update family status.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to update family status.')
     },
   })
 
@@ -70,19 +61,15 @@ export function GuardianListPage() {
       queryClient.invalidateQueries({ queryKey: ['families'] })
       setIsCreateModalOpen(false)
       resetForm()
-      setFeedback({
-        type: 'success',
-        message: `Family '${created.display_name}' created successfully.`,
-      })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success(`Family '${created.display_name}' created successfully.`)
     },
     onError: (err) => {
       const resp = err.response?.data
       if (resp && typeof resp === 'object') {
         const first = Object.values(resp)[0]
-        setFormError(Array.isArray(first) ? first[0] : String(first))
+        showToast.error(Array.isArray(first) ? first[0] : String(first))
       } else {
-        setFormError('Failed to create family.')
+        showToast.error('Failed to create family.')
       }
     },
   })
@@ -94,19 +81,17 @@ export function GuardianListPage() {
     setPrimaryEmail('')
     setPrimaryOccupation('')
     setPrimaryAddress('')
-    setFormError(null)
   }
 
   const handleCreateSubmit = (e) => {
     e.preventDefault()
-    setFormError(null)
 
     if (!primaryName.trim()) {
-      setFormError('Primary guardian name is required.')
+      showToast.error('Primary guardian name is required.')
       return
     }
     if (!primaryMobile.trim()) {
-      setFormError('Primary guardian mobile number is required.')
+      showToast.error('Primary guardian mobile number is required.')
       return
     }
 
@@ -151,12 +136,6 @@ export function GuardianListPage() {
           </button>
         )}
       </div>
-
-      {feedback && (
-        <Alert variant={feedback.type} onClose={() => setFeedback(null)}>
-          {feedback.message}
-        </Alert>
-      )}
 
       {/* Filter Bar */}
       <div className="bg-background p-4 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
@@ -358,12 +337,6 @@ export function GuardianListPage() {
         maxWidth="max-w-lg"
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
-          {formError && (
-            <Alert variant="danger" onClose={() => setFormError(null)}>
-              {formError}
-            </Alert>
-          )}
-
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">
               Family Label (Optional)

@@ -4,10 +4,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import academicsApi from '../api/academicsApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -22,7 +22,6 @@ export function ClassGradesTab() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedYearId, setSelectedYearId] = useState('')
   const [selectedGradeToAdd, setSelectedGradeToAdd] = useState('')
-  const [feedback, setFeedback] = useState(null)
 
   // Fetch Academic Years
   const { data: years = [] } = useQuery({
@@ -71,13 +70,12 @@ export function ClassGradesTab() {
       queryClient.invalidateQueries({ queryKey: ['classGrades'] })
       setIsModalOpen(false)
       reset()
-      setFeedback({ type: 'success', message: 'Class/Grade definition created successfully.' })
+      showToast.success('Class/Grade definition created successfully.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'error',
-        message: err.response?.data?.name?.[0] || err.response?.data?.detail || 'Failed to create class grade.',
-      })
+      showToast.error(
+        err.response?.data?.name?.[0] || err.response?.data?.detail || 'Failed to create class grade.'
+      )
     },
   })
 
@@ -91,13 +89,12 @@ export function ClassGradesTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['academicClasses', selectedYearId] })
       setSelectedGradeToAdd('')
-      setFeedback({ type: 'success', message: 'Class added to academic year offering.' })
+      showToast.success('Class added to academic year offering.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'error',
-        message: err.response?.data?.non_field_errors?.[0] || err.response?.data?.detail || 'Class already added to this year.',
-      })
+      showToast.error(
+        err.response?.data?.non_field_errors?.[0] || err.response?.data?.detail || 'Class already added to this year.'
+      )
     },
   })
 
@@ -106,13 +103,10 @@ export function ClassGradesTab() {
     mutationFn: academicsApi.deleteAcademicClass,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['academicClasses', selectedYearId] })
-      setFeedback({ type: 'success', message: 'Class offering removed from year.' })
+      showToast.success('Class offering removed from year.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'error',
-        message: err.response?.data?.detail || 'Cannot remove class with active sections.',
-      })
+      showToast.error(err.response?.data?.detail || 'Cannot remove class with active sections.')
     },
   })
 
@@ -121,18 +115,14 @@ export function ClassGradesTab() {
     mutationFn: academicsApi.deleteClassGrade,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['classGrades'] })
-      setFeedback({ type: 'success', message: 'Class definition deleted.' })
+      showToast.success('Class definition deleted.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'error',
-        message: err.response?.data?.detail || 'Cannot delete class that is offered in academic years.',
-      })
+      showToast.error(err.response?.data?.detail || 'Cannot delete class that is offered in academic years.')
     },
   })
 
   const onSubmit = (values) => {
-    setFeedback(null)
     const payload = {
       name: values.name,
       ...(values.display_order ? { display_order: Number(values.display_order) } : {}),
@@ -146,12 +136,6 @@ export function ClassGradesTab() {
 
   return (
     <div className="space-y-8">
-      {feedback && (
-        <Alert type={feedback.type}>
-          {feedback.message}
-        </Alert>
-      )}
-
       {/* SECTION 1: Class Offerings in Selected Academic Year */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

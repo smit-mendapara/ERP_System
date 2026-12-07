@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import feesApi from '../api/feesApi'
+import showToast from '@/utils/toast'
 import { formatPaise, rupeesInputToPaise } from '../utils/money'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
@@ -18,7 +19,6 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
   const [concessionType, setConcessionType] = useState('FIXED')
   const [concessionValue, setConcessionValue] = useState('')
   const [confirmManualOpen, setConfirmManualOpen] = useState(false)
-  const [error, setError] = useState('')
 
   const { data: invoice, isLoading } = useQuery({
     queryKey: ['fee-invoice', invoiceId],
@@ -39,9 +39,9 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
       refreshAll()
       setConfirmManualOpen(false)
       setActionPanel('')
-      setError('')
+      showToast.success('Manual payment recorded successfully.')
     },
-    onError: (err) => setError(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed')),
+    onError: (err) => showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed to record payment.')),
   })
 
   const lateFeeMutation = useMutation({
@@ -51,9 +51,9 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
       setActionPanel('')
       setAmountRupees('')
       setNote('')
-      setError('')
+      showToast.success('Late fee added to invoice.')
     },
-    onError: (err) => setError(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed')),
+    onError: (err) => showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed to add late fee.')),
   })
 
   const waiverMutation = useMutation({
@@ -63,9 +63,9 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
       setActionPanel('')
       setAmountRupees('')
       setReason('')
-      setError('')
+      showToast.success('Waiver applied successfully.')
     },
-    onError: (err) => setError(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed')),
+    onError: (err) => showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed to apply waiver.')),
   })
 
   const concessionMutation = useMutation({
@@ -85,9 +85,9 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
       setActionPanel('')
       setConcessionValue('')
       setReason('')
-      setError('')
+      showToast.success('Concession applied successfully.')
     },
-    onError: (err) => setError(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed')),
+    onError: (err) => showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed to apply concession.')),
   })
 
   const cancelMutation = useMutation({
@@ -96,9 +96,9 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
       refreshAll()
       setActionPanel('')
       setReason('')
-      setError('')
+      showToast.success('Invoice cancelled.')
     },
-    onError: (err) => setError(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed')),
+    onError: (err) => showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed to cancel invoice.')),
   })
 
   if (!invoiceId) return null
@@ -123,8 +123,6 @@ export default function InvoiceDetailModal({ invoiceId, onClose, canAdminActions
               {invoice.effective_status}
             </Badge>
           </div>
-
-          {error && <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg">{error}</div>}
 
           <table className="w-full border border-border rounded-lg overflow-hidden">
             <thead className="bg-muted/50 border-b border-border text-[11px] uppercase text-muted-foreground">

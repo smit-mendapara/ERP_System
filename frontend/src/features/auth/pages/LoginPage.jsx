@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useAuth } from '../context/AuthContext'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
 
 const loginSchema = z.object({
   username: z.string().min(1, 'Username is required'),
@@ -19,7 +19,6 @@ export function LoginPage() {
   const { isAuthenticated, isLoading: authLoading, login } = useAuth()
 
   const [showPassword, setShowPassword] = useState(false)
-  const [errorMessage, setErrorMessage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const justLoggedOut = sessionStorage.getItem('just_logged_out') === '1'
@@ -43,18 +42,18 @@ export function LoginPage() {
   }
 
   const onSubmit = async (data) => {
-    setErrorMessage(null)
     setIsSubmitting(true)
     try {
       sessionStorage.removeItem('just_logged_out')
       await login(data)
+      showToast.success('Logged in successfully.')
       navigate(from, { replace: true })
     } catch (err) {
       const detail =
         err.response?.data?.detail ||
         (typeof err.response?.data === 'string' ? err.response.data : null) ||
         'Unable to log in. Please check your credentials and try again.'
-      setErrorMessage(detail)
+      showToast.error(detail)
     } finally {
       setIsSubmitting(false)
     }
@@ -79,14 +78,6 @@ export function LoginPage() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-background py-8 px-6 shadow-sm border border-border sm:rounded-2xl sm:px-10">
-          {errorMessage && (
-            <div className="mb-6">
-              <Alert variant="danger">
-                {errorMessage}
-              </Alert>
-            </div>
-          )}
-
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
               <Input

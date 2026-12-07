@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
+import showToast from '@/utils/toast'
 import Badge from '@/components/ui/AppBadge'
 
 export default function CertificateTypesTab() {
   const queryClient = useQueryClient()
   const [editingType, setEditingType] = useState(null)
   const [formData, setFormData] = useState({})
-  const [feedback, setFeedback] = useState({ error: '', success: '' })
 
   const { data: types = [], isLoading } = useQuery({
     queryKey: ['certificate-types'],
@@ -19,11 +19,10 @@ export default function CertificateTypesTab() {
     onSuccess: () => {
       queryClient.invalidateQueries(['certificate-types'])
       setEditingType(null)
-      setFeedback({ error: '', success: 'Certificate type configuration updated successfully.' })
-      setTimeout(() => setFeedback({ error: '', success: '' }), 3500)
+      showToast.success('Certificate type configuration updated successfully.')
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || 'Failed to update certificate type.', success: '' })
+      showToast.error(err.response?.data?.detail || 'Failed to update certificate type.')
     },
   })
 
@@ -67,17 +66,6 @@ export default function CertificateTypesTab() {
           </p>
         </div>
       </div>
-
-      {feedback.success && (
-        <div className="p-4 bg-primary/10 border border-primary/30 text-primary text-sm rounded-xl">
-          {feedback.success}
-        </div>
-      )}
-      {feedback.error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-xl">
-          {feedback.error}
-        </div>
-      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {types.map((type) => (

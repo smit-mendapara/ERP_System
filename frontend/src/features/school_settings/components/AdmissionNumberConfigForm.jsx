@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { schoolSettingsApi } from '../api/schoolSettingsApi'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export function AdmissionNumberConfigForm() {
   const queryClient = useQueryClient()
   const [prefix, setPrefix] = useState('STU')
   const [sequenceLength, setSequenceLength] = useState(4)
-  const [errorMsg, setErrorMsg] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
 
   const { data: config, isLoading, isError } = useQuery({
     queryKey: ['admission-number-config'],
@@ -26,26 +25,21 @@ export function AdmissionNumberConfigForm() {
     mutationFn: (updated) => schoolSettingsApi.updateAdmissionNumberConfig(updated),
     onSuccess: (data) => {
       queryClient.setQueryData(['admission-number-config'], data)
-      setSuccessMsg('Admission Number Configuration saved successfully.')
-      setErrorMsg('')
-      setTimeout(() => setSuccessMsg(''), 4000)
+      showToast.success('Admission Number Configuration saved successfully.')
     },
     onError: (err) => {
       const resp = err.response?.data
       if (resp) {
         const first = Object.values(resp)[0]
-        setErrorMsg(Array.isArray(first) ? first[0] : String(first))
+        showToast.error(Array.isArray(first) ? first[0] : String(first))
       } else {
-        setErrorMsg('Failed to update configuration.')
+        showToast.error('Failed to update configuration.')
       }
-      setSuccessMsg('')
     },
   })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setErrorMsg('')
-    setSuccessMsg('')
     mutation.mutate({
       prefix: prefix.trim().toUpperCase(),
       sequence_length: Number(sequenceLength),
@@ -73,18 +67,6 @@ export function AdmissionNumberConfigForm() {
           Format: <span className="font-mono font-medium text-foreground">{`{PREFIX}{YEAR}{SEQUENCE}`}</span>.
         </p>
       </div>
-
-      {successMsg && (
-        <div className="p-3 bg-primary/10 border border-primary/30 text-primary rounded-lg text-sm">
-          {successMsg}
-        </div>
-      )}
-
-      {errorMsg && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-sm">
-          {errorMsg}
-        </div>
-      )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
 import HolidayCategoryModal from './HolidayCategoryModal'
 
 export default function HolidayCategoriesTab({
@@ -14,26 +14,18 @@ export default function HolidayCategoriesTab({
   const queryClient = useQueryClient()
   const [modalOpen, setModalOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState(null)
-  const [feedback, setFeedback] = useState({ type: '', message: '' })
 
   const toggleMutation = useMutation({
     mutationFn: (id) => holidaysApi.toggleCategoryActive(id),
     onSuccess: (updated) => {
       queryClient.invalidateQueries(['holiday-categories'])
       queryClient.invalidateQueries(['holidays'])
-      setFeedback({
-        type: 'success',
-        message: `Category "${updated.name}" is now ${updated.is_active ? 'Active' : 'Inactive'}.`,
-      })
-      setTimeout(() => setFeedback({ type: '', message: '' }), 4000)
+      showToast.success(`Category "${updated.name}" is now ${updated.is_active ? 'Active' : 'Inactive'}.`)
     },
     onError: (err) => {
       const data = err.response?.data
       const msg = typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message
-      setFeedback({
-        type: 'danger',
-        message: msg || 'Failed to update category status.',
-      })
+      showToast.error(msg || 'Failed to update category status.')
     },
   })
 
@@ -49,12 +41,6 @@ export default function HolidayCategoriesTab({
 
   return (
     <div className="space-y-6">
-      {feedback.message && (
-        <Alert variant={feedback.type} onClose={() => setFeedback({ type: '', message: '' })}>
-          {feedback.message}
-        </Alert>
-      )}
-
       {/* Header and Add Action */}
       <div className="bg-background p-5 rounded-xl border border-border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

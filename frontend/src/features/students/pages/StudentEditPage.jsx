@@ -7,7 +7,7 @@ import { z } from 'zod'
 import studentsApi from '../api/studentsApi'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 const studentEditSchema = z.object({
@@ -33,7 +33,6 @@ export function StudentEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [errorMessage, setErrorMessage] = useState(null)
 
   const { data: student, isLoading } = useQuery({
     queryKey: ['student', id],
@@ -77,9 +76,8 @@ export function StudentEditPage() {
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['student', id] })
       queryClient.invalidateQueries({ queryKey: ['students'] })
-      navigate(`/students/${id}`, {
-        state: { message: `Student profile for '${updated.full_name}' successfully updated.` },
-      })
+      showToast.success(`Student profile for '${updated.full_name}' successfully updated.`)
+      navigate(`/students/${id}`)
     },
     onError: (err) => {
       const detail =
@@ -87,12 +85,11 @@ export function StudentEditPage() {
         err.response?.data?.first_name?.[0] ||
         err.response?.data?.date_of_birth?.[0] ||
         'Failed to update profile.'
-      setErrorMessage(detail)
+      showToast.error(detail)
     },
   })
 
   const onSubmit = (formData) => {
-    setErrorMessage(null)
     updateMutation.mutate(formData)
   }
 
@@ -126,12 +123,6 @@ export function StudentEditPage() {
           Update personal attributes, address records, and contact details. Historical enrolments are preserved.
         </p>
       </div>
-
-      {errorMessage && (
-        <Alert variant="danger" onClose={() => setErrorMessage(null)}>
-          {errorMessage}
-        </Alert>
-      )}
 
       {/* Admission Number Immutability Callout */}
       <div className="p-4 bg-muted/50 border border-border rounded-2xl flex items-center justify-between text-xs">

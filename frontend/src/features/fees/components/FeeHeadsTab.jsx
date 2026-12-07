@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import feesApi from '../api/feesApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
 
@@ -9,7 +10,6 @@ export default function FeeHeadsTab({ canEdit }) {
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const [description, setDescription] = useState('')
-  const [error, setError] = useState('')
 
   const { data: heads = [], isLoading } = useQuery({
     queryKey: ['fee-heads'],
@@ -23,14 +23,18 @@ export default function FeeHeadsTab({ canEdit }) {
       setName('')
       setCode('')
       setDescription('')
-      setError('')
+      showToast.success('Fee head created successfully.')
     },
-    onError: (err) => setError(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed')),
+    onError: (err) => showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed to create fee head.')),
   })
 
   const toggleMutation = useMutation({
     mutationFn: ({ id, is_active }) => feesApi.updateFeeHead(id, { is_active }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['fee-heads'] }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['fee-heads'] })
+      showToast.success(`Fee head ${res?.is_active ? 'activated' : 'deactivated'}.`)
+    },
+    onError: (err) => showToast.error(err.response?.data?.detail || 'Failed to update fee head status.'),
   })
 
   const handleSubmit = (e) => {
@@ -44,7 +48,6 @@ export default function FeeHeadsTab({ canEdit }) {
       {canEdit && (
         <form onSubmit={handleSubmit} className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-4">
           <h3 className="font-bold text-foreground text-sm">Add Custom Fee Head</h3>
-          {error && <p className="text-xs text-rose-600">{error}</p>}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
               type="text"

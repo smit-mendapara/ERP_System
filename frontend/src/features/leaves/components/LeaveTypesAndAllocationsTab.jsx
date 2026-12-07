@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import leavesApi from '../api/leavesApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -31,8 +31,6 @@ export default function LeaveTypesAndAllocationsTab({
     is_active: true,
   })
 
-  const [feedback, setFeedback] = useState({ type: '', text: '' })
-
   // Allocations query
   const { data: allocations = [], isLoading: isAllocLoading } = useQuery({
     queryKey: ['staff-allocations', selectedYearId],
@@ -45,15 +43,11 @@ export default function LeaveTypesAndAllocationsTab({
     mutationFn: (id) => leavesApi.toggleLeaveTypeActive(id),
     onSuccess: (updated) => {
       queryClient.invalidateQueries(['leave-types'])
-      setFeedback({
-        type: 'success',
-        text: `Leave type "${updated.name}" is now ${updated.is_active ? 'Active' : 'Inactive'}.`,
-      })
-      setTimeout(() => setFeedback({ type: '', text: '' }), 4000)
+      showToast.success(`Leave type "${updated.name}" is now ${updated.is_active ? 'Active' : 'Inactive'}.`)
     },
     onError: (err) => {
       const data = err.response?.data
-      setFeedback({ type: 'danger', text: typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message })
+      showToast.error(typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message)
     },
   })
 
@@ -68,12 +62,11 @@ export default function LeaveTypesAndAllocationsTab({
     onSuccess: () => {
       queryClient.invalidateQueries(['leave-types'])
       setTypeModalOpen(false)
-      setFeedback({ type: 'success', text: 'Leave classification saved successfully.' })
-      setTimeout(() => setFeedback({ type: '', text: '' }), 4000)
+      showToast.success('Leave classification saved successfully.')
     },
     onError: (err) => {
       const data = err.response?.data
-      setFeedback({ type: 'danger', text: typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message })
+      showToast.error(typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message)
     },
   })
 
@@ -118,12 +111,6 @@ export default function LeaveTypesAndAllocationsTab({
 
   return (
     <div className="space-y-8">
-      {feedback.text && (
-        <Alert variant={feedback.type} onClose={() => setFeedback({ type: '', text: '' })}>
-          {feedback.text}
-        </Alert>
-      )}
-
       {/* 1. Leave Classifications Section */}
       <div className="space-y-4">
         <div className="bg-background p-4 rounded-xl border border-border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">

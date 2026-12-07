@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, Link, useLocation } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -11,10 +11,10 @@ import { promotionsApi } from '../../promotions/api/promotionsApi'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
 import SingleInvitationModal from '../../../components/ui/SingleInvitationModal'
 import StudentGuardiansSection from '../../guardians/components/StudentGuardiansSection'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 const enrolmentSchema = z.object({
@@ -25,7 +25,6 @@ const enrolmentSchema = z.object({
 
 export function StudentDetailPage() {
   const { id } = useParams()
-  const location = useLocation()
   const queryClient = useQueryClient()
   const { roles } = useAuth()
   const isSchoolAdmin = roles.some((r) => ['School Admin', 'Admin'].includes(r))
@@ -33,9 +32,6 @@ export function StudentDetailPage() {
   const canModify = isSchoolAdmin || isPrincipal
 
   const [activeTab, setActiveTab] = useState('overview') // 'overview' | 'history' | 'documents'
-  const [feedback, setFeedback] = useState(
-    location.state?.message ? { type: 'success', message: location.state.message } : null
-  )
 
   // Enrolment Modal State
   const [isEnrolModalOpen, setIsEnrolModalOpen] = useState(false)
@@ -48,7 +44,6 @@ export function StudentDetailPage() {
   const [docType, setDocType] = useState('BIRTH_CERTIFICATE')
   const [docTitle, setDocTitle] = useState('')
   const [docDescription, setDocDescription] = useState('')
-  const [docError, setDocError] = useState(null)
 
   // Certificate Generation Modal State
   const [isCertModalOpen, setIsCertModalOpen] = useState(false)
@@ -58,7 +53,6 @@ export function StudentDetailPage() {
   const [certLeavingDate, setCertLeavingDate] = useState(new Date().toISOString().split('T')[0])
   const [certDues, setCertDues] = useState('Yes, all institutional dues cleared in full')
   const [certPreview, setCertPreview] = useState(null)
-  const [certError, setCertError] = useState(null)
 
   // Portal Invitation Modal State
   const [invitationModalOpen, setInvitationModalOpen] = useState(false)
@@ -107,10 +101,7 @@ export function StudentDetailPage() {
       setInvitationModalOpen(true)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to generate student portal invitation.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to generate student portal invitation.')
     },
   })
 
@@ -118,13 +109,10 @@ export function StudentDetailPage() {
     mutationFn: () => studentsApi.manageStudentInvitation(id, 'revoke'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['student', id] })
-      setFeedback({ type: 'success', message: 'Pending student portal invitation revoked.' })
+      showToast.success('Pending student portal invitation revoked.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to revoke invitation.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to revoke invitation.')
     },
   })
 
@@ -134,16 +122,10 @@ export function StudentDetailPage() {
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['student', id] })
       queryClient.invalidateQueries({ queryKey: ['students'] })
-      setFeedback({
-        type: 'success',
-        message: `Student status updated to ${updated.status_display}.`,
-      })
+      showToast.success(`Student status updated to ${updated.status_display}.`)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to update student status.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to update student status.')
     },
   })
 
@@ -157,13 +139,10 @@ export function StudentDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['student', id] })
       queryClient.invalidateQueries({ queryKey: ['students'] })
-      setFeedback({ type: 'success', message: 'Student photograph updated.' })
+      showToast.success('Student photograph updated.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.photo?.[0] || 'Failed to upload photo.',
-      })
+      showToast.error(err.response?.data?.photo?.[0] || 'Failed to upload photo.')
     },
   })
 
@@ -184,10 +163,7 @@ export function StudentDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['students'] })
       setIsEnrolModalOpen(false)
       resetEnrolment()
-      setFeedback({
-        type: 'success',
-        message: `Enrolled into ${created.academic_class_name} - Section ${created.section_name} (${created.academic_year_name}).`,
-      })
+      showToast.success(`Enrolled into ${created.academic_class_name} - Section ${created.section_name} (${created.academic_year_name}).`)
     },
     onError: (err) => {
       const detail =
@@ -197,7 +173,7 @@ export function StudentDetailPage() {
         err.response?.data?.roll_number?.[0] ||
         err.response?.data?.detail ||
         'Failed to create enrolment record.'
-      setFeedback({ type: 'danger', message: detail })
+      showToast.error(detail)
     },
   })
 
@@ -210,18 +186,14 @@ export function StudentDetailPage() {
       setDocFile(null)
       setDocTitle('')
       setDocDescription('')
-      setDocError(null)
-      setFeedback({
-        type: 'success',
-        message: `Document '${doc.title}' uploaded successfully.`,
-      })
+      showToast.success(`Document '${doc.title}' uploaded successfully.`)
     },
     onError: (err) => {
       const detail =
         err.response?.data?.file?.[0] ||
         err.response?.data?.detail ||
         'Failed to upload document.'
-      setDocError(detail)
+      showToast.error(detail)
     },
   })
 
@@ -230,13 +202,10 @@ export function StudentDetailPage() {
     mutationFn: (docId) => studentsApi.deleteStudentDocument(id, docId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['student', id] })
-      setFeedback({ type: 'success', message: 'Document deleted.' })
+      showToast.success('Document deleted.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to delete document.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to delete document.')
     },
   })
 
@@ -256,10 +225,9 @@ export function StudentDetailPage() {
     },
     onSuccess: (data) => {
       setCertPreview(data)
-      setCertError(null)
     },
     onError: (err) => {
-      setCertError(err.response?.data?.detail || 'Failed to preview certificate.')
+      showToast.error(err.response?.data?.detail || 'Failed to preview certificate.')
     },
   })
 
@@ -281,14 +249,10 @@ export function StudentDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['student', id] })
       setIsCertModalOpen(false)
       setCertPreview(null)
-      setCertError(null)
-      setFeedback({
-        type: 'success',
-        message: `Certificate '${doc.title}' generated and archived in vault successfully!`,
-      })
+      showToast.success(`Certificate '${doc.title}' generated and archived in vault successfully!`)
     },
     onError: (err) => {
-      setCertError(err.response?.data?.detail || 'Failed to generate certificate.')
+      showToast.error(err.response?.data?.detail || 'Failed to generate certificate.')
     },
   })
 
@@ -332,9 +296,8 @@ export function StudentDetailPage() {
 
   const handleUploadDocumentSubmit = (e) => {
     e.preventDefault()
-    setDocError(null)
     if (!docFile) {
-      setDocError('Please select a file to upload.')
+      showToast.error('Please select a file to upload.')
       return
     }
 
@@ -357,12 +320,6 @@ export function StudentDetailPage() {
         <span>/</span>
         <span className="font-semibold text-foreground">{student.full_name}</span>
       </div>
-
-      {feedback && (
-        <Alert variant={feedback.type} onClose={() => setFeedback(null)}>
-          {feedback.message}
-        </Alert>
-      )}
 
       {/* Profile Header Card */}
       <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -843,7 +800,6 @@ export function StudentDetailPage() {
                 <Button
                   variant="primary"
                   onClick={() => {
-                    setCertError(null)
                     setCertPreview(null)
                     setIsCertModalOpen(true)
                   }}
@@ -1049,8 +1005,6 @@ export function StudentDetailPage() {
         title={`Upload Document for ${student.full_name}`}
       >
         <form onSubmit={handleUploadDocumentSubmit} className="space-y-4">
-          {docError && <Alert variant="danger">{docError}</Alert>}
-
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">Document Type *</label>
             <AppSelect
@@ -1126,8 +1080,6 @@ export function StudentDetailPage() {
         title={`Generate Official Certificate for ${student.full_name}`}
       >
         <div className="space-y-4">
-          {certError && <Alert variant="danger">{certError}</Alert>}
-
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">
               Certificate Classification *

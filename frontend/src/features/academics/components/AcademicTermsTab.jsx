@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import academicsApi from '../api/academicsApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
 import Alert from '@/components/ui/AppAlert'
@@ -24,7 +25,6 @@ export function AcademicTermsTab() {
   const queryClient = useQueryClient()
   const [selectedYearId, setSelectedYearId] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [feedback, setFeedback] = useState(null)
 
   const { data: years = [] } = useQuery({
     queryKey: ['academicYears'],
@@ -69,7 +69,7 @@ export function AcademicTermsTab() {
       queryClient.invalidateQueries({ queryKey: ['academicYears'] })
       setIsModalOpen(false)
       reset()
-      setFeedback({ type: 'success', message: 'Academic term created successfully.' })
+      showToast.success('Academic term created successfully.')
     },
     onError: (err) => {
       const msg =
@@ -78,7 +78,7 @@ export function AcademicTermsTab() {
         err.response?.data?.end_date?.[0] ||
         err.response?.data?.detail ||
         'Failed to create academic term.'
-      setFeedback({ type: 'error', message: msg })
+      showToast.error(msg)
     },
   })
 
@@ -87,15 +87,14 @@ export function AcademicTermsTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['academicTerms', selectedYearId] })
       queryClient.invalidateQueries({ queryKey: ['academicYears'] })
-      setFeedback({ type: 'success', message: 'Academic term deleted.' })
+      showToast.success('Academic term deleted.')
     },
     onError: (err) => {
-      setFeedback({ type: 'error', message: err.response?.data?.detail || 'Failed to delete term.' })
+      showToast.error(err.response?.data?.detail || 'Failed to delete term.')
     },
   })
 
   const onSubmit = (values) => {
-    setFeedback(null)
     createMutation.mutate(values)
   }
 
@@ -131,12 +130,6 @@ export function AcademicTermsTab() {
           </Button>
         </div>
       </div>
-
-      {feedback && (
-        <Alert type={feedback.type}>
-          {feedback.message}
-        </Alert>
-      )}
 
       {!selectedYearId ? (
         <Alert type="info">Please create an Academic Year first to manage its terms.</Alert>

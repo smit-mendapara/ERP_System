@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
+import showToast from '@/utils/toast'
 import Badge from '@/components/ui/AppBadge'
 import FullPageCertificatePreview from './FullPageCertificatePreview'
 
@@ -20,7 +21,6 @@ export default function CertificateTemplateEditor() {
   const [previewHtml, setPreviewHtml] = useState('')
   const [previewError, setPreviewError] = useState('')
   const [isFullPageOpen, setIsFullPageOpen] = useState(false)
-  const [feedback, setFeedback] = useState({ error: '', success: '' })
 
   const { data: types = [] } = useQuery({
     queryKey: ['certificate-types'],
@@ -66,11 +66,10 @@ export default function CertificateTemplateEditor() {
     onSuccess: () => {
       queryClient.invalidateQueries(['certificate-templates'])
       setVersionNote('')
-      setFeedback({ error: '', success: 'New template version saved successfully!' })
-      setTimeout(() => setFeedback({ error: '', success: '' }), 3500)
+      showToast.success('New template version saved successfully!')
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || 'Failed to save new version.', success: '' })
+      showToast.error(err.response?.data?.detail || 'Failed to save new version.')
     },
   })
 
@@ -131,17 +130,6 @@ export default function CertificateTemplateEditor() {
           </AppSelect>
         </div>
       </div>
-
-      {feedback.success && (
-        <div className="p-4 bg-primary/10 border border-primary/30 text-primary text-sm rounded-xl">
-          {feedback.success}
-        </div>
-      )}
-      {feedback.error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-xl">
-          {feedback.error}
-        </div>
-      )}
 
       {/* Editor & Preview Split View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

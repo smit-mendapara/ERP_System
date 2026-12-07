@@ -5,6 +5,7 @@ import Badge from '@/components/ui/AppBadge'
 import AppPagination from '@/components/ui/AppPagination'
 import PromoteStudentsModal from './PromoteStudentsModal'
 import AlumniDetailModal from './AlumniDetailModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function AlumniRegisterTab({ batches = [], isPrincipal = false, onBatchesChanged }) {
@@ -54,10 +55,11 @@ export default function AlumniRegisterTab({ batches = [], isPrincipal = false, o
       setUnpromotingId(profileId)
       await alumniApi.unpromoteAlumni(profileId)
       setUnpromoteConfirmId(null)
+      showToast.success('Alumni record un-promoted successfully.')
       refetch()
       if (onBatchesChanged) onBatchesChanged()
     } catch (err) {
-      alert(err.response?.data?.detail || err.message || 'Failed to un-promote alumni.')
+      showToast.error(err.response?.data?.detail || err.message || 'Failed to un-promote alumni.')
     } finally {
       setUnpromotingId(null)
     }

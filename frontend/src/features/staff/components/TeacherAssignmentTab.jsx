@@ -4,7 +4,7 @@ import staffApi from '../api/staffApi'
 import { academicsApi } from '../../academics/api/academicsApi'
 import Button from '@/components/ui/AppButton'
 import Modal from '@/components/ui/AppModal'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function TeacherAssignmentTab() {
@@ -26,8 +26,6 @@ export default function TeacherAssignmentTab() {
     subject: '',
     teacher: '',
   })
-
-  const [message, setMessage] = useState({ type: '', text: '' })
 
   // 1. Fetch Academic Years
   const { data: academicYears = [] } = useQuery({
@@ -124,16 +122,12 @@ export default function TeacherAssignmentTab() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries(['class-teacher-assignments'])
-      setMessage({ type: 'success', text: 'Class teacher assigned successfully!' })
+      showToast.success('Class teacher assigned successfully!')
       setClassModalOpen(false)
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000)
     },
     onError: (err) => {
       const detail = err.response?.data
-      setMessage({
-        type: 'danger',
-        text: typeof detail === 'object' ? Object.values(detail).flat().join(', ') : err.message,
-      })
+      showToast.error(typeof detail === 'object' ? Object.values(detail).flat().join(', ') : err.message)
     },
   })
 
@@ -141,8 +135,7 @@ export default function TeacherAssignmentTab() {
     mutationFn: (id) => staffApi.deleteClassTeacher(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['class-teacher-assignments'])
-      setMessage({ type: 'success', text: 'Class teacher assignment removed.' })
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000)
+      showToast.success('Class teacher assignment removed.')
     },
   })
 
@@ -158,16 +151,12 @@ export default function TeacherAssignmentTab() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries(['subject-teacher-assignments'])
-      setMessage({ type: 'success', text: 'Subject teacher assigned successfully!' })
+      showToast.success('Subject teacher assigned successfully!')
       setSubjectModalOpen(false)
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000)
     },
     onError: (err) => {
       const detail = err.response?.data
-      setMessage({
-        type: 'danger',
-        text: typeof detail === 'object' ? Object.values(detail).flat().join(', ') : err.message,
-      })
+      showToast.error(typeof detail === 'object' ? Object.values(detail).flat().join(', ') : err.message)
     },
   })
 
@@ -175,8 +164,7 @@ export default function TeacherAssignmentTab() {
     mutationFn: (id) => staffApi.deleteSubjectTeacher(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['subject-teacher-assignments'])
-      setMessage({ type: 'success', text: 'Subject teacher assignment removed.' })
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000)
+      showToast.success('Subject teacher assignment removed.')
     },
   })
 
@@ -225,8 +213,6 @@ export default function TeacherAssignmentTab() {
           )}
         </div>
       </div>
-
-      {message.text && <Alert variant={message.type}>{message.text}</Alert>}
 
       {/* Tabs */}
       <div className="flex border-b border-border gap-4">

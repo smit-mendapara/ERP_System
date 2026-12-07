@@ -5,14 +5,12 @@ import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
 import Modal from '@/components/ui/AppModal'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 export default function StaffCategoryTab() {
   const queryClient = useQueryClient()
   const [modalOpen, setModalOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState(null)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
 
   // Form State
   const [formData, setFormData] = useState({
@@ -37,17 +35,16 @@ export default function StaffCategoryTab() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['staff-categories'])
-      setSuccessMessage(editingCategory ? 'Category updated successfully!' : 'Category created successfully!')
+      showToast.success(editingCategory ? 'Category updated successfully!' : 'Category created successfully!')
       setModalOpen(false)
-      setTimeout(() => setSuccessMessage(''), 3000)
     },
     onError: (err) => {
       const detail = err.response?.data
       if (detail && typeof detail === 'object') {
         const firstKey = Object.keys(detail)[0]
-        setErrorMessage(`${firstKey}: ${detail[firstKey]}`)
+        showToast.error(`${firstKey}: ${detail[firstKey]}`)
       } else {
-        setErrorMessage(err.message || 'Failed to save staff category.')
+        showToast.error(err.message || 'Failed to save staff category.')
       }
     },
   })
@@ -68,7 +65,6 @@ export default function StaffCategoryTab() {
       description: '',
       is_active: true,
     })
-    setErrorMessage('')
     setModalOpen(true)
   }
 
@@ -81,13 +77,11 @@ export default function StaffCategoryTab() {
       description: cat.description || '',
       is_active: cat.is_active,
     })
-    setErrorMessage('')
     setModalOpen(true)
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setErrorMessage('')
     saveMutation.mutate(formData)
   }
 
@@ -104,8 +98,6 @@ export default function StaffCategoryTab() {
           + Add Category
         </Button>
       </div>
-
-      {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
       <div className="bg-background border border-border rounded-xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
@@ -191,7 +183,6 @@ export default function StaffCategoryTab() {
         title={editingCategory ? 'Edit Staff Category' : 'Create Staff Category'}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
-          {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
 
           <Input
             label="Category Name"

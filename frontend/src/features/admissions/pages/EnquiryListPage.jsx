@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { admissionsApi } from '../api/admissionsApi'
+import showToast from '@/utils/toast'
 import { academicsApi } from '../../academics/api/academicsApi'
 import Badge from '@/components/ui/AppBadge'
 import AppPagination from '@/components/ui/AppPagination'
@@ -125,10 +126,11 @@ export function EnquiryListPage() {
     setConvertingId(enquiry.id)
     try {
       const application = await admissionsApi.convertToApplication(enquiry.id)
+      showToast.success('Enquiry converted to draft application.')
       navigate(`/admissions/applications/${application.id}`)
     } catch (err) {
       console.error('Conversion failed:', err)
-      alert('Failed to convert enquiry to application. Please try again.')
+      showToast.error('Failed to convert enquiry to application. Please try again.')
     } finally {
       setConvertingId(null)
     }
@@ -138,10 +140,11 @@ export function EnquiryListPage() {
     if (!window.confirm('Are you sure you want to delete this enquiry?')) return
     try {
       await admissionsApi.deleteEnquiry(id)
+      showToast.success('Enquiry deleted successfully.')
       fetchEnquiries()
     } catch (err) {
       console.error('Delete failed:', err)
-      alert('Failed to delete enquiry.')
+      showToast.error('Failed to delete enquiry.')
     }
   }
 
@@ -158,9 +161,10 @@ export function EnquiryListPage() {
       if (filters.date_to) params.date_to = filters.date_to
 
       await admissionsApi.exportEnquiriesCsv(params)
+      showToast.success('Enquiries exported successfully.')
     } catch (err) {
       console.error('CSV export failed:', err)
-      alert('Failed to export enquiries CSV.')
+      showToast.error('Failed to export enquiries CSV.')
     } finally {
       setExporting(false)
     }
@@ -185,6 +189,7 @@ export function EnquiryListPage() {
             onClick={() => {
               navigator.clipboard.writeText(`${window.location.origin}/admissions/enquiry`)
               setCopiedPublicUrl(true)
+              showToast.success('Public enquiry link copied to clipboard.')
               setTimeout(() => setCopiedPublicUrl(false), 2000)
             }}
             className="inline-flex items-center px-3 py-2 border border-primary/30 rounded-lg text-sm font-medium bg-primary/10 text-primary hover:bg-primary/15 shadow-2xs transition cursor-pointer"

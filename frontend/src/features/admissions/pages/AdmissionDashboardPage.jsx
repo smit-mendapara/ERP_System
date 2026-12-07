@@ -5,6 +5,7 @@ import { academicsApi } from '../../academics/api/academicsApi'
 import Modal from '@/components/ui/AppModal'
 import EnquiryModal from '../components/EnquiryModal'
 import ApplicationFormModal from '../components/ApplicationFormModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export function AdmissionDashboardPage() {
@@ -83,12 +84,13 @@ export function AdmissionDashboardPage() {
     try {
       await admissionsApi.setClassCapacity(capacityForm)
       setIsCapacityModalOpen(false)
+      showToast.success('Class capacity updated.')
       // Refresh capacities
       const caps = await admissionsApi.getClassCapacities(selectedYear ? { academic_year: selectedYear } : {})
       setCapacities(caps || [])
     } catch (err) {
       console.error('Failed to set class capacity:', err)
-      alert('Failed to set capacity.')
+      showToast.error('Failed to set capacity.')
     } finally {
       setSavingCapacity(false)
     }

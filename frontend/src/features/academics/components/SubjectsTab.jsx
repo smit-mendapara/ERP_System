@@ -4,9 +4,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import academicsApi from '../api/academicsApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
 import Badge from '@/components/ui/AppBadge'
 
@@ -28,7 +28,6 @@ const allocationSchema = z.object({
 export function SubjectsTab() {
   const queryClient = useQueryClient()
   const [subView, setSubView] = useState('catalogue') // 'catalogue' | 'allocations'
-  const [feedback, setFeedback] = useState(null)
 
   // ----------------------------------------------------------------------
   // VIEW 1: SUBJECT CATALOGUE STATE & QUERIES
@@ -93,12 +92,11 @@ export function SubjectsTab() {
       queryClient.invalidateQueries({ queryKey: ['classSubjects'] })
       setIsAddSubjectModalOpen(false)
       resetSubjectForm()
-      setFeedback({
-        type: 'success',
-        message: editingSubject
+      showToast.success(
+        editingSubject
           ? `Subject '${data.name}' successfully updated.`
-          : `Subject '${data.name}' (${data.code}) successfully added to catalogue.`,
-      })
+          : `Subject '${data.name}' (${data.code}) successfully added to catalogue.`
+      )
     },
     onError: (err) => {
       const detail =
@@ -106,7 +104,7 @@ export function SubjectsTab() {
         err.response?.data?.code?.[0] ||
         err.response?.data?.detail ||
         'Failed to save subject. Please verify unique code and name.'
-      setFeedback({ type: 'danger', message: detail })
+      showToast.error(detail)
     },
   })
 
@@ -115,16 +113,10 @@ export function SubjectsTab() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       queryClient.invalidateQueries({ queryKey: ['classSubjects'] })
-      setFeedback({
-        type: 'success',
-        message: `Subject '${data.name}' is now ${data.is_active ? 'Active' : 'Inactive'}.`,
-      })
+      showToast.success(`Subject '${data.name}' is now ${data.is_active ? 'Active' : 'Inactive'}.`)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to update subject status.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to update subject status.')
     },
   })
 
@@ -132,15 +124,13 @@ export function SubjectsTab() {
     mutationFn: (id) => academicsApi.deleteSubject(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
-      setFeedback({ type: 'success', message: 'Subject removed from catalogue.' })
+      showToast.success('Subject removed from catalogue.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message:
-          err.response?.data?.detail ||
-          'Cannot delete this subject because it is referenced in class curriculum offerings.',
-      })
+      showToast.error(
+        err.response?.data?.detail ||
+          'Cannot delete this subject because it is referenced in class curriculum offerings.'
+      )
     },
   })
 
@@ -252,19 +242,18 @@ export function SubjectsTab() {
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       setIsAllocateModalOpen(false)
       resetAllocationForm()
-      setFeedback({
-        type: 'success',
-        message: editingAllocation
+      showToast.success(
+        editingAllocation
           ? `Allocation for '${data.subject_name}' updated.`
-          : `Subject '${data.subject_name}' allocated to class as ${data.subject_type_display}.`,
-      })
+          : `Subject '${data.subject_name}' allocated to class as ${data.subject_type_display}.`
+      )
     },
     onError: (err) => {
       const detail =
         err.response?.data?.subject?.[0] ||
         err.response?.data?.detail ||
         'Failed to allocate subject. Please check if it is already allocated.'
-      setFeedback({ type: 'danger', message: detail })
+      showToast.error(detail)
     },
   })
 
@@ -272,16 +261,10 @@ export function SubjectsTab() {
     mutationFn: (id) => academicsApi.toggleClassSubjectActive(id),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['classSubjects'] })
-      setFeedback({
-        type: 'success',
-        message: `Allocation for '${data.subject_name}' is now ${data.is_active ? 'Active' : 'Inactive'}.`,
-      })
+      showToast.success(`Allocation for '${data.subject_name}' is now ${data.is_active ? 'Active' : 'Inactive'}.`)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to update allocation status.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to update allocation status.')
     },
   })
 
@@ -290,15 +273,13 @@ export function SubjectsTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['classSubjects'] })
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
-      setFeedback({ type: 'success', message: 'Subject removed from class curriculum.' })
+      showToast.success('Subject removed from class curriculum.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message:
-          err.response?.data?.detail ||
-          'Cannot remove subject allocation because it has related student or exam records.',
-      })
+      showToast.error(
+        err.response?.data?.detail ||
+          'Cannot remove subject allocation because it has related student or exam records.'
+      )
     },
   })
 
@@ -311,22 +292,12 @@ export function SubjectsTab() {
 
   return (
     <div className="space-y-6">
-      {/* Feedback Banner */}
-      {feedback && (
-        <Alert variant={feedback.type} onClose={() => setFeedback(null)}>
-          {feedback.message}
-        </Alert>
-      )}
-
       {/* Sub-View Navigation Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div className="inline-flex rounded-xl bg-muted p-1">
           <button
             type="button"
-            onClick={() => {
-              setSubView('catalogue')
-              setFeedback(null)
-            }}
+            onClick={() => setSubView('catalogue')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
               subView === 'catalogue'
                 ? 'bg-background text-primary shadow-xs'
@@ -337,10 +308,7 @@ export function SubjectsTab() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              setSubView('allocations')
-              setFeedback(null)
-            }}
+            onClick={() => setSubView('allocations')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
               subView === 'allocations'
                 ? 'bg-background text-primary shadow-xs'

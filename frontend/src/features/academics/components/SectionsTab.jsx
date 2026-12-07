@@ -4,9 +4,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import academicsApi from '../api/academicsApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
 import RollNumberAssignModal from '../../students/components/RollNumberAssignModal'
 
@@ -20,7 +20,6 @@ export function SectionsTab() {
   const [selectedYearId, setSelectedYearId] = useState('')
   const [selectedClassId, setSelectedClassId] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [feedback, setFeedback] = useState(null)
   const [rollModalSection, setRollModalSection] = useState(null)
 
 
@@ -87,13 +86,12 @@ export function SectionsTab() {
       queryClient.invalidateQueries({ queryKey: ['academicClasses', selectedYearId] })
       setIsModalOpen(false)
       reset()
-      setFeedback({ type: 'success', message: 'Section created successfully.' })
+      showToast.success('Section created successfully.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'error',
-        message: err.response?.data?.name?.[0] || err.response?.data?.non_field_errors?.[0] || 'Failed to create section.',
-      })
+      showToast.error(
+        err.response?.data?.name?.[0] || err.response?.data?.non_field_errors?.[0] || 'Failed to create section.'
+      )
     },
   })
 
@@ -102,18 +100,14 @@ export function SectionsTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sections', selectedClassId] })
       queryClient.invalidateQueries({ queryKey: ['academicClasses', selectedYearId] })
-      setFeedback({ type: 'success', message: 'Section removed.' })
+      showToast.success('Section removed.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'error',
-        message: err.response?.data?.detail || 'Failed to delete section.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to delete section.')
     },
   })
 
   const onSubmit = (values) => {
-    setFeedback(null)
     createMutation.mutate(values)
   }
 
@@ -173,12 +167,6 @@ export function SectionsTab() {
           </Button>
         </div>
       </div>
-
-      {feedback && (
-        <Alert type={feedback.type}>
-          {feedback.message}
-        </Alert>
-      )}
 
       {!selectedClassId ? (
         <div className="p-12 text-center border-2 border-dashed border-border rounded-xl">

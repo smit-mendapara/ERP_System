@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 import guardiansApi from '../api/guardiansApi'
 
 export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess }) {
@@ -16,7 +16,6 @@ export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess 
   const [occupation, setOccupation] = useState('')
   const [address, setAddress] = useState('')
   const [isActive, setIsActive] = useState(true)
-  const [error, setError] = useState(null)
 
   useEffect(() => {
     if (guardian) {
@@ -34,7 +33,6 @@ export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess 
       setAddress('')
       setIsActive(true)
     }
-    setError(null)
   }, [guardian, isOpen])
 
   const mutation = useMutation({
@@ -49,6 +47,7 @@ export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess 
       if (guardian?.id) {
         queryClient.invalidateQueries({ queryKey: ['guardian', guardian.id] })
       }
+      showToast.success(isEdit ? 'Guardian profile updated successfully.' : 'Guardian profile created successfully.')
       if (onSuccess) onSuccess(saved)
       onClose()
     },
@@ -56,23 +55,22 @@ export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess 
       const resp = err.response?.data
       if (resp && typeof resp === 'object') {
         const first = Object.values(resp)[0]
-        setError(Array.isArray(first) ? first[0] : String(first))
+        showToast.error(Array.isArray(first) ? first[0] : String(first))
       } else {
-        setError('Failed to save guardian profile.')
+        showToast.error('Failed to save guardian profile.')
       }
     },
   })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setError(null)
 
     if (!fullName.trim()) {
-      setError('Full name is required.')
+      showToast.error('Full name is required.')
       return
     }
     if (!mobileNumber.trim()) {
-      setError('Mobile number is required.')
+      showToast.error('Mobile number is required.')
       return
     }
 
@@ -94,12 +92,6 @@ export function GuardianFormModal({ isOpen, onClose, guardian = null, onSuccess 
       maxWidth="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <Alert variant="danger" onClose={() => setError(null)}>
-            {error}
-          </Alert>
-        )}
-
         <Input
           label="Full Name *"
           placeholder="e.g. Ramesh Chandra Sharma"

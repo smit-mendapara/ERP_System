@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { timetablesApi } from '../api/timetablesApi'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function CopyTimetableModal({
@@ -21,7 +22,6 @@ export default function CopyTimetableModal({
   const [overwrite, setOverwrite] = useState(false)
   const [loadingPreview, setLoadingPreview] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState(null)
 
   useEffect(() => {
     if (academicYears.length > 0) {
@@ -72,7 +72,6 @@ export default function CopyTimetableModal({
   const handlePreview = async () => {
     if (!sourceSectionId || !targetSectionId) return
     setLoadingPreview(true)
-    setErrorMessage(null)
     setPreviewData(null)
     setSelectedItems({})
 
@@ -92,7 +91,7 @@ export default function CopyTimetableModal({
       })
       setSelectedItems(preselected)
     } catch (err) {
-      setErrorMessage(err.response?.data?.error || 'Failed to generate timetable preview.')
+      showToast.error(err.response?.data?.error || 'Failed to generate timetable preview.')
     } finally {
       setLoadingPreview(false)
     }
@@ -108,7 +107,6 @@ export default function CopyTimetableModal({
   const handleConfirm = async () => {
     if (!previewData || !targetSectionId) return
     setSubmitting(true)
-    setErrorMessage(null)
 
     const itemsToApply = previewData.preview_items
       .filter((_, idx) => selectedItems[idx])
@@ -126,14 +124,15 @@ export default function CopyTimetableModal({
         selected_items: itemsToApply,
         overwrite: overwrite,
       })
+      showToast.success('Timetable entries copied successfully.')
       if (onSuccess) onSuccess()
     } catch (err) {
       const errObj = err.response?.data?.error
       if (typeof errObj === 'object') {
         const errorList = Object.entries(errObj).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
-        setErrorMessage(errorList.join(' | '))
+        showToast.error(errorList.join(' | '))
       } else {
-        setErrorMessage(errObj || 'Failed to copy timetable entries.')
+        showToast.error(errObj || 'Failed to copy timetable entries.')
       }
     } finally {
       setSubmitting(false)
@@ -192,12 +191,6 @@ export default function CopyTimetableModal({
 
         {/* Body */}
         <div className="p-6 space-y-5 overflow-y-auto grow">
-          {errorMessage && (
-            <div className="p-3.5 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-destructive">
-              {errorMessage}
-            </div>
-          )}
-
           {/* Target Section Selectors */}
           <div className="bg-muted/50 p-4 rounded-xl border border-border space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

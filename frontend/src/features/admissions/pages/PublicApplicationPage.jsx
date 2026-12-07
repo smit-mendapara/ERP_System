@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import showToast from '@/utils/toast'
 import admissionsApi from '../api/admissionsApi'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -10,7 +11,6 @@ export default function PublicApplicationPage() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [options, setOptions] = useState(null)
-  const [errorMessage, setErrorMessage] = useState('')
   const [submittedData, setSubmittedData] = useState(null)
   const [copied, setCopied] = useState(false)
 
@@ -75,7 +75,7 @@ export default function PublicApplicationPage() {
       }
     } catch (err) {
       console.error('Failed to load options:', err)
-      setErrorMessage('Unable to load admission options. Please refresh or try again later.')
+      showToast.error('Unable to load admission options. Please refresh or try again later.')
     } finally {
       setLoading(false)
     }
@@ -95,7 +95,7 @@ export default function PublicApplicationPage() {
 
     // Validate size
     if (file.size > MAX_FILE_SIZE) {
-      alert(`File size exceeds 5MB limit (${(file.size / (1024 * 1024)).toFixed(2)} MB).`)
+      showToast.error(`File size exceeds 5MB limit (${(file.size / (1024 * 1024)).toFixed(2)} MB).`)
       e.target.value = ''
       return
     }
@@ -103,7 +103,7 @@ export default function PublicApplicationPage() {
     // Validate extension
     const ext = '.' + file.name.split('.').pop().toLowerCase()
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
-      alert(`Unsupported file format '${ext}'. Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`)
+      showToast.error(`Unsupported file format '${ext}'. Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`)
       e.target.value = ''
       return
     }
@@ -117,31 +117,30 @@ export default function PublicApplicationPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setErrorMessage('')
 
     // Basic Validations
     if (!formData.first_name.trim() || !formData.last_name.trim()) {
-      setErrorMessage('Please provide the applicant student first and last name.')
+      showToast.error('Please provide the applicant student first and last name.')
       return
     }
     if (!formData.date_of_birth) {
-      setErrorMessage('Please provide the applicant date of birth.')
+      showToast.error('Please provide the applicant date of birth.')
       return
     }
     if (!formData.academic_year) {
-      setErrorMessage('Please select an academic year session.')
+      showToast.error('Please select an academic year session.')
       return
     }
     if (!formData.requested_class) {
-      setErrorMessage('Please select the grade/class requested.')
+      showToast.error('Please select the grade/class requested.')
       return
     }
     if (!formData.primary_guardian_name.trim() || !formData.primary_guardian_phone.trim()) {
-      setErrorMessage('Primary guardian name and contact telephone are required.')
+      showToast.error('Primary guardian name and contact telephone are required.')
       return
     }
     if (!formData.declaration) {
-      setErrorMessage('Please check the declaration box before submitting your application.')
+      showToast.error('Please check the declaration box before submitting your application.')
       return
     }
 
@@ -164,20 +163,21 @@ export default function PublicApplicationPage() {
 
       const res = await admissionsApi.submitPublicApplication(payload)
       setSubmittedData(res)
+      showToast.success('Application submitted successfully!')
     } catch (err) {
       console.error('Application submission error:', err)
       const data = err.response?.data
       if (data?.error) {
-        setErrorMessage(data.error)
+        showToast.error(data.error)
       } else if (data?.duplicate) {
-        setErrorMessage(Array.isArray(data.duplicate) ? data.duplicate[0] : data.duplicate)
+        showToast.error(Array.isArray(data.duplicate) ? data.duplicate[0] : data.duplicate)
       } else if (typeof data === 'object') {
         const firstKey = Object.keys(data)[0]
         const firstVal = data[firstKey]
         const msg = Array.isArray(firstVal) ? firstVal[0] : firstVal
-        setErrorMessage(`${firstKey.replace(/_/g, ' ')}: ${msg}`)
+        showToast.error(`${firstKey.replace(/_/g, ' ')}: ${msg}`)
       } else {
-        setErrorMessage('Failed to submit application. Please check your inputs and try again.')
+        showToast.error('Failed to submit application. Please check your inputs and try again.')
       }
     } finally {
       setSubmitting(false)
@@ -188,6 +188,7 @@ export default function PublicApplicationPage() {
     if (submittedData?.application_number) {
       navigator.clipboard.writeText(submittedData.application_number)
       setCopied(true)
+      showToast.success('Application number copied to clipboard.')
       setTimeout(() => setCopied(false), 2500)
     }
   }
@@ -352,15 +353,6 @@ export default function PublicApplicationPage() {
                 Please complete all required fields (<span className="text-rose-500">*</span>) and upload supporting documents.
               </p>
             </div>
-
-            {errorMessage && (
-              <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700 flex items-start space-x-3">
-                <svg className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{errorMessage}</span>
-              </div>
-            )}
 
             {loading ? (
               <div className="py-16 text-center text-muted-foreground space-y-3">

@@ -2,8 +2,8 @@ import { useState, useMemo, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import attendanceApi from '../api/attendanceApi'
 import staffApi from '../../staff/api/staffApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -19,7 +19,6 @@ export default function StaffAttendanceTab() {
   const [isOverride, setIsOverride] = useState(false)
   const [overrideReason, setOverrideReason] = useState('')
   const [confirmModalOpen, setConfirmModalOpen] = useState(false)
-  const [message, setMessage] = useState({ type: '', text: '' })
 
   // 1. Fetch Departments
   const { data: departmentsResponse } = useQuery({
@@ -88,14 +87,12 @@ export default function StaffAttendanceTab() {
   const saveMutation = useMutation({
     mutationFn: (payload) => attendanceApi.saveStaffBulk(payload),
     onSuccess: (data) => {
-      setMessage({
-        type: 'success',
-        text: `Staff attendance saved: ${data.present_count} Present, ${data.absent_count} Absent, ${data.half_day_count} Half Day, ${data.on_leave_count} On Leave.`,
-      })
+      showToast.success(
+        `Staff attendance saved: ${data.present_count} Present, ${data.absent_count} Absent, ${data.half_day_count} Half Day, ${data.on_leave_count} On Leave.`
+      )
       setConfirmModalOpen(false)
       queryClient.invalidateQueries(['staff-attendance-sheet'])
       queryClient.invalidateQueries(['staff-attendance-summary'])
-      setTimeout(() => setMessage({ type: '', text: '' }), 5000)
     },
     onError: (err) => {
       const errData = err.response?.data
@@ -107,7 +104,7 @@ export default function StaffAttendanceTab() {
       } else if (err.message) {
         text = err.message
       }
-      setMessage({ type: 'danger', text })
+      showToast.error(text)
       setConfirmModalOpen(false)
     },
   })
@@ -118,18 +115,16 @@ export default function StaffAttendanceTab() {
       const reasonType = sheetData?.is_holiday
         ? `Declared holiday (${sheetData.holiday_name})`
         : `${sheetData?.weekday_name || 'Selected date'} is configured as a non-working day`
-      setMessage({
-        type: 'danger',
-        text: `${reasonType}. Enable the exception override with a justification reason to record attendance.`,
-      })
+      showToast.error(
+        `${reasonType}. Enable the exception override with a justification reason to record attendance.`
+      )
       return
     }
 
     if (isOverride && !overrideReason.trim()) {
-      setMessage({
-        type: 'danger',
-        text: 'Please provide an override reason for recording attendance on a non-working day or holiday.',
-      })
+      showToast.error(
+        'Please provide an override reason for recording attendance on a non-working day or holiday.'
+      )
       return
     }
 
@@ -161,13 +156,6 @@ export default function StaffAttendanceTab() {
 
   return (
     <div className="space-y-6">
-      {/* Messages */}
-      {message.text && (
-        <Alert variant={message.type} onClose={() => setMessage({ type: '', text: '' })}>
-          {message.text}
-        </Alert>
-      )}
-
       {/* Controls */}
       <div className="bg-background p-5 rounded-xl border border-border shadow-xs">
         <h3 className="text-base font-semibold text-foreground mb-4">Select Staff Attendance Date</h3>

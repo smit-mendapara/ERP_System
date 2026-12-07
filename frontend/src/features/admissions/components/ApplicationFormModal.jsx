@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import Modal from '@/components/ui/AppModal'
+import showToast from '@/utils/toast'
 import { admissionsApi } from '../api/admissionsApi'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -68,7 +69,6 @@ export function ApplicationFormModal({
     internal_remarks: '',
   })
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState(null)
 
   useEffect(() => {
     if (application) {
@@ -136,7 +136,6 @@ export function ApplicationFormModal({
         internal_remarks: '',
       })
     }
-    setError(null)
   }, [application, isOpen, academicYears, classGrades])
 
   const handleChange = (e) => {
@@ -146,14 +145,15 @@ export function ApplicationFormModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError(null)
     setSaving(true)
 
     try {
       if (application) {
         await admissionsApi.updateApplication(application.id, formData)
+        showToast.success('Application updated successfully.')
       } else {
         await admissionsApi.createApplication(formData)
+        showToast.success('Application created successfully.')
       }
       onSaved()
       onClose()
@@ -164,9 +164,9 @@ export function ApplicationFormModal({
         const msg = Object.entries(data)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
           .join('\n')
-        setError(msg)
+        showToast.error(msg)
       } else {
-        setError('Failed to save application. Please verify all required fields.')
+        showToast.error('Failed to save application. Please verify all required fields.')
       }
     } finally {
       setSaving(false)
@@ -181,12 +181,6 @@ export function ApplicationFormModal({
       maxWidth="max-w-3xl"
     >
       <form onSubmit={handleSubmit} className="space-y-6 max-h-[75vh] overflow-y-auto px-1 pr-2">
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg whitespace-pre-line">
-            {error}
-          </div>
-        )}
-
         {/* Section 1: Target Placement */}
         <div>
           <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-2">

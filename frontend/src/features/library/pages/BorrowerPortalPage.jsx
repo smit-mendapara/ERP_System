@@ -6,6 +6,7 @@ import libraryApi from '../api/libraryApi'
 import Badge from '@/components/ui/AppBadge'
 import AppSelect from '@/components/ui/AppSelect'
 import AppPagination from '@/components/ui/AppPagination'
+import showToast from '@/utils/toast'
 
 export default function BorrowerPortalPage() {
   const navigate = useNavigate()
@@ -21,8 +22,6 @@ export default function BorrowerPortalPage() {
   const [historyPage, setHistoryPage] = useState(1)
   const [reserveModalBook, setReserveModalBook] = useState(null)
   const [reserveNotes, setReserveNotes] = useState('')
-  const [actionMessage, setActionMessage] = useState(null)
-  const [actionError, setActionError] = useState(null)
 
   // 1. Borrower Profile & Eligibility
   const {
@@ -89,12 +88,10 @@ export default function BorrowerPortalPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-library-loans'] })
       queryClient.invalidateQueries({ queryKey: ['my-library-profile'] })
-      setActionMessage('Book loan renewed successfully!')
-      setActionError(null)
+      showToast.success('Book loan renewed successfully!')
     },
     onError: (err) => {
-      setActionError(err.response?.data?.detail || 'Failed to renew book.')
-      setActionMessage(null)
+      showToast.error(err.response?.data?.detail || 'Failed to renew book.')
     },
   })
 
@@ -105,12 +102,10 @@ export default function BorrowerPortalPage() {
       queryClient.invalidateQueries({ queryKey: ['my-library-profile'] })
       setReserveModalBook(null)
       setReserveNotes('')
-      setActionMessage('Book reserved successfully! You will be notified when it becomes ready for pickup.')
-      setActionError(null)
+      showToast.success('Book reserved successfully! You will be notified when it becomes ready for pickup.')
     },
     onError: (err) => {
-      setActionError(err.response?.data?.detail || 'Failed to place reservation.')
-      setActionMessage(null)
+      showToast.error(err.response?.data?.detail || 'Failed to place reservation.')
     },
   })
 
@@ -118,12 +113,10 @@ export default function BorrowerPortalPage() {
     mutationFn: (reservationId) => libraryApi.selfCancelReservation(reservationId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-library-reservations'] })
-      setActionMessage('Reservation cancelled successfully.')
-      setActionError(null)
+      showToast.success('Reservation cancelled successfully.')
     },
     onError: (err) => {
-      setActionError(err.response?.data?.detail || 'Failed to cancel reservation.')
-      setActionMessage(null)
+      showToast.error(err.response?.data?.detail || 'Failed to cancel reservation.')
     },
   })
 
@@ -246,31 +239,6 @@ export default function BorrowerPortalPage() {
           >
             View Details
           </button>
-        </div>
-      )}
-
-      {/* Dismissible Feedback Banners */}
-      {actionMessage && (
-        <div className="bg-primary/10 border border-primary/30 text-primary px-4 py-3 rounded-xl text-sm flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-            </svg>
-            <span>{actionMessage}</span>
-          </div>
-          <button onClick={() => setActionMessage(null)} className="text-primary hover:text-primary text-sm font-semibold">✕</button>
-        </div>
-      )}
-
-      {actionError && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl text-sm flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <svg className="w-5 h-5 text-rose-600" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
-            <span>{actionError}</span>
-          </div>
-          <button onClick={() => setActionError(null)} className="text-rose-600 hover:text-rose-800 text-sm font-semibold">✕</button>
         </div>
       )}
 

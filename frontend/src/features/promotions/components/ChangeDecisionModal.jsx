@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { promotionsApi } from '../api/promotionsApi'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function ChangeDecisionModal({
@@ -15,7 +16,6 @@ export default function ChangeDecisionModal({
   const [destinationSectionId, setDestinationSectionId] = useState('')
   const [sections, setSections] = useState([])
   const [reason, setReason] = useState('')
-  const [error, setError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoadingSections, setIsLoadingSections] = useState(false)
 
@@ -25,7 +25,6 @@ export default function ChangeDecisionModal({
       setDestinationClassId(decisionRecord.destination_class || '')
       setDestinationSectionId(decisionRecord.destination_section || '')
       setReason('')
-      setError(null)
     }
   }, [decisionRecord])
 
@@ -57,20 +56,19 @@ export default function ChangeDecisionModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError(null)
 
     if (!reason.trim()) {
-      setError('A detailed justification reason is mandatory for altering a finalized decision.')
+      showToast.error('A detailed justification reason is mandatory for altering a finalized decision.')
       return
     }
 
     if (isPlacementRequired) {
       if (!destinationClassId) {
-        setError('Please select a destination class.')
+        showToast.error('Please select a destination class.')
         return
       }
       if (!destinationSectionId) {
-        setError('Please select a destination section.')
+        showToast.error('Please select a destination section.')
         return
       }
     }
@@ -83,10 +81,11 @@ export default function ChangeDecisionModal({
         destination_section_id: isPlacementRequired ? destinationSectionId : null,
         reason: reason.trim(),
       })
+      showToast.success('Promotion decision updated.')
       onClose()
     } catch (err) {
       const msg = err.response?.data?.reason || err.response?.data?.detail || err.response?.data?.non_field_errors || err.message
-      setError(typeof msg === 'object' ? JSON.stringify(msg) : msg)
+      showToast.error(typeof msg === 'object' ? JSON.stringify(msg) : msg)
     } finally {
       setIsSubmitting(false)
     }
@@ -111,11 +110,6 @@ export default function ChangeDecisionModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
-              {error}
-            </div>
-          )}
 
           {/* Student Profile Snapshot */}
           <div className="p-3.5 bg-muted/50 border border-border rounded-xl flex items-center justify-between text-xs">

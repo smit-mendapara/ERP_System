@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
+import showToast from '@/utils/toast'
 import { api } from '../../../services/api'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -11,7 +12,6 @@ export default function BulkIssueModal({ isOpen, onClose }) {
   const [selectedStudents, setSelectedStudents] = useState([])
   const [customInputs, setCustomInputs] = useState({})
   const [bulkResult, setBulkResult] = useState(null)
-  const [feedback, setFeedback] = useState({ error: '', success: '' })
 
   const { data: types = [] } = useQuery({
     queryKey: ['certificate-types'],
@@ -47,9 +47,10 @@ export default function BulkIssueModal({ isOpen, onClose }) {
     onSuccess: (data) => {
       setBulkResult(data)
       queryClient.invalidateQueries(['certificates-register'])
+      showToast.success(`Bulk issuance complete: ${data.issued_count} of ${data.total} certificate(s) issued.`)
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || err.response?.data?.error || 'Bulk issuance failed.', success: '' })
+      showToast.error(err.response?.data?.detail || err.response?.data?.error || 'Bulk issuance failed.')
     },
   })
 
@@ -70,7 +71,7 @@ export default function BulkIssueModal({ isOpen, onClose }) {
   const handleExecute = (e) => {
     e.preventDefault()
     if (selectedStudents.length === 0) {
-      setFeedback({ error: 'Please select at least one student.', success: '' })
+      showToast.error('Please select at least one student.')
       return
     }
 
@@ -106,12 +107,6 @@ export default function BulkIssueModal({ isOpen, onClose }) {
             </svg>
           </button>
         </div>
-
-        {feedback.error && (
-          <div className="p-3 mb-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl">
-            {feedback.error}
-          </div>
-        )}
 
         {bulkResult ? (
           <div className="space-y-4">

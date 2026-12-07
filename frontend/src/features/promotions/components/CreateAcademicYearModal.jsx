@@ -1,30 +1,29 @@
 import React, { useState } from 'react'
+import showToast from '@/utils/toast'
 
 export default function CreateAcademicYearModal({ isOpen, onClose, onSuccess, sourceYear }) {
   const [name, setName] = useState('')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
-  const [error, setError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   if (!isOpen) return null
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError(null)
 
     if (!name.trim() || !startDate || !endDate) {
-      setError('Please fill in all required fields.')
+      showToast.error('Please fill in all required fields.')
       return
     }
 
     if (endDate <= startDate) {
-      setError('End date must be strictly after the start date.')
+      showToast.error('End date must be strictly after the start date.')
       return
     }
 
     if (sourceYear && startDate <= sourceYear.start_date) {
-      setError(`Destination start date (${startDate}) must follow source year start date (${sourceYear.start_date}).`)
+      showToast.error(`Destination start date (${startDate}) must follow source year start date (${sourceYear.start_date}).`)
       return
     }
 
@@ -36,10 +35,11 @@ export default function CreateAcademicYearModal({ isOpen, onClose, onSuccess, so
         start_date: startDate,
         end_date: endDate,
       })
+      showToast.success('Academic year created.')
       onClose()
     } catch (err) {
       const msg = err.response?.data?.name || err.response?.data?.start_date || err.response?.data?.detail || err.message
-      setError(typeof msg === 'object' ? JSON.stringify(msg) : msg)
+      showToast.error(typeof msg === 'object' ? JSON.stringify(msg) : msg)
     } finally {
       setIsSubmitting(false)
     }
@@ -64,11 +64,6 @@ export default function CreateAcademicYearModal({ isOpen, onClose, onSuccess, so
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
-              {error}
-            </div>
-          )}
 
           <div className="p-3 bg-blue-50 border border-blue-100 rounded-xl text-xs text-blue-800 space-y-1">
             <span className="font-semibold">Note on Session Activation:</span>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import showToast from '@/utils/toast'
 import { admissionsApi } from '../api/admissionsApi'
 
 export function StudentInviteAcceptPage() {
@@ -14,7 +15,6 @@ export function StudentInviteAcceptPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [submitting, setSubmitting] = useState(false)
-  const [formError, setFormError] = useState(null)
   const [success, setSuccess] = useState(false)
 
   useEffect(() => {
@@ -40,15 +40,14 @@ export function StudentInviteAcceptPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setFormError(null)
 
     if (password.length < 8) {
-      setFormError('Password must be at least 8 characters long.')
+      showToast.error('Password must be at least 8 characters long.')
       return
     }
 
     if (password !== confirmPassword) {
-      setFormError('Passwords do not match.')
+      showToast.error('Passwords do not match.')
       return
     }
 
@@ -60,6 +59,7 @@ export function StudentInviteAcceptPage() {
         password,
       })
       setSuccess(true)
+      showToast.success('Account created successfully!')
     } catch (err) {
       console.error('Registration failed:', err)
       const data = err.response?.data
@@ -67,9 +67,9 @@ export function StudentInviteAcceptPage() {
         const msg = Object.entries(data)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
           .join('\n')
-        setFormError(msg)
+        showToast.error(msg)
       } else {
-        setFormError('Failed to create account. Please check your credentials.')
+        showToast.error('Failed to create account. Please check your credentials.')
       }
     } finally {
       setSubmitting(false)
@@ -146,12 +146,6 @@ export function StudentInviteAcceptPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          {formError && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg whitespace-pre-line">
-              {formError}
-            </div>
-          )}
-
           <div>
             <label className="block font-semibold text-foreground mb-1">Choose Username *</label>
             <input

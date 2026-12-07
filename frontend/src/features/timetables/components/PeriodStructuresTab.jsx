@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { timetablesApi } from '../api/timetablesApi'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function PeriodStructuresTab() {
@@ -8,8 +9,6 @@ export default function PeriodStructuresTab() {
   const [structures, setStructures] = useState([])
   const [selectedStructure, setSelectedStructure] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [statusMessage, setStatusMessage] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
 
   // Modals
   const [isStructureModalOpen, setIsStructureModalOpen] = useState(false)
@@ -54,7 +53,6 @@ export default function PeriodStructuresTab() {
 
   const loadStructures = async (yearId) => {
     setLoading(true)
-    setErrorMessage(null)
     try {
       const res = await timetablesApi.getPeriodStructures({ academic_year: yearId })
       const list = Array.isArray(res) ? res : (res?.data?.results || res?.data || [])
@@ -65,7 +63,7 @@ export default function PeriodStructuresTab() {
         setSelectedStructure(null)
       }
     } catch (err) {
-      setErrorMessage('Failed to load period structures.')
+      showToast.error('Failed to load period structures.')
     } finally {
       setLoading(false)
     }
@@ -73,28 +71,26 @@ export default function PeriodStructuresTab() {
 
   const handleCreateStructure = async (e) => {
     e.preventDefault()
-    setErrorMessage(null)
     try {
       const res = await timetablesApi.createPeriodStructure({
         name: structureForm.name.trim(),
         academic_year: selectedYearId,
         is_default: structureForm.is_default,
       })
-      setStatusMessage('Period structure created.')
+      showToast.success('Period structure created.')
       setIsStructureModalOpen(false)
       setStructureForm({ name: '', is_default: false })
       await loadStructures(selectedYearId)
       setSelectedStructure(res.data || res)
     } catch (err) {
       const errObj = err.response?.data
-      setErrorMessage(typeof errObj === 'object' ? JSON.stringify(errObj) : 'Failed to create structure.')
+      showToast.error(typeof errObj === 'object' ? JSON.stringify(errObj) : 'Failed to create structure.')
     }
   }
 
   const handleSavePeriod = async (e) => {
     e.preventDefault()
     if (!selectedStructure) return
-    setErrorMessage(null)
 
     try {
       if (editingPeriod) {
@@ -106,7 +102,7 @@ export default function PeriodStructuresTab() {
           start_time: periodForm.start_time,
           end_time: periodForm.end_time,
         })
-        setStatusMessage('Period updated.')
+        showToast.success('Period updated.')
       } else {
         await timetablesApi.createPeriod({
           period_structure: selectedStructure.id,
@@ -116,14 +112,14 @@ export default function PeriodStructuresTab() {
           start_time: periodForm.start_time,
           end_time: periodForm.end_time,
         })
-        setStatusMessage('Period added.')
+        showToast.success('Period added.')
       }
       setIsPeriodModalOpen(false)
       setEditingPeriod(null)
       await loadStructures(selectedYearId)
     } catch (err) {
       const errObj = err.response?.data
-      setErrorMessage(typeof errObj === 'object' ? JSON.stringify(errObj) : 'Failed to save period.')
+      showToast.error(typeof errObj === 'object' ? JSON.stringify(errObj) : 'Failed to save period.')
     }
   }
 
@@ -131,10 +127,10 @@ export default function PeriodStructuresTab() {
     if (!window.confirm('Are you sure you want to delete this period? Any timetable entries in this slot will be affected.')) return
     try {
       await timetablesApi.deletePeriod(periodId)
-      setStatusMessage('Period removed.')
+      showToast.success('Period removed.')
       await loadStructures(selectedYearId)
     } catch (err) {
-      setErrorMessage(err.response?.data?.error || 'Failed to delete period.')
+      showToast.error(err.response?.data?.error || 'Failed to delete period.')
     }
   }
 
@@ -199,19 +195,6 @@ export default function PeriodStructuresTab() {
           New Period Structure
         </button>
       </div>
-
-      {statusMessage && (
-        <div className="p-4 bg-primary/10 border border-primary/30 rounded-xl text-xs font-semibold text-primary flex items-center justify-between">
-          <span>{statusMessage}</span>
-          <button onClick={() => setStatusMessage(null)} className="text-primary font-bold ml-2 cursor-pointer">✕</button>
-        </div>
-      )}
-      {errorMessage && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-red-800 flex items-center justify-between">
-          <span>{errorMessage}</span>
-          <button onClick={() => setErrorMessage(null)} className="text-destructive font-bold ml-2 cursor-pointer">✕</button>
-        </div>
-      )}
 
       {/* Main Split Layout: Structure List vs Periods Detail */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

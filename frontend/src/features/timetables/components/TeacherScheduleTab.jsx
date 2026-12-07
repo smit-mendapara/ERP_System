@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import { timetablesApi } from '../api/timetablesApi'
 import TimetableGrid from './TimetableGrid'
+import showToast from '@/utils/toast'
 
 export default function TeacherScheduleTab() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState(null)
 
   useEffect(() => {
     loadSchedule()
@@ -13,12 +13,11 @@ export default function TeacherScheduleTab() {
 
   const loadSchedule = async () => {
     setLoading(true)
-    setErrorMessage(null)
     try {
       const res = await timetablesApi.getMySchedule()
       setData(res.data || res)
     } catch (err) {
-      setErrorMessage(err.response?.data?.error || 'Failed to load teaching schedule.')
+      showToast.error(err.response?.data?.error || 'Failed to load teaching schedule.')
     } finally {
       setLoading(false)
     }
@@ -66,12 +65,6 @@ export default function TeacherScheduleTab() {
           Print Schedule
         </button>
       </div>
-
-      {errorMessage && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs font-semibold text-red-800">
-          {errorMessage}
-        </div>
-      )}
 
       {loading ? (
         <div className="p-16 text-center text-muted-foreground bg-background rounded-xl border border-border">

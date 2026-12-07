@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
+import showToast from '@/utils/toast'
 import FullPageCertificatePreview from './FullPageCertificatePreview'
 
 export default function CertificateDetailModal({ certificateId, onClose }) {
@@ -9,7 +10,6 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
   const [cancelReason, setCancelReason] = useState('')
   const [reissueModalOpen, setReissueModalOpen] = useState(false)
   const [reissueInputs, setReissueInputs] = useState({})
-  const [feedback, setFeedback] = useState({ error: '', success: '' })
 
   const { data: cert } = useQuery({
     queryKey: ['certificate-detail', certificateId],
@@ -24,11 +24,10 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
       queryClient.invalidateQueries(['certificate-detail', certificateId])
       setCancelModalOpen(false)
       setCancelReason('')
-      setFeedback({ error: '', success: 'Certificate cancelled successfully.' })
-      setTimeout(() => setFeedback({ error: '', success: '' }), 3500)
+      showToast.success('Certificate cancelled successfully.')
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || 'Failed to cancel certificate.', success: '' })
+      showToast.error(err.response?.data?.detail || 'Failed to cancel certificate.')
     },
   })
 
@@ -37,10 +36,11 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['certificates-register'])
       setReissueModalOpen(false)
+      showToast.success('Certificate re-issued successfully.')
       onClose()
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || 'Failed to re-issue certificate.', success: '' })
+      showToast.error(err.response?.data?.detail || 'Failed to re-issue certificate.')
     },
   })
 
@@ -65,11 +65,6 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
             <p className="text-xs text-muted-foreground mb-3">
               This permanently cancels {cert?.number} and flags it on the verification portal.
             </p>
-            {feedback.error && (
-              <div className="p-2.5 mb-3 bg-rose-50 text-rose-800 text-xs rounded-xl">
-                {feedback.error}
-              </div>
-            )}
             <textarea
               rows={3}
               placeholder="Mandatory cancellation reason..."
@@ -107,11 +102,6 @@ export default function CertificateDetailModal({ certificateId, onClose }) {
             <p className="text-xs text-muted-foreground mb-3">
               Issues a fresh certificate linked to {cert?.number} with a new sequential number.
             </p>
-            {feedback.error && (
-              <div className="p-2.5 mb-3 bg-rose-50 text-rose-800 text-xs rounded-xl">
-                {feedback.error}
-              </div>
-            )}
             <div className="flex justify-end space-x-2 mt-4">
               <button
                 type="button"

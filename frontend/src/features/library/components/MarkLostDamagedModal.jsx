@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function MarkLostDamagedModal({
@@ -13,19 +14,17 @@ export default function MarkLostDamagedModal({
   const [compensation, setCompensation] = useState('')
   const [notes, setNotes] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
 
   if (!isOpen) return null
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!copyId) {
-      setError('Please select an affected physical copy.')
+      showToast.error('Please select an affected physical copy.')
       return
     }
 
     setIsSubmitting(true)
-    setError('')
     try {
       await onSubmit({
         copy_id: copyId,
@@ -34,9 +33,10 @@ export default function MarkLostDamagedModal({
         replacement_or_compensation_details: compensation,
         notes,
       })
+      showToast.success('Copy incident recorded.')
       onClose()
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to record copy incident.')
+      showToast.error(err.response?.data?.detail || 'Failed to record copy incident.')
     } finally {
       setIsSubmitting(false)
     }
@@ -49,12 +49,6 @@ export default function MarkLostDamagedModal({
           <h3 className="text-base font-bold text-foreground">Record Lost or Damaged Book Copy</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
-
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>

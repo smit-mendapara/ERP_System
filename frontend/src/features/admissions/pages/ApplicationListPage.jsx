@@ -6,6 +6,7 @@ import Badge from '@/components/ui/AppBadge'
 import AppPagination from '@/components/ui/AppPagination'
 import ApplicationFormModal from '../components/ApplicationFormModal'
 import AdmissionConfirmModal from '../components/AdmissionConfirmModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 function getStatusBadgeVariant(status) {
@@ -152,9 +153,10 @@ export function ApplicationListPage() {
       if (filters.date_to) params.date_to = filters.date_to
 
       await admissionsApi.exportApplicationsCsv(params)
+      showToast.success('Applications CSV exported.')
     } catch (err) {
       console.error('CSV export failed:', err)
-      alert('Failed to export applications CSV.')
+      showToast.error('Failed to export applications CSV.')
     } finally {
       setExporting(false)
     }

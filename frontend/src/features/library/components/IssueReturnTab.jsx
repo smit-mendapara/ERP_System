@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function IssueReturnTab({
@@ -20,7 +21,6 @@ export default function IssueReturnTab({
   const [copyInput, setCopyInput] = useState('')
   const [foundCopy, setFoundCopy] = useState(null)
   const [isLookingUpCopy, setIsLookingUpCopy] = useState(false)
-  const [copyError, setCopyError] = useState('')
 
   // Return State
   const [returnInput, setReturnInput] = useState('')
@@ -28,7 +28,6 @@ export default function IssueReturnTab({
   const [returnCondition, setReturnCondition] = useState('GOOD')
   const [returnNotes, setReturnNotes] = useState('')
   const [isLookingUpReturn, setIsLookingUpReturn] = useState(false)
-  const [returnError, setReturnError] = useState('')
 
   // Borrower search
   const handleSearchBorrower = async (e) => {
@@ -57,13 +56,12 @@ export default function IssueReturnTab({
     e.preventDefault()
     if (!copyInput.trim()) return
     setIsLookingUpCopy(true)
-    setCopyError('')
     setFoundCopy(null)
     try {
       const copy = await onLookupCopy(copyInput.trim())
       setFoundCopy(copy)
     } catch (err) {
-      setCopyError(err.response?.data?.detail || 'Copy not found with that barcode or accession number.')
+      showToast.error(err.response?.data?.detail || 'Copy not found with that barcode or accession number.')
     } finally {
       setIsLookingUpCopy(false)
     }
@@ -88,14 +86,13 @@ export default function IssueReturnTab({
     e.preventDefault()
     if (!returnInput.trim()) return
     setIsLookingUpReturn(true)
-    setReturnError('')
     setReturnFoundCopy(null)
     try {
       const copy = await onLookupCopy(returnInput.trim())
       setReturnFoundCopy(copy)
       if (copy.condition) setReturnCondition(copy.condition)
     } catch (err) {
-      setReturnError(err.response?.data?.detail || 'Copy not found.')
+      showToast.error(err.response?.data?.detail || 'Copy not found.')
     } finally {
       setIsLookingUpReturn(false)
     }
@@ -277,12 +274,6 @@ export default function IssueReturnTab({
               </button>
             </form>
 
-            {copyError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
-                {copyError}
-              </div>
-            )}
-
             {foundCopy && (
               <div className="p-4 bg-muted/50 rounded-xl border border-border space-y-3">
                 <div className="flex justify-between items-start">
@@ -347,12 +338,6 @@ export default function IssueReturnTab({
               {isLookingUpReturn ? 'Finding...' : 'Identify Copy'}
             </button>
           </form>
-
-          {returnError && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
-              {returnError}
-            </div>
-          )}
 
           {returnFoundCopy && (
             <div className="p-5 bg-muted/50 rounded-xl border border-border space-y-4">

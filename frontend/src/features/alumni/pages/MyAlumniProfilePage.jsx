@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { alumniApi } from '../api/alumniApi'
+import showToast from '@/utils/toast'
 import Badge from '@/components/ui/AppBadge'
 
 export default function MyAlumniProfilePage() {
   const [formData, setFormData] = useState({})
   const [isSaving, setIsSaving] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
 
   const { data: profile, isLoading, refetch } = useQuery({
     queryKey: ['portal-alumni-me'],
@@ -34,7 +33,6 @@ export default function MyAlumniProfilePage() {
         achievements: profile.achievements || '',
         hide_from_directory: profile.hide_from_directory || false,
       })
-      setErrorMsg('')
     }
   }, [profile])
 
@@ -48,15 +46,13 @@ export default function MyAlumniProfilePage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setErrorMsg('')
-    setSuccessMsg('')
     try {
       setIsSaving(true)
       await alumniApi.updatePortalMe(formData)
-      setSuccessMsg('Your alumni profile has been saved successfully!')
+      showToast.success('Your alumni profile has been saved successfully!')
       refetch()
     } catch (err) {
-      setErrorMsg(err.response?.data?.detail || err.response?.data?.[0] || err.message || 'Failed to update profile.')
+      showToast.error(err.response?.data?.detail || err.response?.data?.[0] || err.message || 'Failed to update profile.')
     } finally {
       setIsSaving(false)
     }
@@ -75,18 +71,6 @@ export default function MyAlumniProfilePage() {
           Keep your contact information, higher education, and career achievements up to date with your alma mater.
         </p>
       </div>
-
-      {errorMsg && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 text-destructive text-sm rounded-xl">
-          {errorMsg}
-        </div>
-      )}
-
-      {successMsg && (
-        <div className="p-4 bg-primary/10 border border-primary/30 text-primary text-sm rounded-xl">
-          {successMsg}
-        </div>
-      )}
 
       {/* DNC Notice if flagged by administration */}
       {profile?.do_not_contact && (

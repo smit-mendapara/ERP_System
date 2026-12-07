@@ -5,6 +5,7 @@ import CreateAcademicYearModal from '../components/CreateAcademicYearModal'
 import PromotionPreviewModal from '../components/PromotionPreviewModal'
 import RollNumberReshuffleModal from '../components/RollNumberReshuffleModal'
 import GraduateClassModal from '../components/GraduateClassModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function PromotionDashboardPage() {
@@ -20,8 +21,6 @@ export default function PromotionDashboardPage() {
   const [destinationClasses, setDestinationClasses] = useState([])
 
   const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [successMsg, setSuccessMsg] = useState(null)
 
   // Modals
   const [isCreateYearModalOpen, setIsCreateYearModalOpen] = useState(false)
@@ -41,7 +40,6 @@ export default function PromotionDashboardPage() {
 
   const loadInitialData = async () => {
     setIsLoading(true)
-    setError(null)
     try {
       const [years, transList] = await Promise.all([
         promotionsApi.getAcademicYears(),
@@ -63,7 +61,7 @@ export default function PromotionDashboardPage() {
       }
     } catch (err) {
       console.error(err)
-      setError('Failed to load promotion dashboard data.')
+      showToast.error('Failed to load promotion dashboard data.')
     } finally {
       setIsLoading(false)
     }
@@ -89,15 +87,13 @@ export default function PromotionDashboardPage() {
       setDestinationClasses(destClasses)
     } catch (err) {
       console.error(err)
-      setError('Failed to load transition progress.')
+      showToast.error('Failed to load transition progress.')
     }
   }
 
   // 3. Handle Initialize or Select Transition
   const handleSelectOrCreateTransition = async (sourceId, destId) => {
     if (!sourceId || !destId) return
-    setError(null)
-    setSuccessMsg(null)
     setIsLoading(true)
     try {
       const transition = await promotionsApi.createTransition({
@@ -108,10 +104,10 @@ export default function PromotionDashboardPage() {
       // update transitions list
       const updated = await promotionsApi.getTransitions()
       setTransitions(updated)
-      setSuccessMsg(`Active transition session loaded: ${transition.source_academic_year_name} -> ${transition.destination_academic_year_name}`)
+      showToast.success(`Active transition session loaded: ${transition.source_academic_year_name} -> ${transition.destination_academic_year_name}`)
     } catch (err) {
       const msg = err.response?.data?.detail || err.response?.data?.non_field_errors || err.message
-      setError(typeof msg === 'object' ? JSON.stringify(msg) : msg)
+      showToast.error(typeof msg === 'object' ? JSON.stringify(msg) : msg)
     } finally {
       setIsLoading(false)
     }
@@ -129,30 +125,28 @@ export default function PromotionDashboardPage() {
   // Handle Whole School Promotion Preview
   const handlePreviewWholeSchool = async () => {
     if (!activeTransition) return
-    setError(null)
     try {
       const summary = await promotionsApi.previewWholeSchoolPromotion(activeTransition.id)
       setPreviewSummary(summary)
       setIsPreviewModalOpen(true)
     } catch (err) {
-      setError(err.response?.data?.detail || err.message)
+      showToast.error(err.response?.data?.detail || err.message)
     }
   }
 
   const handleConfirmWholeSchool = async () => {
     if (!activeTransition) return
     setIsConfirmingWholeSchool(true)
-    setError(null)
     try {
       await promotionsApi.confirmWholeSchoolPromotion(activeTransition.id)
       setIsPreviewModalOpen(false)
-      setSuccessMsg('Whole-school promotion successfully confirmed and enacted!')
+      showToast.success('Whole-school promotion successfully confirmed and enacted!')
       // Reload transition and progress
       const refreshed = await promotionsApi.getTransition(activeTransition.id)
       setActiveTransition(refreshed)
       await loadTransitionDetails(refreshed.id, refreshed.destination_academic_year)
     } catch (err) {
-      setError(err.response?.data?.detail || err.message)
+      showToast.error(err.response?.data?.detail || err.message)
     } finally {
       setIsConfirmingWholeSchool(false)
     }
@@ -175,7 +169,7 @@ export default function PromotionDashboardPage() {
       }
       setIsReshuffleModalOpen(true)
     } catch (err) {
-      setError('Failed to load class sections for reshuffle.')
+      showToast.error('Failed to load class sections for reshuffle.')
     }
   }
 
@@ -225,24 +219,6 @@ export default function PromotionDashboardPage() {
           )}
         </div>
       </div>
-
-      {/* Notifications */}
-      {error && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-sm text-destructive flex items-center justify-between">
-          <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-destructive hover:text-destructive text-xs font-semibold">
-            Dismiss
-          </button>
-        </div>
-      )}
-      {successMsg && (
-        <div className="p-4 bg-primary/10 border border-primary/30 rounded-xl text-sm text-primary flex items-center justify-between">
-          <span>{successMsg}</span>
-          <button onClick={() => setSuccessMsg(null)} className="text-emerald-500 hover:text-primary text-xs font-semibold">
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Academic Year Transition Selection Card */}
       <div className="bg-background rounded-2xl border border-border shadow-2xs p-5">
@@ -551,7 +527,7 @@ export default function PromotionDashboardPage() {
         sections={reshuffleSections}
         destinationYearId={activeTransition?.destination_academic_year}
         onSuccess={(res) => {
-          setSuccessMsg(`Roll numbers successfully reshuffled for ${res.total_students} students!`)
+          showToast.success(`Roll numbers successfully reshuffled for ${res.total_students} students!`)
         }}
       />
 
@@ -561,7 +537,7 @@ export default function PromotionDashboardPage() {
         cls={graduationClassRecord}
         transition={activeTransition}
         onSuccess={(res) => {
-          setSuccessMsg(`Successfully graduated ${res.graduated_count} students to Alumni cohort '${res.batch_name}'!`)
+          showToast.success(`Successfully graduated ${res.graduated_count} students to Alumni cohort '${res.batch_name}'!`)
           if (activeTransition) {
             loadTransitionDetails(activeTransition.id, activeTransition.destination_academic_year)
           }

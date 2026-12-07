@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import examsApi from '../api/examsApi'
+import showToast from '@/utils/toast'
 import PaginationBar from '../components/PaginationBar'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -11,8 +12,6 @@ export default function TeacherExamsPage() {
   const [marksDraft, setMarksDraft] = useState({})
   const [marksPage, setMarksPage] = useState(1)
   const [resultsPage, setResultsPage] = useState(1)
-  const [feedback, setFeedback] = useState('')
-  const [errorMsg, setErrorMsg] = useState('')
   const [csvErrors, setCsvErrors] = useState([])
 
   const { data: exams = [], isLoading } = useQuery({
@@ -51,10 +50,9 @@ export default function TeacherExamsPage() {
     }
   }, [marksGrid])
 
-  const notify = (msg) => { setErrorMsg(''); setFeedback(msg) }
+  const notify = (msg) => showToast.success(msg)
   const fail = (err) => {
-    setFeedback('')
-    setErrorMsg(err?.response?.data?.detail || JSON.stringify(err?.response?.data || err.message))
+    showToast.error(err?.response?.data?.detail || JSON.stringify(err?.response?.data || err.message))
   }
 
   const saveMut = useMutation({
@@ -106,9 +104,6 @@ export default function TeacherExamsPage() {
           ))}
         </AppSelect>
       </div>
-
-      {feedback && <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 text-xs text-primary font-medium">{feedback}</div>}
-      {errorMsg && <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">{errorMsg}</div>}
 
       {currentExam?.class_teacher_sections?.length > 0 && (
         <div className="bg-background p-5 rounded-2xl border border-border space-y-3">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { promotionsApi } from '../api/promotionsApi'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function PromotionHistoryPage() {
@@ -21,7 +22,6 @@ export default function PromotionHistoryPage() {
 
   const [isLoading, setIsLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false)
-  const [error, setError] = useState(null)
 
   useEffect(() => {
     promotionsApi.getAcademicYears().then(setAcademicYears).catch(console.error)
@@ -33,7 +33,6 @@ export default function PromotionHistoryPage() {
 
   const loadHistory = async () => {
     setIsLoading(true)
-    setError(null)
     try {
       const params = {
         page: currentPage,
@@ -51,7 +50,7 @@ export default function PromotionHistoryPage() {
       setTotalCount(data.count || (data.results || data).length)
     } catch (err) {
       console.error(err)
-      setError('Failed to load promotion history records.')
+      showToast.error('Failed to load promotion history records.')
     } finally {
       setIsLoading(false)
     }
@@ -94,9 +93,10 @@ export default function PromotionHistoryPage() {
       document.body.appendChild(link)
       link.click()
       link.parentNode.removeChild(link)
+      showToast.success('Promotion history CSV exported.')
     } catch (err) {
       console.error(err)
-      alert('Failed to export promotion history CSV.')
+      showToast.error('Failed to export promotion history CSV.')
     } finally {
       setIsExporting(false)
     }
@@ -139,12 +139,6 @@ export default function PromotionHistoryPage() {
           </button>
         </div>
       </div>
-
-      {error && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
-          {error}
-        </div>
-      )}
 
       {/* Filter Bar */}
       <div className="bg-background rounded-2xl border border-border shadow-2xs p-4 space-y-3">

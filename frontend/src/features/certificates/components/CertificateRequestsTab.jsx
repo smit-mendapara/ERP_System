@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
+import showToast from '@/utils/toast'
 import Badge from '@/components/ui/AppBadge'
 import AppPagination from '@/components/ui/AppPagination'
 
@@ -11,7 +12,6 @@ export default function CertificateRequestsTab() {
   const [rejectModalOpen, setRejectModalOpen] = useState(false)
   const [activeRequest, setActiveRequest] = useState(null)
   const [rejectionReason, setRejectionReason] = useState('')
-  const [feedback, setFeedback] = useState({ error: '', success: '' })
 
   const { data: requestsResponse, isLoading } = useQuery({
     queryKey: ['certificate-requests', statusFilter, page],
@@ -27,11 +27,10 @@ export default function CertificateRequestsTab() {
     onSuccess: () => {
       queryClient.invalidateQueries(['certificate-requests'])
       queryClient.invalidateQueries(['certificates-register'])
-      setFeedback({ error: '', success: 'Request approved and certificate issued!' })
-      setTimeout(() => setFeedback({ error: '', success: '' }), 3500)
+      showToast.success('Request approved and certificate issued!')
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || 'Failed to approve request.', success: '' })
+      showToast.error(err.response?.data?.detail || 'Failed to approve request.')
     },
   })
 
@@ -42,11 +41,10 @@ export default function CertificateRequestsTab() {
       setRejectModalOpen(false)
       setActiveRequest(null)
       setRejectionReason('')
-      setFeedback({ error: '', success: 'Request rejected.' })
-      setTimeout(() => setFeedback({ error: '', success: '' }), 3500)
+      showToast.success('Request rejected.')
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || 'Failed to reject request.', success: '' })
+      showToast.error(err.response?.data?.detail || 'Failed to reject request.')
     },
   })
 
@@ -95,17 +93,6 @@ export default function CertificateRequestsTab() {
           ))}
         </div>
       </div>
-
-      {feedback.success && (
-        <div className="p-3 bg-primary/10 border border-primary/30 text-primary text-xs rounded-xl">
-          {feedback.success}
-        </div>
-      )}
-      {feedback.error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl">
-          {feedback.error}
-        </div>
-      )}
 
       {/* Table */}
       <div className="bg-background border border-border rounded-2xl shadow-xs overflow-hidden">

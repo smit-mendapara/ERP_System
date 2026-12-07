@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { activityLogsApi } from '../api/activityLogsApi'
+import showToast from '@/utils/toast'
 import ActivityLogFilters from '../components/ActivityLogFilters'
 import ActivityLogTable from '../components/ActivityLogTable'
 import ActivityLogDetailModal from '../components/ActivityLogDetailModal'
@@ -97,6 +98,7 @@ export function ActivityLogsPage() {
       setSelectedLog(fullLog)
     } catch (err) {
       console.error('Failed to load log details:', err)
+      showToast.error('Failed to load log details.')
     }
   }
 
@@ -111,9 +113,10 @@ export function ActivityLogsPage() {
       if (filters.date_to) exportParams.date_to = filters.date_to
 
       await activityLogsApi.exportActivityLogsCsv(exportParams)
+      showToast.success('Activity logs exported successfully.')
     } catch (err) {
       console.error('Failed to export activity logs CSV:', err)
-      alert('Failed to export activity logs CSV. Please try again.')
+      showToast.error('Failed to export activity logs CSV. Please try again.')
     } finally {
       setExporting(false)
     }

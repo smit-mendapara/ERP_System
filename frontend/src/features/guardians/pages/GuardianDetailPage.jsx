@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/context/AuthContext'
 import guardiansApi from '../api/guardiansApi'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 import Modal from '@/components/ui/AppModal'
 import SingleInvitationModal from '../../../components/ui/SingleInvitationModal'
 
@@ -27,7 +27,6 @@ export function GuardianDetailPage() {
   const isPrincipal = roles.includes('Principal')
   const canModify = isSchoolAdmin || isPrincipal
   const queryClient = useQueryClient()
-  const [feedback, setFeedback] = useState(null)
 
   // Add Guardian Modal State
   const [isAddGuardianModalOpen, setIsAddGuardianModalOpen] = useState(false)
@@ -37,7 +36,6 @@ export function GuardianDetailPage() {
   const [newGuardianOccupation, setNewGuardianOccupation] = useState('')
   const [newGuardianAddress, setNewGuardianAddress] = useState('')
   const [newGuardianIsPrimary, setNewGuardianIsPrimary] = useState(false)
-  const [addGuardianError, setAddGuardianError] = useState(null)
 
   // Edit Guardian Modal State
   const [editingGuardian, setEditingGuardian] = useState(null)
@@ -46,12 +44,10 @@ export function GuardianDetailPage() {
   const [editEmail, setEditEmail] = useState('')
   const [editOccupation, setEditOccupation] = useState('')
   const [editAddress, setEditAddress] = useState('')
-  const [editError, setEditError] = useState(null)
 
   // Edit Relationship Modal State
   const [editingRelationship, setEditingRelationship] = useState(null)
   const [editRelType, setEditRelType] = useState('FATHER')
-  const [relError, setRelError] = useState(null)
 
   // Guardian Portal Invitation Modal State
   const [invitationModalOpen, setInvitationModalOpen] = useState(false)
@@ -70,17 +66,10 @@ export function GuardianDetailPage() {
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['family', id] })
       queryClient.invalidateQueries({ queryKey: ['families'] })
-      setFeedback({
-        type: 'success',
-        message: `Family status changed to ${updated.is_active ? 'Active' : 'Inactive'}.`,
-      })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success(`Family status changed to ${updated.is_active ? 'Active' : 'Inactive'}.`)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to update family status.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to update family status.')
     },
   })
 
@@ -90,14 +79,10 @@ export function GuardianDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['family', id] })
       queryClient.invalidateQueries({ queryKey: ['families'] })
-      setFeedback({ type: 'success', message: 'Primary guardian updated successfully.' })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success('Primary guardian updated successfully.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to change primary guardian.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to change primary guardian.')
     },
   })
 
@@ -107,14 +92,10 @@ export function GuardianDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['family', id] })
       queryClient.invalidateQueries({ queryKey: ['families'] })
-      setFeedback({ type: 'success', message: 'Guardian removed from family.' })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success('Guardian removed from family.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Cannot remove guardian.',
-      })
+      showToast.error(err.response?.data?.detail || 'Cannot remove guardian.')
     },
   })
 
@@ -128,10 +109,7 @@ export function GuardianDetailPage() {
       setInvitationModalOpen(true)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to generate guardian invitation link.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to generate guardian invitation link.')
     },
   })
 
@@ -139,14 +117,10 @@ export function GuardianDetailPage() {
     mutationFn: (guardianId) => guardiansApi.manageGuardianInvitation(guardianId, 'revoke'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['family', id] })
-      setFeedback({ type: 'success', message: 'Pending guardian portal invitation revoked.' })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success('Pending guardian portal invitation revoked.')
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to revoke guardian invitation.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to revoke guardian invitation.')
     },
   })
 
@@ -158,16 +132,15 @@ export function GuardianDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['families'] })
       setIsAddGuardianModalOpen(false)
       resetAddForm()
-      setFeedback({ type: 'success', message: 'Guardian added to family.' })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success('Guardian added to family.')
     },
     onError: (err) => {
       const resp = err.response?.data
       if (resp && typeof resp === 'object') {
         const first = Object.values(resp)[0]
-        setAddGuardianError(Array.isArray(first) ? first[0] : String(first))
+        showToast.error(Array.isArray(first) ? first[0] : String(first))
       } else {
-        setAddGuardianError('Failed to add guardian.')
+        showToast.error('Failed to add guardian.')
       }
     },
   })
@@ -179,16 +152,15 @@ export function GuardianDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['family', id] })
       queryClient.invalidateQueries({ queryKey: ['families'] })
       setEditingGuardian(null)
-      setFeedback({ type: 'success', message: 'Guardian profile updated.' })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success('Guardian profile updated.')
     },
     onError: (err) => {
       const resp = err.response?.data
       if (resp && typeof resp === 'object') {
         const first = Object.values(resp)[0]
-        setEditError(Array.isArray(first) ? first[0] : String(first))
+        showToast.error(Array.isArray(first) ? first[0] : String(first))
       } else {
-        setEditError('Failed to update guardian.')
+        showToast.error('Failed to update guardian.')
       }
     },
   })
@@ -200,11 +172,10 @@ export function GuardianDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['family', id] })
       setEditingRelationship(null)
-      setFeedback({ type: 'success', message: 'Relationship updated successfully.' })
-      setTimeout(() => setFeedback(null), 4000)
+      showToast.success('Relationship updated successfully.')
     },
     onError: (err) => {
-      setRelError(err.response?.data?.detail || 'Failed to update relationship.')
+      showToast.error(err.response?.data?.detail || 'Failed to update relationship.')
     },
   })
 
@@ -215,14 +186,12 @@ export function GuardianDetailPage() {
     setNewGuardianOccupation('')
     setNewGuardianAddress('')
     setNewGuardianIsPrimary(false)
-    setAddGuardianError(null)
   }
 
   const handleAddGuardianSubmit = (e) => {
     e.preventDefault()
-    setAddGuardianError(null)
     if (!newGuardianName.trim() || !newGuardianMobile.trim()) {
-      setAddGuardianError('Full name and mobile number are required.')
+      showToast.error('Full name and mobile number are required.')
       return
     }
     addGuardianMutation.mutate({
@@ -242,7 +211,6 @@ export function GuardianDetailPage() {
     setEditEmail(g.email || '')
     setEditOccupation(g.occupation || '')
     setEditAddress(g.address || '')
-    setEditError(null)
   }
 
   const handleSaveGuardian = (e) => {
@@ -298,12 +266,6 @@ export function GuardianDetailPage() {
           <span>← Back to Guardian Directory</span>
         </Link>
       </div>
-
-      {feedback && (
-        <Alert variant={feedback.type} onClose={() => setFeedback(null)}>
-          {feedback.message}
-        </Alert>
-      )}
 
       {/* Family Overview Header Card */}
       <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -578,7 +540,6 @@ export function GuardianDetailPage() {
                           onClick={() => {
                             setEditingRelationship(rel)
                             setEditRelType(rel.relationship_type)
-                            setRelError(null)
                           }}
                           className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
                         >
@@ -602,12 +563,6 @@ export function GuardianDetailPage() {
         maxWidth="max-w-md"
       >
         <form onSubmit={handleAddGuardianSubmit} className="space-y-4">
-          {addGuardianError && (
-            <Alert variant="danger" onClose={() => setAddGuardianError(null)}>
-              {addGuardianError}
-            </Alert>
-          )}
-
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">
               Full Name <span className="text-rose-500">*</span>
@@ -705,12 +660,6 @@ export function GuardianDetailPage() {
         maxWidth="max-w-md"
       >
         <form onSubmit={handleSaveGuardian} className="space-y-4">
-          {editError && (
-            <Alert variant="danger" onClose={() => setEditError(null)}>
-              {editError}
-            </Alert>
-          )}
-
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">
               Full Name <span className="text-rose-500">*</span>
@@ -805,12 +754,6 @@ export function GuardianDetailPage() {
           }}
           className="space-y-4"
         >
-          {relError && (
-            <Alert variant="danger" onClose={() => setRelError(null)}>
-              {relError}
-            </Alert>
-          )}
-
           <div>
             <p className="text-xs text-muted-foreground mb-2">
               Configure relationship of <strong>{editingRelationship?.guardian_name}</strong> to{' '}

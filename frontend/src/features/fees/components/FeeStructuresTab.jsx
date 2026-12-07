@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import feesApi from '../api/feesApi'
+import showToast from '@/utils/toast'
 import academicsApi from '../../academics/api/academicsApi'
 import { formatPaise, rupeesInputToPaise } from '../utils/money'
 import Button from '@/components/ui/AppButton'
@@ -17,8 +18,6 @@ export default function FeeStructuresTab({ canEdit }) {
   const [amountRupees, setAmountRupees] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [draftItems, setDraftItems] = useState([])
-  const [error, setError] = useState('')
-  const [feedback, setFeedback] = useState('')
 
   const { data: years = [] } = useQuery({ queryKey: ['academicYears'], queryFn: academicsApi.getAcademicYears })
   const { data: classes = [] } = useQuery({
@@ -41,7 +40,6 @@ export default function FeeStructuresTab({ canEdit }) {
     setFeeHeadId('')
     setAmountRupees('')
     setDueDate('')
-    setError('')
   }
 
   const createMutation = useMutation({
@@ -50,9 +48,9 @@ export default function FeeStructuresTab({ canEdit }) {
       queryClient.invalidateQueries({ queryKey: ['fee-structures'] })
       queryClient.invalidateQueries({ queryKey: ['ledger-class-summary'] })
       resetForm()
-      setFeedback('Fee structure created and activated.')
+      showToast.success('Fee structure created and activated.')
     },
-    onError: (err) => setError(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed')),
+    onError: (err) => showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed to create fee structure.')),
   })
 
   const updateMutation = useMutation({
@@ -61,9 +59,9 @@ export default function FeeStructuresTab({ canEdit }) {
       queryClient.invalidateQueries({ queryKey: ['fee-structures'] })
       queryClient.invalidateQueries({ queryKey: ['ledger-class-summary'] })
       resetForm()
-      setFeedback(`Published new version v${res.version} (previous version preserved).`)
+      showToast.success(`Published new version v${res.version} (previous version preserved).`)
     },
-    onError: (err) => setError(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed')),
+    onError: (err) => showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data || 'Failed to update fee structure.')),
   })
 
   const deleteMutation = useMutation({
@@ -71,9 +69,9 @@ export default function FeeStructuresTab({ canEdit }) {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['fee-structures'] })
       queryClient.invalidateQueries({ queryKey: ['ledger-class-summary'] })
-      setFeedback(res?.detail || 'Fee structure deleted.')
+      showToast.success(res?.detail || 'Fee structure deleted.')
     },
-    onError: (err) => setError(err.response?.data?.detail || 'Failed to delete fee structure.'),
+    onError: (err) => showToast.error(err.response?.data?.detail || 'Failed to delete fee structure.'),
   })
 
   const activateMutation = useMutation({
@@ -81,7 +79,9 @@ export default function FeeStructuresTab({ canEdit }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['fee-structures'] })
       queryClient.invalidateQueries({ queryKey: ['ledger-class-summary'] })
+      showToast.success('Fee structure activated.')
     },
+    onError: (err) => showToast.error(err.response?.data?.detail || 'Failed to activate fee structure.'),
   })
 
   const handleStartEdit = (s) => {
@@ -99,14 +99,12 @@ export default function FeeStructuresTab({ canEdit }) {
         order: it.order ?? idx,
       }))
     )
-    setError('')
-    setFeedback('')
   }
 
   const addDraftItem = () => {
     const paise = rupeesInputToPaise(amountRupees)
     if (!feeHeadId || isNaN(paise) || paise <= 0 || !dueDate) {
-      setError('Select fee head, valid amount in ₹, and due date.')
+      showToast.error('Select fee head, valid amount in ₹, and due date.')
       return
     }
     const headObj = heads.find((h) => h.id === feeHeadId)
@@ -123,7 +121,6 @@ export default function FeeStructuresTab({ canEdit }) {
     ])
     setFeeHeadId('')
     setAmountRupees('')
-    setError('')
   }
 
   const removeDraftItem = (idx) => {
@@ -133,7 +130,7 @@ export default function FeeStructuresTab({ canEdit }) {
   const handleSaveStructure = (e) => {
     e.preventDefault()
     if (!yearId || !classId || draftItems.length === 0) {
-      setError('Select academic year, class, and at least one fee head item.')
+      showToast.error('Select academic year, class, and at least one fee head item.')
       return
     }
     const cleanedItems = draftItems.map(({ fee_head, amount_paise, instalments_count, instalment_schedule, order }) => ({
@@ -161,12 +158,6 @@ export default function FeeStructuresTab({ canEdit }) {
 
   return (
     <div className="space-y-6">
-      {feedback && (
-        <div className="p-3 bg-primary/10 border border-primary/30 rounded-xl text-xs font-semibold text-primary">
-          {feedback}
-        </div>
-      )}
-
       {canEdit && (
         <form onSubmit={handleSaveStructure} className="bg-background p-5 rounded-2xl border border-border shadow-xs space-y-4">
           <div className="flex items-center justify-between">
@@ -181,7 +172,6 @@ export default function FeeStructuresTab({ canEdit }) {
               </button>
             )}
           </div>
-          {error && <p className="text-xs text-rose-600">{error}</p>}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <AppSelect

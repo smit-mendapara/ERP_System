@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
+import showToast from '@/utils/toast'
 import guardiansApi from '../api/guardiansApi'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -22,7 +22,6 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
   const queryClient = useQueryClient()
   const [editingRel, setEditingRel] = useState(null)
   const [selectedRelType, setSelectedRelType] = useState('FATHER')
-  const [feedback, setFeedback] = useState(null)
 
   // Fetch student's guardians
   const { data: guardians = [], isLoading, isError, error } = useQuery({
@@ -36,15 +35,11 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
       guardiansApi.updateRelationship(relationshipId, relationshipType),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['student-guardians', studentId] })
-      setFeedback({ type: 'success', message: 'Guardian relationship updated successfully.' })
-      setTimeout(() => setFeedback(null), 3500)
+      showToast.success('Guardian relationship updated successfully.')
       setEditingRel(null)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to update relationship.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to update relationship.')
     },
   })
 
@@ -99,12 +94,6 @@ export function StudentGuardiansSection({ studentId, studentName, familyId, fami
             </Link>
           )}
         </div>
-      )}
-
-      {feedback && (
-        <Alert variant={feedback.type} onClose={() => setFeedback(null)}>
-          {feedback.message}
-        </Alert>
       )}
 
       {/* Guardians List */}

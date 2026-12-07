@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import showToast from '@/utils/toast'
 import admissionsApi from '../api/admissionsApi'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -7,7 +8,6 @@ export default function PublicEnquiryPage() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [options, setOptions] = useState(null)
-  const [errorMessage, setErrorMessage] = useState('')
   const [submittedData, setSubmittedData] = useState(null)
   const [copied, setCopied] = useState(false)
 
@@ -41,7 +41,7 @@ export default function PublicEnquiryPage() {
       }
     } catch (err) {
       console.error('Failed to load admission options:', err)
-      setErrorMessage('Unable to load admission options. Please refresh or try again later.')
+      showToast.error('Unable to load admission options. Please refresh or try again later.')
     } finally {
       setLoading(false)
     }
@@ -54,26 +54,25 @@ export default function PublicEnquiryPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setErrorMessage('')
 
     if (!formData.student_name.trim()) {
-      setErrorMessage('Please enter the prospective student name.')
+      showToast.error('Please enter the prospective student name.')
       return
     }
     if (!formData.parent_name.trim()) {
-      setErrorMessage('Please enter the parent or guardian name.')
+      showToast.error('Please enter the parent or guardian name.')
       return
     }
     if (!formData.contact_number.trim()) {
-      setErrorMessage('Please enter a valid contact phone number.')
+      showToast.error('Please enter a valid contact phone number.')
       return
     }
     if (!formData.academic_year) {
-      setErrorMessage('Please select an interested academic year.')
+      showToast.error('Please select an interested academic year.')
       return
     }
     if (!formData.requested_class) {
-      setErrorMessage('Please select the requested class/grade.')
+      showToast.error('Please select the requested class/grade.')
       return
     }
 
@@ -81,19 +80,20 @@ export default function PublicEnquiryPage() {
       setSubmitting(true)
       const res = await admissionsApi.submitPublicEnquiry(formData)
       setSubmittedData(res)
+      showToast.success('Enquiry submitted successfully!')
     } catch (err) {
       console.error('Enquiry submission error:', err)
       const data = err.response?.data
       if (data?.error) {
-        setErrorMessage(data.error)
+        showToast.error(data.error)
       } else if (data?.student_name) {
-        setErrorMessage(`Student Name: ${data.student_name[0]}`)
+        showToast.error(`Student Name: ${data.student_name[0]}`)
       } else if (data?.contact_number) {
-        setErrorMessage(`Contact Number: ${data.contact_number[0]}`)
+        showToast.error(`Contact Number: ${data.contact_number[0]}`)
       } else if (data?.duplicate) {
-        setErrorMessage(data.duplicate[0] || data.duplicate)
+        showToast.error(data.duplicate[0] || data.duplicate)
       } else {
-        setErrorMessage('Failed to submit enquiry. Please verify the information and try again.')
+        showToast.error('Failed to submit enquiry. Please verify the information and try again.')
       }
     } finally {
       setSubmitting(false)
@@ -104,6 +104,7 @@ export default function PublicEnquiryPage() {
     if (submittedData?.enquiry_number) {
       navigator.clipboard.writeText(submittedData.enquiry_number)
       setCopied(true)
+      showToast.success('Enquiry reference number copied to clipboard.')
       setTimeout(() => setCopied(false), 2500)
     }
   }
@@ -228,15 +229,6 @@ export default function PublicEnquiryPage() {
                 Fields marked with <span className="text-rose-500">*</span> are required.
               </p>
             </div>
-
-            {errorMessage && (
-              <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700 flex items-start space-x-3">
-                <svg className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{errorMessage}</span>
-              </div>
-            )}
 
             {loading ? (
               <div className="py-16 text-center text-muted-foreground space-y-3">

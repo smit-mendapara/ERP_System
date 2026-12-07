@@ -3,8 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/context/AuthContext'
 import attendanceApi from '../api/attendanceApi'
 import { academicsApi } from '../../academics/api/academicsApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
 import Modal from '@/components/ui/AppModal'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -23,7 +23,6 @@ export default function StudentAttendanceTab() {
   const [isOverride, setIsOverride] = useState(false)
   const [overrideReason, setOverrideReason] = useState('')
   const [confirmModalOpen, setConfirmModalOpen] = useState(false)
-  const [message, setMessage] = useState({ type: '', text: '' })
 
   // 1. Fetch Academic Years
   const { data: academicYears = [] } = useQuery({
@@ -134,14 +133,12 @@ export default function StudentAttendanceTab() {
   const saveMutation = useMutation({
     mutationFn: (payload) => attendanceApi.saveStudentBulk(payload),
     onSuccess: (data) => {
-      setMessage({
-        type: 'success',
-        text: `Attendance saved successfully: ${data.present_count} Present, ${data.absent_count} Absent.`,
-      })
+      showToast.success(
+        `Attendance saved successfully: ${data.present_count} Present, ${data.absent_count} Absent.`
+      )
       setConfirmModalOpen(false)
       queryClient.invalidateQueries(['student-attendance-sheet'])
       queryClient.invalidateQueries(['student-attendance-summary'])
-      setTimeout(() => setMessage({ type: '', text: '' }), 5000)
     },
     onError: (err) => {
       const errData = err.response?.data
@@ -153,7 +150,7 @@ export default function StudentAttendanceTab() {
       } else if (err.message) {
         text = err.message
       }
-      setMessage({ type: 'danger', text })
+      showToast.error(text)
       setConfirmModalOpen(false)
     },
   })
@@ -162,10 +159,9 @@ export default function StudentAttendanceTab() {
     e.preventDefault()
 
     if (sheetData?.is_holiday && !isSchoolAdmin) {
-      setMessage({
-        type: 'danger',
-        text: `Attendance cannot be recorded on declared holiday "${sheetData.holiday_name}". Only School Administrators may authorize an attendance override on a school holiday.`,
-      })
+      showToast.error(
+        `Attendance cannot be recorded on declared holiday "${sheetData.holiday_name}". Only School Administrators may authorize an attendance override on a school holiday.`
+      )
       return
     }
 
@@ -173,18 +169,16 @@ export default function StudentAttendanceTab() {
       const reasonType = sheetData?.is_holiday
         ? `Declared holiday (${sheetData.holiday_name})`
         : `${sheetData?.weekday_name || 'Selected date'} is configured as a non-working day`
-      setMessage({
-        type: 'danger',
-        text: `${reasonType}. You must enable the exception override and specify a justification reason.`,
-      })
+      showToast.error(
+        `${reasonType}. You must enable the exception override and specify a justification reason.`
+      )
       return
     }
 
     if (isOverride && !overrideReason.trim()) {
-      setMessage({
-        type: 'danger',
-        text: 'Please provide an override reason for recording attendance on a non-working day or holiday.',
-      })
+      showToast.error(
+        'Please provide an override reason for recording attendance on a non-working day or holiday.'
+      )
       return
     }
 
@@ -218,13 +212,6 @@ export default function StudentAttendanceTab() {
 
   return (
     <div className="space-y-6">
-      {/* Alert Messages */}
-      {message.text && (
-        <Alert variant={message.type} onClose={() => setMessage({ type: '', text: '' })}>
-          {message.text}
-        </Alert>
-      )}
-
       {/* Control Panel: Filters */}
       <div className="bg-background p-5 rounded-xl border border-border shadow-xs">
         <h3 className="text-base font-semibold text-foreground mb-4">Select Attendance Context</h3>

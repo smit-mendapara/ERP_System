@@ -4,8 +4,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
 import StaffInvitationModal from '../components/StaffInvitationModal'
+import showToast from '@/utils/toast'
 
 export default function StaffDetailPage() {
   const { id } = useParams()
@@ -13,7 +13,6 @@ export default function StaffDetailPage() {
   const queryClient = useQueryClient()
   const [invitationModalOpen, setInvitationModalOpen] = useState(false)
   const [activeInvitationData, setActiveInvitationData] = useState(null)
-  const [actionMessage, setActionMessage] = useState({ type: '', text: '' })
 
   const { data: staff, isLoading, error } = useQuery({
     queryKey: ['staff-detail', id],
@@ -41,8 +40,7 @@ export default function StaffDetailPage() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries(['staff-detail', id])
-      setActionMessage({ type: 'success', text: data.message || 'Status updated successfully.' })
-      setTimeout(() => setActionMessage({ type: '', text: '' }), 3000)
+      showToast.success(data.message || 'Status updated successfully.')
     },
   })
 
@@ -54,7 +52,7 @@ export default function StaffDetailPage() {
       setInvitationModalOpen(true)
     },
     onError: (err) => {
-      setActionMessage({ type: 'danger', text: err.response?.data?.detail || err.message })
+      showToast.error(err.response?.data?.detail || err.message)
     },
   })
 
@@ -62,8 +60,7 @@ export default function StaffDetailPage() {
     mutationFn: () => staffApi.revokeInvitation(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['staff-detail', id])
-      setActionMessage({ type: 'success', text: 'Pending invitation revoked.' })
-      setTimeout(() => setActionMessage({ type: '', text: '' }), 3000)
+      showToast.success('Pending invitation revoked.')
     },
   })
 
@@ -97,8 +94,6 @@ export default function StaffDetailPage() {
         <span>/</span>
         <span className="text-foreground font-semibold">{staff.full_name}</span>
       </div>
-
-      {actionMessage.text && <Alert variant={actionMessage.type}>{actionMessage.text}</Alert>}
 
       {/* Header Profile Card */}
       <div className="bg-background p-6 rounded-2xl border border-border shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-6">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import schoolSettingsApi from '../api/schoolSettingsApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Alert from '@/components/ui/AppAlert'
 import Badge from '@/components/ui/AppBadge'
@@ -8,7 +9,6 @@ import Badge from '@/components/ui/AppBadge'
 export function WorkingDaysManager() {
   const queryClient = useQueryClient()
   const [daysState, setDaysState] = useState([])
-  const [feedback, setFeedback] = useState(null)
 
   const { data: days, isLoading, isError, error } = useQuery({
     queryKey: ['workingDays'],
@@ -26,10 +26,10 @@ export function WorkingDaysManager() {
     onSuccess: (updatedDays) => {
       queryClient.setQueryData(['workingDays'], updatedDays)
       setDaysState(updatedDays)
-      setFeedback({ type: 'success', message: 'Working days configuration saved successfully.' })
+      showToast.success('Working days configuration saved successfully.')
     },
     onError: (err) => {
-      setFeedback({ type: 'error', message: err.response?.data?.detail || 'Failed to update working days.' })
+      showToast.error(err.response?.data?.detail || 'Failed to update working days.')
     },
   })
 
@@ -40,7 +40,6 @@ export function WorkingDaysManager() {
   }
 
   const handleSave = () => {
-    setFeedback(null)
     const payload = daysState.map((d) => ({
       day: d.day,
       is_working_day: d.is_working_day,
@@ -68,12 +67,6 @@ export function WorkingDaysManager() {
           Configure which days of the week school operations, classes, and attendance are active.
         </p>
       </div>
-
-      {feedback && (
-        <Alert type={feedback.type}>
-          {feedback.message}
-        </Alert>
-      )}
 
       <div className="divide-y divide-slate-200 border border-border rounded-xl overflow-hidden bg-background shadow-xs">
         {daysState.map((item) => (

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function EditSlotModal({
@@ -14,7 +15,6 @@ export default function EditSlotModal({
   const [teacherId, setTeacherId] = useState('')
   const [roomId, setRoomId] = useState('')
   const [remarks, setRemarks] = useState('')
-  const [error, setError] = useState('')
 
   useEffect(() => {
     if (slotData?.existingEntry) {
@@ -29,7 +29,6 @@ export default function EditSlotModal({
       setRoomId('')
       setRemarks('')
     }
-    setError('')
   }, [slotData])
 
   if (!isOpen || !slotData) return null
@@ -70,11 +69,11 @@ export default function EditSlotModal({
   const handleSave = (e) => {
     e.preventDefault()
     if (!subjectId) {
-      setError('Please select a subject.')
+      showToast.error('Please select a subject.')
       return
     }
     if (!teacherId) {
-      setError('Please select an authorized teacher.')
+      showToast.error('Please select an authorized teacher.')
       return
     }
 
@@ -123,12 +122,6 @@ export default function EditSlotModal({
         </div>
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          {error && (
-            <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-xs font-semibold text-destructive">
-              {error}
-            </div>
-          )}
-
           {/* Subject Dropdown */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">

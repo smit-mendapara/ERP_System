@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { schoolSettingsApi } from '../api/schoolSettingsApi'
+import showToast from '@/utils/toast'
 
 export function RollNumberConfigForm() {
   const queryClient = useQueryClient()
   const [sortBy, setSortBy] = useState('FIRST_NAME')
-  const [errorMsg, setErrorMsg] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
 
   const { data: config, isLoading, isError } = useQuery({
     queryKey: ['roll-number-config'],
@@ -23,26 +22,21 @@ export function RollNumberConfigForm() {
     mutationFn: (updated) => schoolSettingsApi.updateRollNumberConfig(updated),
     onSuccess: (data) => {
       queryClient.setQueryData(['roll-number-config'], data)
-      setSuccessMsg('Roll Number Configuration updated successfully.')
-      setErrorMsg('')
-      setTimeout(() => setSuccessMsg(''), 4000)
+      showToast.success('Roll Number Configuration updated successfully.')
     },
     onError: (err) => {
       const resp = err.response?.data
       if (resp) {
         const first = Object.values(resp)[0]
-        setErrorMsg(Array.isArray(first) ? first[0] : String(first))
+        showToast.error(Array.isArray(first) ? first[0] : String(first))
       } else {
-        setErrorMsg('Failed to update roll number configuration.')
+        showToast.error('Failed to update roll number configuration.')
       }
-      setSuccessMsg('')
     },
   })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setErrorMsg('')
-    setSuccessMsg('')
     mutation.mutate({ sort_by: sortBy })
   }
 
@@ -62,18 +56,6 @@ export function RollNumberConfigForm() {
           Configure the default sorting preference used during bulk sequential roll-number assignment for academic classes and sections.
         </p>
       </div>
-
-      {successMsg && (
-        <div className="p-3 bg-primary/10 border border-primary/30 text-primary rounded-lg text-sm">
-          {successMsg}
-        </div>
-      )}
-
-      {errorMsg && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-sm">
-          {errorMsg}
-        </div>
-      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>

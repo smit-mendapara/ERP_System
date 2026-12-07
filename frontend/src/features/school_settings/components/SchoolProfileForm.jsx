@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import schoolSettingsApi from '../api/schoolSettingsApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
 import Alert from '@/components/ui/AppAlert'
@@ -21,7 +22,6 @@ export function SchoolProfileForm() {
   const queryClient = useQueryClient()
   const [logoFile, setLogoFile] = useState(null)
   const [logoPreview, setLogoPreview] = useState(null)
-  const [feedback, setFeedback] = useState(null)
 
   const { data: profile, isLoading, isError, error } = useQuery({
     queryKey: ['schoolProfile'],
@@ -65,11 +65,11 @@ export function SchoolProfileForm() {
     mutationFn: schoolSettingsApi.updateProfile,
     onSuccess: (updatedData) => {
       queryClient.setQueryData(['schoolProfile'], updatedData)
-      setFeedback({ type: 'success', message: 'School profile updated successfully.' })
+      showToast.success('School profile updated successfully.')
     },
     onError: (err) => {
       const msg = err.response?.data?.detail || err.response?.data?.name?.[0] || 'Failed to update school profile.'
-      setFeedback({ type: 'error', message: msg })
+      showToast.error(msg)
     },
   })
 
@@ -77,7 +77,7 @@ export function SchoolProfileForm() {
     const file = e.target.files?.[0]
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        setFeedback({ type: 'error', message: 'Logo file size exceeds 2 MB limit.' })
+        showToast.error('Logo file size exceeds 2 MB limit.')
         return
       }
       setLogoFile(file)
@@ -86,7 +86,6 @@ export function SchoolProfileForm() {
   }
 
   const onSubmit = (values) => {
-    setFeedback(null)
     const formData = new FormData()
     formData.append('name', values.name)
     formData.append('address', values.address)
@@ -116,12 +115,6 @@ export function SchoolProfileForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {feedback && (
-        <Alert type={feedback.type}>
-          {feedback.message}
-        </Alert>
-      )}
-
       {/* Logo Section */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-4 rounded-xl bg-muted/50 border border-border">
         <div className="h-20 w-20 rounded-xl bg-background border border-border flex items-center justify-center overflow-hidden shrink-0 shadow-xs">

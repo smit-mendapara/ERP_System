@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { noticesApi } from '../api/noticesApi'
+import showToast from '@/utils/toast'
 import MarkdownRenderer from './MarkdownRenderer'
 
 const ALL_ROLES = [
@@ -31,14 +32,12 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
   const [newFiles, setNewFiles] = useState([])
   const [activeTab, setActiveTab] = useState('write') // 'write' or 'preview'
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState(null)
 
   const roleOptions = isTeacher ? TEACHER_ALLOWED_ROLES : ALL_ROLES
 
   // Load available classes & initialize form
   useEffect(() => {
     if (isOpen) {
-      setError(null)
       noticesApi.getAssignedClasses().then(setAvailableClasses).catch(console.error)
 
       if (notice) {
@@ -128,18 +127,17 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
     const selected = Array.from(e.target.files)
     const totalCount = existingAttachments.length + newFiles.length + selected.length
     if (totalCount > 5) {
-      setError('A notice cannot have more than 5 attachments in total.')
+      showToast.error('A notice cannot have more than 5 attachments in total.')
       return
     }
 
     for (const f of selected) {
       if (f.size > 5 * 1024 * 1024) {
-        setError(`File '${f.name}' exceeds the maximum allowed size of 5 MB.`)
+        showToast.error(`File '${f.name}' exceeds the maximum allowed size of 5 MB.`)
         return
       }
     }
 
-    setError(null)
     setNewFiles([...newFiles, ...selected])
   }
 
@@ -148,40 +146,40 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
     try {
       await noticesApi.removeAttachment(notice.id, attachmentId)
       setExistingAttachments(existingAttachments.filter((a) => a.id !== attachmentId))
+      showToast.success('Attachment removed.')
     } catch (err) {
-      setError(err?.response?.data?.detail || 'Failed to remove attachment.')
+      showToast.error(err?.response?.data?.detail || 'Failed to remove attachment.')
     }
   }
 
   const handleSubmit = async (saveAsDraft = false) => {
     if (!title.trim()) {
-      setError('Notice title is required.')
+      showToast.error('Notice title is required.')
       return
     }
     if (!bodyMarkdown.trim()) {
-      setError('Notice body content is required.')
+      showToast.error('Notice body content is required.')
       return
     }
     if (targetRoles.length === 0) {
-      setError('At least one target role must be selected.')
+      showToast.error('At least one target role must be selected.')
       return
     }
     if (isTeacher && targetClasses.length === 0) {
-      setError('Teachers must target at least one assigned class.')
+      showToast.error('Teachers must target at least one assigned class.')
       return
     }
     if (!publishAt) {
-      setError('Publication date and time is required.')
+      showToast.error('Publication date and time is required.')
       return
     }
     if (!hasNoExpiry && expireAt && new Date(publishAt) > new Date(expireAt)) {
-      setError('Expiry date must be on or after publication date.')
+      showToast.error('Expiry date must be on or after publication date.')
       return
     }
 
     try {
       setIsSubmitting(true)
-      setError(null)
 
       const payload = {
         title: title.trim(),
@@ -207,6 +205,7 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
         }
       }
 
+      showToast.success(notice ? 'Notice updated successfully.' : saveAsDraft ? 'Notice saved as draft.' : 'Notice published successfully.')
       onSuccess()
       onClose()
     } catch (err) {
@@ -215,9 +214,9 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
         const msg = Object.entries(respData)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
           .join(' | ')
-        setError(msg || 'Failed to save notice.')
+        showToast.error(msg || 'Failed to save notice.')
       } else {
-        setError(err?.message || 'Failed to save notice.')
+        showToast.error(err?.message || 'Failed to save notice.')
       }
     } finally {
       setIsSubmitting(false)
@@ -249,12 +248,6 @@ export default function NoticeFormModal({ isOpen, onClose, notice = null, isTeac
             </svg>
           </button>
         </div>
-
-        {error && (
-          <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
-            {error}
-          </div>
-        )}
 
         {/* Scrollable Form Body */}
         <div className="flex-1 overflow-y-auto pr-2 space-y-4">

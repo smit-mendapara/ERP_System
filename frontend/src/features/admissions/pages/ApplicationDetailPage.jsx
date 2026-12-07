@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { admissionsApi } from '../api/admissionsApi'
+import showToast from '@/utils/toast'
 import Badge from '@/components/ui/AppBadge'
 import Modal from '@/components/ui/AppModal'
 import ApplicationFormModal from '../components/ApplicationFormModal'
@@ -103,7 +104,7 @@ export function ApplicationDetailPage() {
       }
     } catch (err) {
       console.error('Failed to load application:', err)
-      alert('Application not found.')
+      showToast.error('Application not found.')
       navigate('/admissions/applications')
     } finally {
       setLoading(false)
@@ -118,20 +119,22 @@ export function ApplicationDetailPage() {
     if (!window.confirm('Submit this draft application for verification and review?')) return
     try {
       await admissionsApi.submitApplication(application.id)
+      showToast.success('Application submitted for review.')
       fetchApplication()
     } catch (err) {
       console.error('Submit failed:', err)
-      alert('Failed to submit application.')
+      showToast.error('Failed to submit application.')
     }
   }
 
   const handleReviewStatus = async (targetStatus) => {
     try {
       await admissionsApi.reviewApplication(application.id, { status: targetStatus })
+      showToast.success('Review status updated.')
       fetchApplication()
     } catch (err) {
       console.error('Review failed:', err)
-      alert('Failed to update review status.')
+      showToast.error('Failed to update review status.')
     }
   }
 
@@ -144,17 +147,18 @@ export function ApplicationDetailPage() {
     if (!window.confirm(`Set application decision to ${decision}?`)) return
     try {
       await admissionsApi.decideApplication(application.id, { decision })
+      showToast.success(`Application marked as ${decision}.`)
       fetchApplication()
     } catch (err) {
       console.error('Decision failed:', err)
-      alert('Failed to record decision.')
+      showToast.error('Failed to record decision.')
     }
   }
 
   const handleConfirmReject = async (e) => {
     e.preventDefault()
     if (!rejectionReason.trim()) {
-      alert('Please specify a rejection reason.')
+      showToast.error('Please specify a rejection reason.')
       return
     }
     setRejecting(true)
@@ -164,10 +168,11 @@ export function ApplicationDetailPage() {
         rejection_reason: rejectionReason.trim(),
       })
       setIsRejectModalOpen(false)
+      showToast.success('Application rejected.')
       fetchApplication()
     } catch (err) {
       console.error('Reject failed:', err)
-      alert('Failed to reject application.')
+      showToast.error('Failed to reject application.')
     } finally {
       setRejecting(false)
     }
@@ -176,7 +181,7 @@ export function ApplicationDetailPage() {
   const handleUploadDocument = async (e) => {
     e.preventDefault()
     if (!uploadDocFile) {
-      alert('Please select a file to upload.')
+      showToast.error('Please select a file to upload.')
       return
     }
     setUploadingDoc(true)
@@ -189,10 +194,11 @@ export function ApplicationDetailPage() {
       await admissionsApi.uploadDocument(application.id, formData)
       setUploadDocFile(null)
       setUploadDocTitle('')
+      showToast.success('Document uploaded successfully.')
       fetchApplication()
     } catch (err) {
       console.error('Upload failed:', err)
-      alert(err.response?.data?.file || 'Failed to upload document.')
+      showToast.error(err.response?.data?.file || 'Failed to upload document.')
     } finally {
       setUploadingDoc(false)
     }
@@ -207,10 +213,11 @@ export function ApplicationDetailPage() {
         verification_remarks: verifyRemarks.trim(),
       })
       setVerifyDocTarget(null)
+      showToast.success('Document verification updated.')
       fetchApplication()
     } catch (err) {
       console.error('Verify failed:', err)
-      alert('Failed to verify document.')
+      showToast.error('Failed to verify document.')
     } finally {
       setVerifyingDoc(false)
     }
@@ -222,10 +229,11 @@ export function ApplicationDetailPage() {
     try {
       await admissionsApi.scheduleAssessment(application.id, assessmentForm)
       setIsAssessmentModalOpen(false)
+      showToast.success('Assessment scheduled successfully.')
       fetchApplication()
     } catch (err) {
       console.error('Schedule failed:', err)
-      alert('Failed to schedule assessment.')
+      showToast.error('Failed to schedule assessment.')
     } finally {
       setSchedulingAssessment(false)
     }
@@ -242,10 +250,11 @@ export function ApplicationDetailPage() {
         remarks: evalRemarks.trim(),
       })
       setEvaluatingAssessment(null)
+      showToast.success('Assessment outcome recorded.')
       fetchApplication()
     } catch (err) {
       console.error('Outcome recording failed:', err)
-      alert('Failed to record assessment outcome.')
+      showToast.error('Failed to record assessment outcome.')
     } finally {
       setSavingOutcome(false)
     }
@@ -258,12 +267,14 @@ export function ApplicationDetailPage() {
       const res = await admissionsApi.generateStudentInvitation(application.student, action)
       setInvitationData(res.invitation ? res : res)
       if (res.raw_token) {
-        alert(`New Invitation Token Generated: ${res.raw_token}\nLink: ${window.location.origin}/student-invite/${res.raw_token}`)
+        showToast.success('New student invitation link generated.')
+      } else {
+        showToast.success('Invitation updated successfully.')
       }
       fetchApplication()
     } catch (err) {
       console.error('Invitation action failed:', err)
-      alert('Failed to execute invitation action.')
+      showToast.error('Failed to execute invitation action.')
     } finally {
       setManagingInvite(false)
     }

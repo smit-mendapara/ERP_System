@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import attendanceApi from '../api/attendanceApi'
 import staffApi from '../../staff/api/staffApi'
 import Button from '@/components/ui/AppButton'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function StaffReportsTab() {
@@ -78,8 +79,9 @@ export default function StaffReportsTab() {
       document.body.appendChild(link)
       link.click()
       link.remove()
+      showToast.success('Staff attendance CSV exported.')
     } catch (e) {
-      alert('Failed to export CSV: ' + (e.message || 'Network error'))
+      showToast.error('Failed to export CSV: ' + (e.message || 'Network error'))
     }
   }
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../auth/context/AuthContext'
 import examsApi from '../api/examsApi'
+import showToast from '@/utils/toast'
 import PaginationBar from '../components/PaginationBar'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -35,8 +36,6 @@ export default function ExamManagementPage() {
   const [selectedExamId, setSelectedExamId] = useState('')
   const [selectedClassId, setSelectedClassId] = useState('')
   const [selectedSubjectId, setSelectedSubjectId] = useState('')
-  const [feedback, setFeedback] = useState('')
-  const [errorMsg, setErrorMsg] = useState('')
 
   // Exam form
   const [examForm, setExamForm] = useState({ exam_type: '', name: '', start_date: '', end_date: '', notes: '' })
@@ -179,13 +178,11 @@ export default function ExamManagementPage() {
   }, [marksGrid])
 
   const notify = (msg) => {
-    setErrorMsg('')
-    setFeedback(msg)
+    showToast.success(msg)
   }
   const fail = (err) => {
-    setFeedback('')
     const detail = err?.response?.data?.detail || JSON.stringify(err?.response?.data || err.message)
-    setErrorMsg(detail)
+    showToast.error(detail)
   }
 
   const createExamMut = useMutation({
@@ -323,9 +320,6 @@ export default function ExamManagementPage() {
           </AppSelect>
         </div>
       </div>
-
-      {feedback && <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 text-xs text-primary font-medium">{feedback}</div>}
-      {errorMsg && <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">{errorMsg}</div>}
 
       <div className="flex flex-wrap gap-2 border-b border-border pb-2">
         {TABS.map((t) => (

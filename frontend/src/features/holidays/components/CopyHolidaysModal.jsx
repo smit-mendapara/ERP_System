@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import holidaysApi from '../api/holidaysApi'
+import showToast from '@/utils/toast'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
 import Badge from '@/components/ui/AppBadge'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -19,14 +19,10 @@ export default function CopyHolidaysModal({
   const [destYearId, setDestYearId] = useState('')
   const [previewData, setPreviewData] = useState(null)
   const [selectedIds, setSelectedIds] = useState(new Set())
-  const [errorMsg, setErrorMsg] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
 
   // Initialize source and destination years
   useEffect(() => {
     if (isOpen) {
-      setErrorMsg('')
-      setSuccessMsg('')
       setPreviewData(null)
       setSelectedIds(new Set())
 
@@ -52,7 +48,6 @@ export default function CopyHolidaysModal({
       }),
     onSuccess: (data) => {
       setPreviewData(data)
-      setErrorMsg('')
       // Pre-select holidays that can be copied cleanly without conflicts
       const cleanIds = new Set(
         data.holidays
@@ -65,9 +60,9 @@ export default function CopyHolidaysModal({
       setPreviewData(null)
       const data = err.response?.data
       if (typeof data === 'object') {
-        setErrorMsg(Object.values(data).flat().join(' '))
+        showToast.error(Object.values(data).flat().join(' '))
       } else {
-        setErrorMsg(err.message || 'Failed to fetch holiday preview.')
+        showToast.error(err.message || 'Failed to fetch holiday preview.')
       }
     },
   })
@@ -91,19 +86,17 @@ export default function CopyHolidaysModal({
         holiday_ids: Array.from(selectedIds),
       }),
     onSuccess: (data) => {
-      setSuccessMsg(`Successfully copied ${data.copied_count} holiday(s) to destination academic year.`)
+      showToast.success(`Successfully copied ${data.copied_count} holiday(s) to destination academic year.`)
       queryClient.invalidateQueries(['holidays'])
       queryClient.invalidateQueries(['holiday-calendar'])
-      setTimeout(() => {
-        onClose()
-      }, 1500)
+      onClose()
     },
     onError: (err) => {
       const data = err.response?.data
       if (typeof data === 'object') {
-        setErrorMsg(Object.values(data).flat().join(' '))
+        showToast.error(Object.values(data).flat().join(' '))
       } else {
-        setErrorMsg(err.message || 'Failed to copy holidays.')
+        showToast.error(err.message || 'Failed to copy holidays.')
       }
     },
   })
@@ -140,17 +133,6 @@ export default function CopyHolidaysModal({
       maxWidth="max-w-4xl"
     >
       <div className="space-y-5">
-        {errorMsg && (
-          <Alert variant="danger" onClose={() => setErrorMsg('')}>
-            {errorMsg}
-          </Alert>
-        )}
-        {successMsg && (
-          <Alert variant="success" onClose={() => setSuccessMsg('')}>
-            {successMsg}
-          </Alert>
-        )}
-
         <p className="text-sm text-muted-foreground">
           Replicate holiday schedules into a target academic year. Dates will be calculated and shifted
           by the academic year difference. Existing source-year records will never be modified.

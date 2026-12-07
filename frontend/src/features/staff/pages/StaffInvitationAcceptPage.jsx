@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import staffApi from '../api/staffApi'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 export default function StaffInvitationAcceptPage() {
   const { token } = useParams()
@@ -17,7 +17,6 @@ export default function StaffInvitationAcceptPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
 
@@ -57,15 +56,14 @@ export default function StaffInvitationAcceptPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setFormError('')
 
     if (password !== confirmPassword) {
-      setFormError('Passwords do not match.')
+      showToast.error('Passwords do not match.')
       return
     }
 
     if (password.length < 8) {
-      setFormError('Password must be at least 8 characters long.')
+      showToast.error('Password must be at least 8 characters long.')
       return
     }
 
@@ -77,6 +75,7 @@ export default function StaffInvitationAcceptPage() {
         password,
         confirm_password: confirmPassword,
       })
+      showToast.success('Account setup complete!')
       setSuccess(true)
     } catch (err) {
       const detail = err.response?.data
@@ -84,9 +83,9 @@ export default function StaffInvitationAcceptPage() {
         const errors = Object.entries(detail)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
           .join(' | ')
-        setFormError(errors)
+        showToast.error(errors)
       } else {
-        setFormError(err.message || 'Failed to complete registration.')
+        showToast.error(err.message || 'Failed to complete registration.')
       }
     } finally {
       setSubmitting(false)
@@ -165,8 +164,6 @@ export default function StaffInvitationAcceptPage() {
                   {tokenInfo.department_name && ` • ${tokenInfo.department_name}`}
                 </p>
               </div>
-
-              {formError && <Alert variant="danger">{formError}</Alert>}
 
               <Input
                 label="Choose Username"

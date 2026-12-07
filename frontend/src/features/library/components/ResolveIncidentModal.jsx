@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function ResolveIncidentModal({
@@ -11,14 +12,12 @@ export default function ResolveIncidentModal({
   const [resolutionNotes, setResolutionNotes] = useState('')
   const [restoreToAvailable, setRestoreToAvailable] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
 
   if (!isOpen || !incident) return null
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setIsSubmitting(true)
-    setError('')
     try {
       await onSubmit({
         incident_id: incident.id,
@@ -26,9 +25,10 @@ export default function ResolveIncidentModal({
         resolution_notes: resolutionNotes,
         restore_copy_to_available: restoreToAvailable,
       })
+      showToast.success('Incident resolved successfully.')
       onClose()
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to resolve incident.')
+      showToast.error(err.response?.data?.detail || 'Failed to resolve incident.')
     } finally {
       setIsSubmitting(false)
     }
@@ -46,12 +46,6 @@ export default function ResolveIncidentModal({
           <p className="font-semibold text-foreground">{incident.book_title}</p>
           <p className="text-muted-foreground font-mono">Accession: {incident.accession_number} • {incident.incident_type}</p>
         </div>
-
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>

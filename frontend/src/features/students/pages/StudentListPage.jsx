@@ -6,8 +6,8 @@ import studentsApi from '../api/studentsApi'
 import academicsApi from '../../academics/api/academicsApi'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
 import RollNumberAssignModal from '../components/RollNumberAssignModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export function StudentListPage() {
@@ -24,7 +24,6 @@ export function StudentListPage() {
   const [selectedSectionId, setSelectedSectionId] = useState('')
   const [selectedStatus, setSelectedStatus] = useState('')
   const [page, setPage] = useState(1)
-  const [feedback, setFeedback] = useState(null)
   const [isRollModalOpen, setIsRollModalOpen] = useState(false)
 
 
@@ -75,16 +74,10 @@ export function StudentListPage() {
     mutationFn: ({ id, newStatus }) => studentsApi.changeStudentStatus(id, newStatus),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['students'] })
-      setFeedback({
-        type: 'success',
-        message: `Student '${updated.full_name}' is now ${updated.status_display}.`,
-      })
+      showToast.success(`Student '${updated.full_name}' is now ${updated.status_display}.`)
     },
     onError: (err) => {
-      setFeedback({
-        type: 'danger',
-        message: err.response?.data?.detail || 'Failed to update student status.',
-      })
+      showToast.error(err.response?.data?.detail || 'Failed to update student status.')
     },
   })
 
@@ -137,12 +130,6 @@ export function StudentListPage() {
           </div>
         )}
       </div>
-
-      {feedback && (
-        <Alert variant={feedback.type} onClose={() => setFeedback(null)}>
-          {feedback.message}
-        </Alert>
-      )}
 
       {/* Filter Toolbar */}
       <div className="p-4 bg-background rounded-2xl border border-border shadow-xs space-y-3">

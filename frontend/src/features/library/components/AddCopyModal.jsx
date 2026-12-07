@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function AddCopyModal({
@@ -18,26 +19,25 @@ export default function AddCopyModal({
     notes: '',
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
 
   if (!isOpen) return null
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!formData.book_id) {
-      setError('Please select a book title.')
+      showToast.error('Please select a book title.')
       return
     }
     setIsSubmitting(true)
-    setError('')
     try {
       await onSubmit({
         ...formData,
         purchase_price: formData.purchase_price ? parseFloat(formData.purchase_price) : null,
       })
+      showToast.success('Physical copy added successfully.')
       onClose()
     } catch (err) {
-      setError(err.response?.data?.detail || JSON.stringify(err.response?.data) || 'Failed to add copy.')
+      showToast.error(err.response?.data?.detail || JSON.stringify(err.response?.data) || 'Failed to add copy.')
     } finally {
       setIsSubmitting(false)
     }
@@ -50,12 +50,6 @@ export default function AddCopyModal({
           <h3 className="text-base font-bold text-foreground">Add Individual Physical Copy</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
-
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>

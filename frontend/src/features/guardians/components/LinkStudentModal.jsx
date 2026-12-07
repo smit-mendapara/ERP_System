@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 import studentsApi from '../../students/api/studentsApi'
 import guardiansApi from '../api/guardiansApi'
 
@@ -13,7 +13,6 @@ export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, on
   const [selectedStudentId, setSelectedStudentId] = useState('')
   const [relationshipType, setRelationshipType] = useState('FATHER')
   const [isPrimary, setIsPrimary] = useState(false)
-  const [error, setError] = useState(null)
 
   // Search students
   const { data: studentsResponse = {}, isLoading: isSearching } = useQuery({
@@ -29,6 +28,7 @@ export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, on
     onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['guardian', guardianId] })
       queryClient.invalidateQueries({ queryKey: ['guardians'] })
+      showToast.success('Student linked to guardian successfully.')
       if (onSuccess) onSuccess(saved)
       handleClose()
     },
@@ -36,9 +36,9 @@ export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, on
       const resp = err.response?.data
       if (resp && typeof resp === 'object') {
         const first = Object.values(resp)[0]
-        setError(Array.isArray(first) ? first[0] : String(first))
+        showToast.error(Array.isArray(first) ? first[0] : String(first))
       } else {
-        setError('Failed to link student to guardian.')
+        showToast.error('Failed to link student to guardian.')
       }
     },
   })
@@ -48,16 +48,14 @@ export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, on
     setSearchTerm('')
     setRelationshipType('FATHER')
     setIsPrimary(false)
-    setError(null)
     onClose()
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setError(null)
 
     if (!selectedStudentId) {
-      setError('Please select a student to link.')
+      showToast.error('Please select a student to link.')
       return
     }
 
@@ -76,12 +74,6 @@ export function LinkStudentModal({ isOpen, onClose, guardianId, guardianName, on
       maxWidth="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <Alert variant="danger" onClose={() => setError(null)}>
-            {error}
-          </Alert>
-        )}
-
         <div>
           <label className="block text-sm font-medium text-foreground mb-1">
             Search Student (by Name or Admission No.)

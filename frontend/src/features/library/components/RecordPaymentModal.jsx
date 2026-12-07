@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function RecordPaymentModal({ isOpen, onClose, onSubmit, fine }) {
@@ -7,7 +8,6 @@ export default function RecordPaymentModal({ isOpen, onClose, onSubmit, fine }) 
   const [referenceNumber, setReferenceNumber] = useState('')
   const [notes, setNotes] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
 
   if (!isOpen || !fine) return null
 
@@ -17,16 +17,15 @@ export default function RecordPaymentModal({ isOpen, onClose, onSubmit, fine }) 
     e.preventDefault()
     const payAmount = parseFloat(amount)
     if (!payAmount || payAmount <= 0) {
-      setError('Please enter a valid positive payment amount.')
+      showToast.error('Please enter a valid positive payment amount.')
       return
     }
     if (payAmount > balance) {
-      setError(`Payment cannot exceed outstanding balance of ₹${balance}.`)
+      showToast.error(`Payment cannot exceed outstanding balance of ₹${balance}.`)
       return
     }
 
     setIsSubmitting(true)
-    setError('')
     try {
       await onSubmit({
         fine_id: fine.id,
@@ -35,9 +34,10 @@ export default function RecordPaymentModal({ isOpen, onClose, onSubmit, fine }) 
         reference_number: referenceNumber,
         notes,
       })
+      showToast.success('Fine payment recorded.')
       onClose()
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to record fine payment.')
+      showToast.error(err.response?.data?.detail || 'Failed to record fine payment.')
     } finally {
       setIsSubmitting(false)
     }
@@ -50,12 +50,6 @@ export default function RecordPaymentModal({ isOpen, onClose, onSubmit, fine }) 
           <h3 className="text-base font-bold text-foreground">Record Fine Payment</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
-
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
-            {error}
-          </div>
-        )}
 
         <div className="p-3 bg-muted/50 border border-border rounded-xl text-xs space-y-1">
           <p className="font-semibold text-foreground">{fine.book_title}</p>

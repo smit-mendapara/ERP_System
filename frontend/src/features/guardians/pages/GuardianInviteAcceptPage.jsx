@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import showToast from '@/utils/toast'
 import { guardiansApi } from '../api/guardiansApi'
 
 export function GuardianInviteAcceptPage() {
@@ -14,7 +15,6 @@ export function GuardianInviteAcceptPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [submitting, setSubmitting] = useState(false)
-  const [formError, setFormError] = useState(null)
   const [success, setSuccess] = useState(false)
 
   useEffect(() => {
@@ -39,15 +39,14 @@ export function GuardianInviteAcceptPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setFormError(null)
 
     if (password.length < 8) {
-      setFormError('Password must be at least 8 characters long.')
+      showToast.error('Password must be at least 8 characters long.')
       return
     }
 
     if (password !== confirmPassword) {
-      setFormError('Passwords do not match.')
+      showToast.error('Passwords do not match.')
       return
     }
 
@@ -59,15 +58,16 @@ export function GuardianInviteAcceptPage() {
         password,
       })
       setSuccess(true)
+      showToast.success('Guardian account activated successfully!')
     } catch (err) {
       const data = err.response?.data
       if (data && typeof data === 'object') {
         const msg = Object.entries(data)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
           .join('\n')
-        setFormError(msg)
+        showToast.error(msg)
       } else {
-        setFormError('Failed to create guardian account. Please check your credentials.')
+        showToast.error('Failed to create guardian account. Please check your credentials.')
       }
     } finally {
       setSubmitting(false)
@@ -169,12 +169,6 @@ export function GuardianInviteAcceptPage() {
             </div>
           )}
         </div>
-
-        {formError && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 whitespace-pre-line">
-            {formError}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>

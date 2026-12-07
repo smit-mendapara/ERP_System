@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { certificatesApi } from '../api/certificatesApi'
+import showToast from '@/utils/toast'
 import { useChild } from '../../auth/context/ChildContext'
 import Badge from '@/components/ui/AppBadge'
 import CertificateDetailModal from '../components/CertificateDetailModal'
@@ -21,7 +22,6 @@ export default function MyCertificatesPage() {
   const [requestModalOpen, setRequestModalOpen] = useState(false)
   const [selectedTypeCode, setSelectedTypeCode] = useState('')
   const [inputValues, setInputValues] = useState({})
-  const [feedback, setFeedback] = useState({ error: '', success: '' })
 
   // Accessible students (for self or parent's family)
   const { data: students = [] } = useQuery({
@@ -66,8 +66,7 @@ export default function MyCertificatesPage() {
       queryClient.invalidateQueries(['portal-my-requests'])
       setRequestModalOpen(false)
       setInputValues({})
-      setFeedback({ error: '', success: 'Certificate request submitted successfully for review.' })
-      setTimeout(() => setFeedback({ error: '', success: '' }), 4000)
+      showToast.success('Certificate request submitted successfully for review.')
     },
     onError: (err) => {
       let errMsg = 'Failed to submit request.'
@@ -78,7 +77,7 @@ export default function MyCertificatesPage() {
         const val = err.response.data[firstKey]
         errMsg = Array.isArray(val) ? `${firstKey}: ${val[0]}` : String(val)
       }
-      setFeedback({ error: errMsg, success: '' })
+      showToast.error(errMsg)
     },
   })
 
@@ -86,11 +85,10 @@ export default function MyCertificatesPage() {
     mutationFn: (id) => certificatesApi.withdrawRequest(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['portal-my-requests'])
-      setFeedback({ error: '', success: 'Request withdrawn.' })
-      setTimeout(() => setFeedback({ error: '', success: '' }), 3000)
+      showToast.success('Request withdrawn.')
     },
     onError: (err) => {
-      setFeedback({ error: err.response?.data?.detail || 'Failed to withdraw request.', success: '' })
+      showToast.error(err.response?.data?.detail || 'Failed to withdraw request.')
     },
   })
 
@@ -101,19 +99,18 @@ export default function MyCertificatesPage() {
     const defaultCode = typeCode || selectedTypeCode || types[0]?.code || 'BONAFIDE'
     setSelectedTypeCode(defaultCode)
     setInputValues({})
-    setFeedback({ error: '', success: '' })
     setRequestModalOpen(true)
   }
 
   const handleRequestSubmit = (e) => {
     e.preventDefault()
     if (!currentStudent) {
-      setFeedback({ error: 'No student profile selected.', success: '' })
+      showToast.error('No student profile selected.')
       return
     }
     const typeCode = selectedTypeCode || currentType?.code
     if (!typeCode) {
-      setFeedback({ error: 'Please select a certificate type.', success: '' })
+      showToast.error('Please select a certificate type.')
       return
     }
     submitRequestMutation.mutate({
@@ -165,17 +162,6 @@ export default function MyCertificatesPage() {
           </button>
         </div>
       </div>
-
-      {feedback.success && (
-        <div className="p-3 bg-primary/10 border border-primary/30 text-primary text-xs rounded-xl">
-          {feedback.success}
-        </div>
-      )}
-      {feedback.error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl">
-          {feedback.error}
-        </div>
-      )}
 
       {/* Tabs */}
       <div className="border-b border-border">

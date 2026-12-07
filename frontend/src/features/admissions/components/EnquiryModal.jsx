@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import Modal from '@/components/ui/AppModal'
+import showToast from '@/utils/toast'
 import { admissionsApi } from '../api/admissionsApi'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -34,7 +35,6 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
     status: 'NEW',
   })
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState(null)
 
   useEffect(() => {
     if (enquiry) {
@@ -66,7 +66,6 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
         status: 'NEW',
       })
     }
-    setError(null)
   }, [enquiry, isOpen, academicYears, classGrades])
 
   const handleChange = (e) => {
@@ -76,7 +75,6 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError(null)
     setSaving(true)
 
     try {
@@ -86,8 +84,10 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
       }
       if (enquiry) {
         await admissionsApi.updateEnquiry(enquiry.id, payload)
+        showToast.success('Enquiry updated successfully.')
       } else {
         await admissionsApi.createEnquiry(payload)
+        showToast.success('Enquiry created successfully.')
       }
       onSaved()
       onClose()
@@ -98,9 +98,9 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
         const msg = Object.entries(data)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
           .join('\n')
-        setError(msg)
+        showToast.error(msg)
       } else {
-        setError('Failed to save enquiry. Please check your inputs.')
+        showToast.error('Failed to save enquiry. Please check your inputs.')
       }
     } finally {
       setSaving(false)
@@ -115,12 +115,6 @@ export function EnquiryModal({ isOpen, onClose, enquiry = null, academicYears = 
       maxWidth="max-w-xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg whitespace-pre-line">
-            {error}
-          </div>
-        )}
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1">

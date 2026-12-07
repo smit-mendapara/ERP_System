@@ -4,7 +4,7 @@ import leavesApi from '../api/leavesApi'
 import Modal from '@/components/ui/AppModal'
 import Button from '@/components/ui/AppButton'
 import Badge from '@/components/ui/AppBadge'
-import Alert from '@/components/ui/AppAlert'
+import showToast from '@/utils/toast'
 
 export default function LeaveApplicationDetailModal({
   isOpen,
@@ -17,19 +17,19 @@ export default function LeaveApplicationDetailModal({
   const queryClient = useQueryClient()
   const [rejecting, setRejecting] = useState(false)
   const [rejectRemarks, setRejectRemarks] = useState('')
-  const [errorMsg, setErrorMsg] = useState('')
 
   const rejectMutation = useMutation({
     mutationFn: () => leavesApi.rejectApplication(application.id, { remarks: rejectRemarks }),
     onSuccess: () => {
       queryClient.invalidateQueries(['leave-applications'])
       queryClient.invalidateQueries(['leave-dashboard-metrics'])
+      showToast.success('Leave application rejected.')
       setRejecting(false)
       onClose()
     },
     onError: (err) => {
       const data = err.response?.data
-      setErrorMsg(typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message)
+      showToast.error(typeof data === 'object' ? Object.values(data).flat().join(' ') : err.message)
     },
   })
 
@@ -59,11 +59,6 @@ export default function LeaveApplicationDetailModal({
       maxWidth="max-w-2xl"
     >
       <div className="space-y-5">
-        {errorMsg && (
-          <Alert variant="danger" onClose={() => setErrorMsg('')}>
-            {errorMsg}
-          </Alert>
-        )}
 
         {/* Header Summary */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">

@@ -1,19 +1,19 @@
 import React, { useState } from 'react'
+import showToast from '@/utils/toast'
 
 export default function DeleteNoticeModal({ notice, isOpen, onClose, onConfirm }) {
   const [isDeleting, setIsDeleting] = useState(false)
-  const [error, setError] = useState(null)
 
   if (!isOpen || !notice) return null
 
   const handleDelete = async () => {
     try {
       setIsDeleting(true)
-      setError(null)
       await onConfirm(notice.id)
+      showToast.success('Notice deleted permanently.')
       onClose()
     } catch (err) {
-      setError(err?.response?.data?.detail || err?.message || 'Failed to delete notice.')
+      showToast.error(err?.response?.data?.detail || err?.message || 'Failed to delete notice.')
     } finally {
       setIsDeleting(false)
     }
@@ -37,12 +37,6 @@ export default function DeleteNoticeModal({ notice, isOpen, onClose, onConfirm }
             Are you sure you want to delete <span className="font-semibold text-foreground">"{notice.title}"</span>? All attached files will be removed from storage and this action cannot be undone.
           </p>
         </div>
-
-        {error && (
-          <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl text-xs text-destructive">
-            {error}
-          </div>
-        )}
 
         <div className="flex items-center space-x-3 pt-2">
           <button

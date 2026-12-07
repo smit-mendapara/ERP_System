@@ -9,8 +9,8 @@ import academicsApi from '../../academics/api/academicsApi'
 import guardiansApi from '../../guardians/api/guardiansApi'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
 import StudentOnboardingLinksModal from '../components/StudentOnboardingLinksModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 const studentCreateSchema = z.object({
@@ -36,7 +36,6 @@ const studentCreateSchema = z.object({
 
 export function StudentCreatePage() {
   const navigate = useNavigate()
-  const [errorMessage, setErrorMessage] = useState(null)
   const [createdStudentData, setCreatedStudentData] = useState(null)
   const [onboardingModalOpen, setOnboardingModalOpen] = useState(false)
 
@@ -189,6 +188,7 @@ export function StudentCreatePage() {
   const createStudentMutation = useMutation({
     mutationFn: (payload) => studentsApi.createStudent(payload),
     onSuccess: (data) => {
+      showToast.success('Student registered successfully.')
       setCreatedStudentData(data)
       setOnboardingModalOpen(true)
     },
@@ -196,21 +196,20 @@ export function StudentCreatePage() {
       const resp = err.response?.data
       if (resp) {
         if (typeof resp === 'string') {
-          setErrorMessage(resp)
+          showToast.error(resp)
         } else if (typeof resp === 'object') {
           const firstKey = Object.keys(resp)[0]
           const firstVal = resp[firstKey]
           const msg = Array.isArray(firstVal) ? firstVal[0] : String(firstVal)
-          setErrorMessage(`${firstKey}: ${msg}`)
+          showToast.error(`${firstKey}: ${msg}`)
         }
       } else {
-        setErrorMessage('Failed to register student. Please check all fields.')
+        showToast.error('Failed to register student. Please check all fields.')
       }
     },
   })
 
   const onSubmit = (data) => {
-    setErrorMessage(null)
 
     // Construct and validate family_data
     let familyDataPayload = null
@@ -219,11 +218,11 @@ export function StudentCreatePage() {
       for (let i = 0; i < guardians.length; i++) {
         const g = guardians[i]
         if (!g.full_name.trim()) {
-          setErrorMessage(`Guardian ${i + 1}: Full Name is required.`)
+          showToast.error(`Guardian ${i + 1}: Full Name is required.`)
           return
         }
         if (!g.mobile_number.trim()) {
-          setErrorMessage(`Guardian ${i + 1}: Mobile Number is required.`)
+          showToast.error(`Guardian ${i + 1}: Mobile Number is required.`)
           return
         }
       }
@@ -245,7 +244,7 @@ export function StudentCreatePage() {
     } else {
       // Option B
       if (!selectedFamily) {
-        setErrorMessage('Please select an existing family from the directory.')
+        showToast.error('Please select an existing family from the directory.')
         return
       }
 
@@ -257,7 +256,7 @@ export function StudentCreatePage() {
         }))
 
       if (selectedList.length === 0) {
-        setErrorMessage('Please link at least one guardian from the selected family to this student.')
+        showToast.error('Please link at least one guardian from the selected family to this student.')
         return
       }
 
@@ -314,12 +313,6 @@ export function StudentCreatePage() {
           </p>
         </div>
       </div>
-
-      {errorMessage && (
-        <Alert variant="danger" onClose={() => setErrorMessage(null)}>
-          {errorMessage}
-        </Alert>
-      )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Section 1: Personal Demographics */}

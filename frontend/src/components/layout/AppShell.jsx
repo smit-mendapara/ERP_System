@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/context/AuthContext'
 import { useChild } from '../../features/auth/context/ChildContext'
+import showToast from '@/utils/toast'
 import Badge from '@/components/ui/AppBadge'
 
 import AppSelect from '@/components/ui/AppSelect'
@@ -16,6 +17,7 @@ export function AppShell() {
 
   const handleLogout = async () => {
     await logout()
+    showToast.success('Logged out successfully.')
     navigate('/login', { replace: true, state: {} })
   }
 

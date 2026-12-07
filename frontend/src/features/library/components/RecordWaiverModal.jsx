@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
+import showToast from '@/utils/toast'
 
 export default function RecordWaiverModal({ isOpen, onClose, onSubmit, fine }) {
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
 
   if (!isOpen || !fine) return null
 
@@ -14,29 +14,29 @@ export default function RecordWaiverModal({ isOpen, onClose, onSubmit, fine }) {
     e.preventDefault()
     const waiveAmount = parseFloat(amount)
     if (!waiveAmount || waiveAmount <= 0) {
-      setError('Please enter a valid positive waiver amount.')
+      showToast.error('Please enter a valid positive waiver amount.')
       return
     }
     if (waiveAmount > balance) {
-      setError(`Waiver cannot exceed outstanding balance of ₹${balance}.`)
+      showToast.error(`Waiver cannot exceed outstanding balance of ₹${balance}.`)
       return
     }
     if (!reason.trim() || reason.trim().length < 3) {
-      setError('A mandatory justification reason must be provided.')
+      showToast.error('A mandatory justification reason must be provided.')
       return
     }
 
     setIsSubmitting(true)
-    setError('')
     try {
       await onSubmit({
         fine_id: fine.id,
         amount: waiveAmount,
         reason: reason.trim(),
       })
+      showToast.success('Fine waiver recorded.')
       onClose()
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to record fine waiver.')
+      showToast.error(err.response?.data?.detail || 'Failed to record fine waiver.')
     } finally {
       setIsSubmitting(false)
     }
@@ -49,12 +49,6 @@ export default function RecordWaiverModal({ isOpen, onClose, onSubmit, fine }) {
           <h3 className="text-base font-bold text-foreground">Authorize Fine Waiver / Reduction</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-muted-foreground text-lg">&times;</button>
         </div>
-
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
-            {error}
-          </div>
-        )}
 
         <div className="p-3 bg-purple-50/50 border border-purple-100 rounded-xl text-xs space-y-1">
           <p className="font-semibold text-foreground">{fine.book_title}</p>

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import academicsApi from '../api/academicsApi'
+import showToast from '@/utils/toast'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
 import Badge from '@/components/ui/AppBadge'
@@ -23,7 +24,6 @@ const yearSchema = z.object({
 export function AcademicYearsTab() {
   const queryClient = useQueryClient()
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [feedback, setFeedback] = useState(null)
 
   const { data: years = [], isLoading, isError, error } = useQuery({
     queryKey: ['academicYears'],
@@ -51,11 +51,11 @@ export function AcademicYearsTab() {
       queryClient.invalidateQueries({ queryKey: ['academicYears'] })
       setIsModalOpen(false)
       reset()
-      setFeedback({ type: 'success', message: 'Academic year created successfully.' })
+      showToast.success('Academic year created successfully.')
     },
     onError: (err) => {
       const msg = err.response?.data?.name?.[0] || err.response?.data?.end_date?.[0] || err.response?.data?.detail || 'Failed to create academic year.'
-      setFeedback({ type: 'error', message: msg })
+      showToast.error(msg)
     },
   })
 
@@ -63,10 +63,10 @@ export function AcademicYearsTab() {
     mutationFn: academicsApi.activateAcademicYear,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['academicYears'] })
-      setFeedback({ type: 'success', message: 'Academic year activated successfully.' })
+      showToast.success('Academic year activated successfully.')
     },
     onError: (err) => {
-      setFeedback({ type: 'error', message: err.response?.data?.detail || 'Failed to activate academic year.' })
+      showToast.error(err.response?.data?.detail || 'Failed to activate academic year.')
     },
   })
 
@@ -74,15 +74,14 @@ export function AcademicYearsTab() {
     mutationFn: academicsApi.deleteAcademicYear,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['academicYears'] })
-      setFeedback({ type: 'success', message: 'Academic year deleted successfully.' })
+      showToast.success('Academic year deleted successfully.')
     },
     onError: (err) => {
-      setFeedback({ type: 'error', message: err.response?.data?.detail || 'Cannot delete academic year.' })
+      showToast.error(err.response?.data?.detail || 'Cannot delete academic year.')
     },
   })
 
   const onSubmit = (values) => {
-    setFeedback(null)
     createMutation.mutate(values)
   }
 
@@ -105,12 +104,6 @@ export function AcademicYearsTab() {
           + Create Academic Year
         </Button>
       </div>
-
-      {feedback && (
-        <Alert type={feedback.type}>
-          {feedback.message}
-        </Alert>
-      )}
 
       {isLoading ? (
         <div className="p-8 text-center text-sm text-muted-foreground">Loading academic years...</div>

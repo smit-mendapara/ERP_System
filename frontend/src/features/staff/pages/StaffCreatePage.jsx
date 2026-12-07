@@ -4,14 +4,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import staffApi from '../api/staffApi'
 import Button from '@/components/ui/AppButton'
 import Input from '@/components/ui/AppInput'
-import Alert from '@/components/ui/AppAlert'
 import StaffInvitationModal from '../components/StaffInvitationModal'
+import showToast from '@/utils/toast'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function StaffCreatePage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [errorMessage, setErrorMessage] = useState('')
   const [createdStaffData, setCreatedStaffData] = useState(null)
   const [invitationModalOpen, setInvitationModalOpen] = useState(false)
 
@@ -57,7 +56,7 @@ export default function StaffCreatePage() {
     const file = e.target.files[0]
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        setErrorMessage('Profile photo must be smaller than 2MB.')
+        showToast.error('Profile photo must be smaller than 2MB.')
         return
       }
       setPhotoFile(file)
@@ -69,6 +68,7 @@ export default function StaffCreatePage() {
     mutationFn: (formData) => staffApi.createStaffMember(formData),
     onSuccess: (data) => {
       queryClient.invalidateQueries(['library-librarians'])
+      showToast.success('Staff member created successfully.')
       setCreatedStaffData(data)
       setInvitationModalOpen(true)
     },
@@ -78,16 +78,15 @@ export default function StaffCreatePage() {
         const errors = Object.entries(detail)
           .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
           .join(' | ')
-        setErrorMessage(errors)
+        showToast.error(errors)
       } else {
-        setErrorMessage(err.message || 'Failed to create staff member.')
+        showToast.error(err.message || 'Failed to create staff member.')
       }
     },
   })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setErrorMessage('')
 
     const formData = new FormData()
     Object.entries(form).forEach(([k, v]) => {
@@ -118,8 +117,6 @@ export default function StaffCreatePage() {
           Register employee details. An official Employee ID and a single-use login invitation token will be generated automatically.
         </p>
       </div>
-
-      {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Section 1: Institutional & Employment Details */}
