@@ -20,7 +20,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+docs/
+submissionFile/
 lib64/
 parts/
 sdist/
