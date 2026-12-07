@@ -288,12 +288,12 @@ export default function ExamManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-background p-4 rounded-2xl border border-border">
+      <div className="flex flex-col gap-4 bg-background p-4 rounded-2xl border border-border">
         <div>
           <h1 className="text-xl font-bold text-foreground">Examination Management</h1>
           <p className="text-xs text-muted-foreground">Schedules, grading, marks, class-wide publication &amp; report cards</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <AppSelect
             value={selectedYear}
             onChange={(e) => { setSelectedYear(e.target.value); setSelectedClassId(''); setSelectedExamId('') }}
