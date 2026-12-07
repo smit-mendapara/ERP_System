@@ -38,7 +38,6 @@ export function AppShell() {
 
   const canManageFees = !isAlumni && (isSchoolAdmin || isPrincipal || isAccountant)
   const canManageExams = !isAlumni && (isSchoolAdmin || isPrincipal)
-  const canViewReports = !isSchoolAdmin && !isAlumni && (isPrincipal || isAccountant || (isTeacher && isClassTeacher) || isStudentOrParent)
   const canManageCertificates = !isAlumni && (isSchoolAdmin || isPrincipal)
   const canManageAlumni = !isAlumni && (isSchoolAdmin || isPrincipal)
   const canManageNotices = !isAlumni && (isSchoolAdmin || isPrincipal || isTeacher)
@@ -493,7 +492,6 @@ export function AppShell() {
     if (location.pathname.startsWith('/exams')) return 'Examination Management'
     if (location.pathname.startsWith('/teacher/exams')) return 'My Exams & Marks Entry'
     if (location.pathname.startsWith('/portal/results')) return 'Examination Results'
-    if (location.pathname.startsWith('/reports')) return 'Centralised Reports'
     return 'Dashboard'
   }
 

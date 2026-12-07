@@ -190,9 +190,6 @@ export function OverviewPage() {
                   <h2 className="text-base font-bold text-foreground">{child.student_name}</h2>
                   <p className="text-xs text-muted-foreground">{child.admission_number} • {child.class_name}</p>
                 </div>
-                <Link to={`/reports/student-360?student_id=${child.student_id}`} className="text-xs font-semibold text-primary hover:underline">
-                  Student 360° →
-                </Link>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <WidgetCard title="Month Attendance" value={cw['attendance.this_month_pct']?.value != null ? `${cw['attendance.this_month_pct'].value}%` : 'N/A'} trend={cw['attendance.this_month_pct']?.trend} link={null} />
@@ -428,11 +425,6 @@ export function OverviewPage() {
           <h1 className="text-2xl font-extrabold text-foreground mt-2">Welcome back, {displayName}</h1>
           <p className="text-xs text-muted-foreground mt-1">Read-only overview (cached up to 60s). Click any card to open its module.</p>
         </div>
-        {role !== 'librarian' && (role !== 'teacher' || isClassTeacher) && (
-          <Link to="/reports" className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-primary/90">
-            Open Centralised Reports →
-          </Link>
-        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
