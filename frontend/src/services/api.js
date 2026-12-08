@@ -12,17 +12,35 @@ export const api = axios.create({
   withCredentials: true, // For HTTP-only session cookies and CSRF
 })
 
+let inMemoryCsrfToken = null
+
+function getCookieCsrfToken() {
+  return document.cookie
+    .split('; ')
+    .find((row) => row.startsWith('csrftoken='))
+    ?.split('=')[1]
+}
+
 // Request Interceptor
 api.interceptors.request.use(
-  (config) => {
-    // Read CSRF token from cookie if present
-    const csrfToken = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith('csrftoken='))
-      ?.split('=')[1]
+  async (config) => {
+    const method = config.method?.toLowerCase() || ''
+    const isSafeMethod = ['get', 'head', 'options', 'trace'].includes(method)
 
-    if (csrfToken && !['get', 'head', 'options', 'trace'].includes(config.method?.toLowerCase() || '')) {
-      config.headers['X-CSRFToken'] = csrfToken
+    if (!isSafeMethod) {
+      let csrfToken = inMemoryCsrfToken || getCookieCsrfToken()
+      if (!csrfToken && !config._csrfFetched && !config.url?.includes('/auth/csrf/')) {
+        config._csrfFetched = true
+        try {
+          const res = await api.get('/auth/csrf/')
+          csrfToken = res.data?.csrfToken || inMemoryCsrfToken || getCookieCsrfToken()
+        } catch {
+          // Proceed without token; server will enforce CSRF
+        }
+      }
+      if (csrfToken) {
+        config.headers['X-CSRFToken'] = csrfToken
+      }
     }
     return config
   },
@@ -31,7 +49,12 @@ api.interceptors.request.use(
 
 // Response Interceptor for centralized error handling
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.data?.csrfToken) {
+      inMemoryCsrfToken = response.data.csrfToken
+    }
+    return response
+  },
   (error) => {
     const status = error.response ? error.response.status : null
 

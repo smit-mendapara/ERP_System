@@ -149,7 +149,9 @@ class LoginView(APIView):
         )
 
         user_serializer = UserMeSerializer(user, context={'request': request})
-        return Response(user_serializer.data, status=status.HTTP_200_OK)
+        data = dict(user_serializer.data)
+        data['csrfToken'] = get_token(request)
+        return Response(data, status=status.HTTP_200_OK)
 
 
 class CurrentUserView(APIView):
