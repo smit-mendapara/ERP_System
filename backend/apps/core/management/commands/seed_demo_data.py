@@ -91,49 +91,107 @@ class Command(BaseCommand):
                     self.stdout.write(self.style.ERROR("Reset cancelled by user."))
                     return
             wipe_demo_data(self.stdout)
-        elif existing_students > 0:
-            self.stdout.write(self.style.SUCCESS(
-                f"Database already contains {existing_students} students. Idempotent check: dataset already present, verifying validations and credentials..."
-            ))
-            ensure_core_admin_logins(self.stdout)
-            run_seed_validations(students_target, staff_target, self.stdout)
-            print_credentials_summary(self.stdout)
-            self.stdout.write(self.style.SUCCESS("Idempotency check verified: 100% data intact, no duplicates created."))
-            return
 
         # Initialize deterministic RNG and Generator
         rng = random.Random(seed_value)
         unique_gen = UniqueGenerator(rng)
 
-        # 1. Admin Logins
+        # 1. Admin Logins (idempotent)
         ensure_core_admin_logins(self.stdout)
 
-        # 2. Settings, Academic Years, Classes, Subjects, Periods, Holidays
+        # 2. Settings, Academic Years, Classes, Subjects, Periods, Holidays (idempotent)
         academics_ctx = seed_settings_and_academics(rng, self.stdout)
 
         # 3. Staff, Roles, Teachers, Timetables
-        staff_ctx = seed_staff_and_timetables(academics_ctx, unique_gen, self.stdout, staff_total=staff_target)
+        Staff = apps.get_model('staff', 'Staff')
+        Group = apps.get_model('auth', 'Group')
+        if Staff.objects.count() < staff_target:
+            staff_ctx = seed_staff_and_timetables(academics_ctx, unique_gen, self.stdout, staff_total=staff_target)
+        else:
+            self.stdout.write(self.style.SUCCESS(
+                f"Staff already seeded ({Staff.objects.count()} records). Skipping staff_builder."
+            ))
+            staff_objects = list(Staff.objects.select_related('user').all())
+            staff_ctx = {
+                'staff_objects': staff_objects,
+                'teaching_staff': [s for s in staff_objects if getattr(s, 'staff_type', '') == 'TEACHING'],
+                'teacher_8a': Staff.objects.filter(user__username='teacher.8a').first(),
+                'teacher_maths': Staff.objects.filter(user__username='teacher.maths').first(),
+                'groups': {g.name: g for g in Group.objects.all()},
+            }
 
         # 4. Families, Guardians, Students, Enrolments, Logins
-        student_ctx = seed_students_and_families(academics_ctx, staff_ctx, unique_gen, self.stdout, students_total=students_target)
+        Family = apps.get_model('parents', 'Family')
+        Guardian = apps.get_model('parents', 'Guardian')
+        if Student.objects.count() < students_target:
+            student_ctx = seed_students_and_families(academics_ctx, staff_ctx, unique_gen, self.stdout, students_total=students_target)
+        else:
+            self.stdout.write(self.style.SUCCESS(
+                f"Students & Families already seeded ({Student.objects.count()} students). Skipping student_family_builder."
+            ))
+            student_ctx = {
+                'all_students': list(Student.objects.all()),
+                'all_guardians': list(Guardian.objects.all()),
+                'all_families': list(Family.objects.all()),
+                'region_counts': {},
+                'demo_parents': {},
+                'demo_students': {},
+                'aarav_stu': Student.objects.filter(user__username='student.aarav').first(),
+                'priya_stu': Student.objects.filter(user__username='student.priya').first(),
+                'rohan_stu': Student.objects.filter(user__username='student.rohan').first(),
+                'ananya_stu': Student.objects.filter(user__username='student.ananya').first(),
+                'kabir_stu': Student.objects.filter(user__username='student.kabir').first(),
+            }
 
         # 5. Fees: Structures, Invoices, Concessions, Waivers, Payments, Receipts
-        fee_ctx = seed_fees(academics_ctx, staff_ctx, student_ctx, self.stdout)
+        FeeHead = apps.get_model('fees', 'FeeHead')
+        FeeStructure = apps.get_model('fees', 'FeeStructure')
+        Invoice = apps.get_model('fees', 'Invoice')
+        if not FeeHead.objects.exists() or not FeeStructure.objects.exists() or not Invoice.objects.exists():
+            seed_fees(academics_ctx, staff_ctx, student_ctx, self.stdout)
+        else:
+            self.stdout.write(self.style.SUCCESS("Fees module already seeded. Skipping fees_builder."))
 
         # 6. Attendance: Student & Staff
-        seed_attendance(academics_ctx, staff_ctx, student_ctx, self.stdout)
+        StudentAttendance = apps.get_model('attendance', 'StudentAttendance')
+        StaffAttendance = apps.get_model('attendance', 'StaffAttendance')
+        if not StudentAttendance.objects.exists() or not StaffAttendance.objects.exists():
+            seed_attendance(academics_ctx, staff_ctx, student_ctx, self.stdout)
+        else:
+            self.stdout.write(self.style.SUCCESS("Attendance module already seeded. Skipping attendance_builder."))
 
         # 7. Library: Authors, Publishers, Categories, Books, Copies, Loans, Fines
-        seed_library(academics_ctx, staff_ctx, student_ctx, unique_gen, self.stdout)
+        Book = apps.get_model('library', 'Book')
+        BookCopy = apps.get_model('library', 'BookCopy')
+        if not Book.objects.exists() or not BookCopy.objects.exists():
+            seed_library(academics_ctx, staff_ctx, student_ctx, unique_gen, self.stdout)
+        else:
+            self.stdout.write(self.style.SUCCESS("Library module already seeded. Skipping library_builder."))
 
         # 8. Certificates & Alumni
-        seed_certificates_and_alumni(academics_ctx, staff_ctx, student_ctx, unique_gen, self.stdout)
+        Certificate = apps.get_model('certificates', 'Certificate')
+        AlumniProfile = apps.get_model('alumni', 'AlumniProfile')
+        if not Certificate.objects.exists() or not AlumniProfile.objects.exists():
+            seed_certificates_and_alumni(academics_ctx, staff_ctx, student_ctx, unique_gen, self.stdout)
+        else:
+            self.stdout.write(self.style.SUCCESS("Certificates & Alumni module already seeded. Skipping certificates_alumni_builder."))
 
         # 9. Notices & Events
-        seed_notices_and_events(academics_ctx, self.stdout)
+        Notice = apps.get_model('notices', 'Notice')
+        Event = apps.get_model('events', 'Event')
+        if not Notice.objects.exists() or not Event.objects.exists():
+            seed_notices_and_events(academics_ctx, self.stdout)
+        else:
+            self.stdout.write(self.style.SUCCESS("Notices & Events module already seeded. Skipping notices_events_builder."))
 
         # 10. Exams, Schedules, Marks, Publications, Report Cards
-        seed_exams_and_results(academics_ctx, staff_ctx, student_ctx, unique_gen, self.stdout)
+        Exam = apps.get_model('exams', 'Exam')
+        ExamSubjectSchedule = apps.get_model('exams', 'ExamSubjectSchedule')
+        StudentMark = apps.get_model('exams', 'StudentMark')
+        if not Exam.objects.exists() or not ExamSubjectSchedule.objects.exists() or not StudentMark.objects.exists():
+            seed_exams_and_results(academics_ctx, staff_ctx, student_ctx, unique_gen, self.stdout)
+        else:
+            self.stdout.write(self.style.SUCCESS("Exams & Results module already seeded. Skipping exams_builder."))
 
         # 11. Post-seed assertions
         run_seed_validations(students_target, staff_target, self.stdout)

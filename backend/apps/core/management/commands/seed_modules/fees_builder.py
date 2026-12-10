@@ -40,11 +40,26 @@ def seed_fees(context, staff_ctx, student_ctx, stdout):
 
     with transaction.atomic():
         # Get standard fee heads
-        tuition_head = FeeHead.objects.get(code='tuition')
-        dev_head = FeeHead.objects.get(code='development')
-        sports_head = FeeHead.objects.get(code='sports')
-        lab_head = FeeHead.objects.get(code='lab')
-        lib_head = FeeHead.objects.get(code='library')
+        tuition_head, _ = FeeHead.objects.get_or_create(
+            code='tuition',
+            defaults={'name': 'Tuition Fee', 'is_active': True, 'is_system': True},
+        )
+        dev_head, _ = FeeHead.objects.get_or_create(
+            code='development',
+            defaults={'name': 'Development Fee', 'is_active': True, 'is_system': True},
+        )
+        sports_head, _ = FeeHead.objects.get_or_create(
+            code='sports',
+            defaults={'name': 'Sports Fee', 'is_active': True, 'is_system': True},
+        )
+        lab_head, _ = FeeHead.objects.get_or_create(
+            code='lab',
+            defaults={'name': 'Laboratory Fee', 'is_active': True, 'is_system': True},
+        )
+        lib_head, _ = FeeHead.objects.get_or_create(
+            code='library',
+            defaults={'name': 'Library Fee', 'is_active': True, 'is_system': True},
+        )
 
         # 5 instalment due dates across the year
         # Past due dates: #1 (2026-05-15), #2 (2026-07-15), #3 (2026-09-15) -> passed

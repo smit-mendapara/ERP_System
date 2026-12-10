@@ -234,3 +234,102 @@ def report_student_report_card_history(student_id) -> dict:
         'admission_number': student.admission_number,
         'rows': rows,
     }
+
+
+def report_subject_class_performance(params) -> dict:
+    exam, sections = _get_exam_and_sections(params)
+    subject_id = params.get('subject_id')
+    if not subject_id:
+        raise ValidationError({'subject_id': 'subject_id query parameter is required.'})
+
+    rows = []
+    scores = []
+    appeared = 0
+    absent = 0
+    passed = 0
+    subject_label = ''
+    class_label = ''
+
+    for sec in sections:
+        class_label = sec.academic_class.class_grade.name
+        for res in compute_section_results(exam=exam, section=sec):
+            sub = next((s for s in res['subjects'] if s['subject_id'] == str(subject_id)), None)
+            if not sub:
+                continue
+            subject_label = f"{sub['subject_name']} ({sub['subject_code']})"
+            if sub['is_absent']:
+                absent += 1
+                sub_status = 'AB'
+            else:
+                appeared += 1
+                scores.append(sub['obtained_numeric'])
+                if sub['passed']:
+                    passed += 1
+                sub_status = 'PASS' if sub['passed'] else 'FAIL'
+
+            sub_pct = round((sub['obtained_numeric'] / sub['max_marks']) * 100, 2) if sub['max_marks'] else 0.0
+            rows.append({
+                'roll_number': res['enrolment'].roll_number or '',
+                'student_name': res['student'].full_name,
+                'section_name': sec.name,
+                'theory_marks': sub['theory_obtained'] if sub['theory_obtained'] is not None else 'AB',
+                'practical_marks': (
+                    '—' if sub['practical_max'] is None
+                    else (sub['practical_obtained'] if sub['practical_obtained'] is not None else 'AB')
+                ),
+                'obtained': sub['obtained_display'],
+                'max_marks': sub['max_marks'],
+                'percentage': sub_pct,
+                'grade': sub['grade'],
+                'status': sub_status,
+            })
+
+    summary = {
+        'appeared': appeared,
+        'absent': absent,
+        'passed': passed,
+        'pass_percentage': round((passed / appeared) * 100, 2) if appeared else 0.0,
+        'average_marks': round(sum(scores) / len(scores), 2) if scores else 0.0,
+        'highest_marks': max(scores) if scores else 0,
+        'lowest_marks': min(scores) if scores else 0,
+    }
+    return {
+        'exam_name': exam.name,
+        'class_name': class_label,
+        'subject_name': subject_label,
+        'summary': summary,
+        'rows': rows,
+    }
+
+
+def report_detailed_class_result_sheet(params) -> dict:
+    exam, sections = _get_exam_and_sections(params)
+    rows = []
+    subject_cols = []
+    seen_subjects = set()
+
+    for sec in sections:
+        for res in compute_section_results(exam=exam, section=sec):
+            for sub in res['subjects']:
+                if sub['subject_code'] not in seen_subjects:
+                    seen_subjects.add(sub['subject_code'])
+                    subject_cols.append(sub['subject_code'])
+
+            row = {
+                'roll_number': res['enrolment'].roll_number or '',
+                'student_name': res['student'].full_name,
+                'section_name': sec.name,
+            }
+            sub_map = {s['subject_code']: s['obtained_display'] for s in res['subjects']}
+            for code in subject_cols:
+                row[code] = sub_map.get(code, '—')
+
+            row['total_obtained'] = res['total_obtained']
+            row['total_max'] = res['total_max']
+            row['percentage'] = res['percentage']
+            row['grade'] = res['overall_grade']
+            row['rank'] = res['rank']
+            row['result'] = res['result_label']
+            rows.append(row)
+
+    return {'exam_name': exam.name, 'rows': rows}

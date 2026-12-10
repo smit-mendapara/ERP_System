@@ -18,7 +18,7 @@ export const examsApi = {
   // Academic helpers
   getAcademicYears: () => apiClient.get('/academics/academic-years/').then(unwrap),
   getAcademicClasses: (params = {}) => apiClient.get('/academics/academic-classes/', { params }).then(unwrap),
-  getSubjects: () => apiClient.get('/academics/subjects/').then(unwrap),
+  getSubjects: (params = {}) => apiClient.get('/academics/subjects/', { params }).then(unwrap),
   getStudents: (params = {}) => apiClient.get('/students/', { params }).then(unwrap),
 
   // Exam Types
@@ -62,7 +62,11 @@ export const examsApi = {
   revertDoneOnBehalf: (examId, sectionId, reason) =>
     apiClient.post(`/exams/${examId}/sections/${sectionId}/revert-done-on-behalf/`, { reason }).then((r) => r.data),
 
-  // Marks (Admin)
+  // Marks (Admin & Matrix)
+  getMarksMatrix: (examId, classId, params = {}) =>
+    apiClient.get(`/exams/${examId}/classes/${classId}/marks-matrix/`, { params }).then((r) => r.data),
+  saveMarksMatrix: (examId, classId, entries) =>
+    apiClient.post(`/exams/${examId}/classes/${classId}/marks-matrix/`, { entries }).then((r) => r.data),
   getMarksGrid: (examId, classId, subjectId) =>
     apiClient.get(`/exams/${examId}/classes/${classId}/subjects/${subjectId}/marks-grid/`).then((r) => r.data),
   saveMarks: (examId, classId, subjectId, rows) =>

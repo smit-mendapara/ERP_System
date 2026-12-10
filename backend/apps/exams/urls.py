@@ -13,6 +13,7 @@ from .views import (
     AdminRevertDoneOnBehalfView,
     AdminMarksGridView,
     AdminMarksSaveView,
+    MarksMatrixView,
     AdminMarksImportView,
     AdminMarkCorrectView,
     AdminReportCardPreviewView,
@@ -50,6 +51,7 @@ urlpatterns = [
 
     path('exams/<uuid:exam_id>/classes/<uuid:class_id>/subjects/<uuid:subject_id>/marks-grid/', AdminMarksGridView.as_view(), name='exam-marks-grid'),
     path('exams/<uuid:exam_id>/classes/<uuid:class_id>/subjects/<uuid:subject_id>/marks/', AdminMarksSaveView.as_view(), name='exam-marks-save'),
+    path('exams/<uuid:exam_id>/classes/<uuid:class_id>/marks-matrix/', MarksMatrixView.as_view(), name='exam-marks-matrix'),
     path('exams/<uuid:exam_id>/classes/<uuid:class_id>/subjects/<uuid:subject_id>/marks/import/', AdminMarksImportView.as_view(), name='exam-marks-import'),
     path('exams/<uuid:exam_id>/marks/<uuid:mark_id>/correct/', AdminMarkCorrectView.as_view(), name='exam-mark-correct'),
 
@@ -58,7 +60,9 @@ urlpatterns = [
     # 8 Exam Reports (explicit paths so they don't shadow fees/reports/<report_type>/)
     path('reports/student-report-card-history/<uuid:student_id>/', StudentReportCardHistoryReportView.as_view(), name='report-student-report-card-history'),
     path('reports/class-result-sheet/', ExamReportView.as_view(), {'report_type': 'class-result-sheet'}, name='report-class-result-sheet'),
+    path('reports/detailed-class-result-sheet/', ExamReportView.as_view(), {'report_type': 'detailed-class-result-sheet'}, name='report-detailed-class-result-sheet'),
     path('reports/subject-performance/', ExamReportView.as_view(), {'report_type': 'subject-performance'}, name='report-subject-performance'),
+    path('reports/subject-class-performance/', ExamReportView.as_view(), {'report_type': 'subject-class-performance'}, name='report-subject-class-performance'),
     path('reports/grade-distribution/', ExamReportView.as_view(), {'report_type': 'grade-distribution'}, name='report-grade-distribution'),
     path('reports/failed-students/', ExamReportView.as_view(), {'report_type': 'failed-students'}, name='report-failed-students'),
     path('reports/top-rankers/', ExamReportView.as_view(), {'report_type': 'top-rankers'}, name='report-top-rankers'),

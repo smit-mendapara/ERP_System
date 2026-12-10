@@ -580,6 +580,210 @@ def import_marks_csv(*, exam: Exam, class_obj: AcademicClass, subject: Subject, 
     return {'saved_count': res['saved_count'], 'error_count': 0, 'errors': []}
 
 
+def _get_teacher_matrix_scope(*, user, academic_year, class_obj):
+    staff = getattr(user, 'staff_profile', None)
+    if not staff:
+        return set(), set()
+    ct_section_ids = set(
+        ClassTeacherAssignment.objects.filter(
+            teacher=staff,
+            academic_year=academic_year,
+            academic_class=class_obj,
+        ).values_list('section_id', flat=True)
+    )
+    st_pairs = set(
+        SubjectTeacherAssignment.objects.filter(
+            teacher=staff,
+            academic_year=academic_year,
+            academic_class=class_obj,
+        ).values_list('section_id', 'subject_id')
+    )
+    return ct_section_ids, st_pairs
+
+
+def get_marks_matrix(*, exam: Exam, class_obj: AcademicClass, user, is_admin: bool, section_id=None) -> dict:
+    schedules = list(
+        ExamSubjectSchedule.objects.filter(exam=exam, class_obj=class_obj)
+        .select_related('subject')
+        .order_by('exam_date', 'subject__name')
+    )
+
+    enr_qs = StudentEnrolment.objects.filter(
+        academic_year=exam.academic_year,
+        academic_class=class_obj,
+        status=StudentEnrolment.EnrolmentStatus.ACTIVE,
+    ).select_related('student', 'section').order_by('section__name', 'roll_number', 'student__first_name')
+
+    if section_id:
+        enr_qs = enr_qs.filter(section_id=section_id)
+
+    ct_section_ids, st_pairs = (set(), set()) if is_admin else _get_teacher_matrix_scope(
+        user=user, academic_year=exam.academic_year, class_obj=class_obj
+    )
+    if not is_admin:
+        allowed_sec_ids = ct_section_ids | {sec for sec, _ in st_pairs}
+        enr_qs = enr_qs.filter(section_id__in=allowed_sec_ids)
+
+    enrolments = list(enr_qs)
+    pub_status_by_section = {
+        str(p.section_id): p.status
+        for p in ExamSectionPublication.objects.filter(exam=exam, class_obj=class_obj)
+    }
+
+    marks_map = {
+        (str(m.student_id), str(m.subject_id)): m
+        for m in StudentMark.objects.filter(exam=exam, class_obj=class_obj)
+    }
+
+    schedule_cols = [
+        {
+            'schedule_id': str(s.id),
+            'subject_id': str(s.subject_id),
+            'subject_name': s.subject.name,
+            'subject_code': s.subject.code,
+            'is_counting': s.is_counting,
+            'theory_max_marks': s.theory_max_marks,
+            'theory_pass_marks': s.theory_pass_marks,
+            'practical_max_marks': s.practical_max_marks,
+            'practical_pass_marks': s.practical_pass_marks,
+            'exam_date': s.exam_date.isoformat(),
+        }
+        for s in schedules
+    ]
+
+    rows = []
+    for enr in enrolments:
+        sec_status = pub_status_by_section.get(str(enr.section_id), SectionPublicationStatus.IN_PROGRESS)
+        is_locked = sec_status == SectionPublicationStatus.PUBLISHED or (
+            not is_admin and sec_status == SectionPublicationStatus.READY
+        )
+        marks_dict = {}
+        for s in schedules:
+            can_edit = not is_locked and (
+                is_admin
+                or enr.section_id in ct_section_ids
+                or (enr.section_id, s.subject_id) in st_pairs
+            )
+            m = marks_map.get((str(enr.student_id), str(s.subject_id)))
+            marks_dict[str(s.subject_id)] = {
+                'theory_marks_obtained': float(m.theory_marks_obtained) if m and m.theory_marks_obtained is not None else None,
+                'practical_marks_obtained': float(m.practical_marks_obtained) if m and m.practical_marks_obtained is not None else None,
+                'is_absent': m.is_absent if m else False,
+                'editable': can_edit,
+            }
+        rows.append({
+            'student_id': str(enr.student_id),
+            'admission_number': enr.student.admission_number,
+            'student_name': enr.student.full_name,
+            'roll_number': enr.roll_number,
+            'section_id': str(enr.section_id),
+            'section_name': enr.section.name,
+            'section_status': sec_status,
+            'marks': marks_dict,
+        })
+
+    return {
+        'exam_id': str(exam.id),
+        'class_id': str(class_obj.id),
+        'schedules': schedule_cols,
+        'rows': rows,
+    }
+
+
+def save_marks_matrix(*, exam: Exam, class_obj: AcademicClass, entries: list[dict], user, is_admin: bool) -> dict:
+    if exam.status == ExamStatus.CANCELLED:
+        raise ValidationError('Cannot enter marks for a cancelled exam.')
+
+    schedules_by_subject = {
+        str(s.subject_id): s
+        for s in ExamSubjectSchedule.objects.filter(exam=exam, class_obj=class_obj).select_related('subject')
+    }
+    enrolments = {
+        str(e.student_id): e
+        for e in StudentEnrolment.objects.filter(
+            academic_year=exam.academic_year,
+            academic_class=class_obj,
+            status=StudentEnrolment.EnrolmentStatus.ACTIVE,
+        ).select_related('student', 'section')
+    }
+
+    ct_section_ids, st_pairs = (set(), set()) if is_admin else _get_teacher_matrix_scope(
+        user=user, academic_year=exam.academic_year, class_obj=class_obj
+    )
+    pub_status_by_section = {
+        str(p.section_id): p.status
+        for p in ExamSectionPublication.objects.filter(exam=exam, class_obj=class_obj)
+    }
+
+    saved_count = 0
+    with transaction.atomic():
+        for entry in entries:
+            sid = str(entry['student_id'])
+            sub_id = str(entry['subject_id'])
+            enr = enrolments.get(sid)
+            if not enr:
+                raise ValidationError(f'Student {sid} is not actively enrolled in {class_obj}.')
+
+            schedule = schedules_by_subject.get(sub_id)
+            if not schedule:
+                raise ValidationError(f'Subject {sub_id} is not scheduled for {class_obj} in this exam.')
+
+            if not is_admin:
+                if enr.section_id not in ct_section_ids and (enr.section_id, schedule.subject_id) not in st_pairs:
+                    raise ValidationError(
+                        f'You do not have permission to edit {schedule.subject.name} marks for {enr.student.full_name} ({enr.section.name}).'
+                    )
+
+            sec_status = pub_status_by_section.get(str(enr.section_id), SectionPublicationStatus.IN_PROGRESS)
+            if sec_status == SectionPublicationStatus.PUBLISHED:
+                raise ValidationError(f'Section {enr.section.name} is already PUBLISHED. Unpublish the class before editing marks.')
+            if not is_admin and sec_status == SectionPublicationStatus.READY:
+                raise ValidationError(f'Section {enr.section.name} is marked Done (READY). Revert Done before editing marks.')
+
+            is_absent = bool(entry.get('is_absent', False))
+            theory_dec, prac_dec = _validate_mark_values(
+                schedule=schedule,
+                is_absent=is_absent,
+                theory=entry.get('theory_marks_obtained'),
+                practical=entry.get('practical_marks_obtained'),
+            )
+
+            existing = StudentMark.objects.select_for_update().filter(
+                exam=exam, student_id=sid, subject_id=sub_id
+            ).first()
+
+            if existing:
+                existing.theory_marks_obtained = theory_dec
+                existing.practical_marks_obtained = prac_dec
+                existing.is_absent = is_absent
+                existing.last_edited_by = user
+                existing.last_edited_at = timezone.now()
+                existing.save()
+            else:
+                StudentMark.objects.create(
+                    exam=exam,
+                    student_id=sid,
+                    subject_id=sub_id,
+                    class_obj=class_obj,
+                    theory_marks_obtained=theory_dec,
+                    practical_marks_obtained=prac_dec,
+                    is_absent=is_absent,
+                    entered_by=user,
+                )
+            saved_count += 1
+
+        _log(
+            user,
+            ActionChoices.MARKS_ENTERED,
+            'Exam',
+            exam.id,
+            f"Saved {saved_count} matrix mark(s) in {class_obj} ({exam.name}).",
+            metadata={'saved_count': saved_count, 'class_id': str(class_obj.id)},
+        )
+
+    return {'saved_count': saved_count}
+
+
 def admin_correct_mark(*, exam: Exam, mark: StudentMark, data: dict, reason: str, user) -> StudentMark:
     clean_reason = (reason or '').strip()
     if not clean_reason:

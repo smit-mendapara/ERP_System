@@ -36,14 +36,17 @@ from .permissions import (
     is_parent_user,
     is_school_admin,
     is_student_user,
+    is_teacher_user,
 )
 from .reports import (
     report_class_result_sheet,
+    report_detailed_class_result_sheet,
     report_failed_students,
     report_grade_distribution,
     report_publishing_log,
     report_report_card_register,
     report_student_report_card_history,
+    report_subject_class_performance,
     report_subject_performance,
     report_top_rankers,
     rows_to_csv,
@@ -72,12 +75,14 @@ from .services import (
     create_exam_type,
     create_grade_scheme,
     delete_or_deactivate_exam_type,
+    get_marks_matrix,
     get_teacher_allowed_section_ids_for_subject,
     import_marks_csv,
     mark_section_done,
     publish_class_exam,
     revert_section_done,
     save_marks_bulk,
+    save_marks_matrix,
     unpublish_class_exam,
     update_exam,
     update_exam_type,
@@ -431,6 +436,50 @@ class AdminMarksSaveView(APIView):
         return Response(res)
 
 
+class MarksMatrixView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def _check_access(self, user):
+        if is_school_admin(user):
+            return True
+        if is_teacher_user(user):
+            return False
+        raise PermissionDenied('Only school admins or teachers can access the marks matrix.')
+
+    def get(self, request, exam_id, class_id):
+        is_admin = self._check_access(request.user)
+        exam = get_object_or_404(Exam, id=exam_id)
+        class_obj = get_object_or_404(AcademicClass, id=class_id)
+        section_id = request.query_params.get('section_id') or None
+        data = get_marks_matrix(
+            exam=exam,
+            class_obj=class_obj,
+            user=request.user,
+            is_admin=is_admin,
+            section_id=section_id,
+        )
+        return Response(data)
+
+    def post(self, request, exam_id, class_id):
+        is_admin = self._check_access(request.user)
+        exam = get_object_or_404(Exam, id=exam_id)
+        class_obj = get_object_or_404(AcademicClass, id=class_id)
+        entries = request.data.get('entries')
+        if not isinstance(entries, list):
+            raise DRFValidationError({'entries': 'Must be a list of mark entries.'})
+        try:
+            res = save_marks_matrix(
+                exam=exam,
+                class_obj=class_obj,
+                entries=entries,
+                user=request.user,
+                is_admin=is_admin,
+            )
+        except DjangoValidationError as exc:
+            _raise_drf(exc)
+        return Response(res)
+
+
 class AdminMarksImportView(APIView):
     permission_classes = [IsAuthenticated, IsExamAdminOnly]
     parser_classes = [MultiPartParser, FormParser]
@@ -530,7 +579,9 @@ class ExamReportView(APIView):
 
     REPORT_MAP = {
         'class-result-sheet': report_class_result_sheet,
+        'detailed-class-result-sheet': report_detailed_class_result_sheet,
         'subject-performance': report_subject_performance,
+        'subject-class-performance': report_subject_class_performance,
         'grade-distribution': report_grade_distribution,
         'failed-students': report_failed_students,
         'top-rankers': report_top_rankers,
@@ -547,21 +598,35 @@ class ExamReportView(APIView):
         except DjangoValidationError as exc:
             _raise_drf(exc)
 
+        export_rows = data.get('rows', [])
+        if report_type == 'class-result-sheet' and request.query_params.get('export') in ('csv', 'pdf'):
+            excluded_cols = {'student_id', 'admission_number'}
+            export_rows = [{k: v for k, v in r.items() if k not in excluded_cols} for r in export_rows]
+
         if request.query_params.get('export') == 'csv':
-            csv_text = rows_to_csv(data.get('rows', []))
+            csv_text = rows_to_csv(export_rows)
             resp = HttpResponse(csv_text, content_type='text/csv')
             resp['Content-Disposition'] = f'attachment; filename="exam-{report_type}.csv"'
             return resp
 
-        if request.query_params.get('export') == 'pdf' and report_type in ('class-result-sheet', 'report-card-register'):
-            rows = data.get('rows', [])
+        if request.query_params.get('export') == 'pdf' and report_type in (
+            'class-result-sheet',
+            'detailed-class-result-sheet',
+            'subject-class-performance',
+            'report-card-register',
+        ):
+            rows = export_rows
             headers = list(rows[0].keys()) if rows else []
             th_html = ''.join(f"<th>{h.replace('_', ' ').title()}</th>" for h in headers)
             tr_html = ''.join(
                 '<tr>' + ''.join(f"<td>{r.get(h, '')}</td>" for h in headers) + '</tr>'
                 for r in rows
             )
-            html_str = f"""<html><head><style>@page{{size:A4 landscape;margin:12mm;}}body{{font-family:Helvetica,Arial,sans-serif;font-size:10px;}}table{{width:100%;border-collapse:collapse;}}th,td{{border:1px solid #cbd5e1;padding:4px 6px;}}th{{background:#1e293b;color:#fff;}}</style></head><body><h2>{report_type.replace('-', ' ').title()} — {data.get('exam_name', '')}</h2><table><thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></body></html>"""
+            subtitle = ''
+            if report_type == 'subject-class-performance' and data.get('subject_name'):
+                s = data.get('summary', {})
+                subtitle = f"<p style='font-size:10px;color:#475569;'>{data.get('class_name', '')} — {data.get('subject_name', '')} | Avg: {s.get('average_marks', 0)} | Highest: {s.get('highest_marks', 0)} | Lowest: {s.get('lowest_marks', 0)} | Pass %: {s.get('pass_percentage', 0)}% | Absent: {s.get('absent', 0)}</p>"
+            html_str = f"""<html><head><style>@page{{size:A4 landscape;margin:10mm;}}body{{font-family:Helvetica,Arial,sans-serif;font-size:9px;}}table{{width:100%;border-collapse:collapse;}}th,td{{border:1px solid #cbd5e1;padding:3px 5px;}}th{{background:#1e293b;color:#fff;}}</style></head><body><h2>{report_type.replace('-', ' ').title()} — {data.get('exam_name', '')}</h2>{subtitle}<table><thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></body></html>"""
             pdf_bytes = compile_html_to_pdf(html_str)
             resp = HttpResponse(pdf_bytes, content_type='application/pdf')
             resp['Content-Disposition'] = f'attachment; filename="exam-{report_type}.pdf"'

@@ -113,4 +113,35 @@ def run_seed_validations(students_target, staff_target, stdout):
         raise CommandError(f"Assertion failed: Found {orphan_enrolments} orphan students without an enrolment!")
     stdout.write("  [PASS] Zero orphan students without an enrolment.")
 
+    # 11. Module-level completeness checks across all ERP modules
+    required_models = [
+        ('academics', 'AcademicYear', 'Academic Years'),
+        ('academics', 'AcademicClass', 'Academic Classes'),
+        ('academics', 'Section', 'Sections'),
+        ('academics', 'Subject', 'Subjects'),
+        ('timetables', 'TimetableEntry', 'Timetable Entries'),
+        ('fees', 'FeeHead', 'Fee Heads'),
+        ('fees', 'FeeStructure', 'Fee Structures'),
+        ('fees', 'Invoice', 'Fee Invoices'),
+        ('fees', 'Payment', 'Fee Payments'),
+        ('attendance', 'StudentAttendance', 'Student Attendance'),
+        ('attendance', 'StaffAttendance', 'Staff Attendance'),
+        ('library', 'Book', 'Library Books'),
+        ('library', 'BookCopy', 'Library Book Copies'),
+        ('library', 'BookLoan', 'Library Book Loans'),
+        ('certificates', 'Certificate', 'Certificates'),
+        ('alumni', 'AlumniProfile', 'Alumni Profiles'),
+        ('notices', 'Notice', 'Notices'),
+        ('events', 'Event', 'Events'),
+        ('exams', 'Exam', 'Exams'),
+        ('exams', 'ExamSubjectSchedule', 'Exam Subject Schedules'),
+        ('exams', 'StudentMark', 'Student Marks'),
+    ]
+    for app_label, model_name, label in required_models:
+        model_cls = apps.get_model(app_label, model_name)
+        count = model_cls.objects.count()
+        if count == 0:
+            raise CommandError(f"Assertion failed: {label} ({app_label}.{model_name}) is empty!")
+    stdout.write("  [PASS] All ERP modules have populated records.")
+
     stdout.write("All validation checks passed with 100% compliance.\n")

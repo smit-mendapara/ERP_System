@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Info, Download, X } from 'lucide-react'
 import { useAuth } from '../../auth/context/AuthContext'
 import examsApi from '../api/examsApi'
 import showToast from '@/utils/toast'
 import PaginationBar from '../components/PaginationBar'
+import MarksMatrixGrid from '../components/MarksMatrixGrid'
 
 import AppSelect from '@/components/ui/AppSelect'
 const TABS = [
@@ -17,6 +19,8 @@ const TABS = [
 
 const REPORT_OPTIONS = [
   { value: 'class-result-sheet', label: 'Class Result Sheet' },
+  { value: 'detailed-class-result-sheet', label: 'Detailed Class Result Sheet' },
+  { value: 'subject-class-performance', label: 'Subject-wise Class Performance' },
   { value: 'subject-performance', label: 'Subject Performance' },
   { value: 'grade-distribution', label: 'Grade Distribution' },
   { value: 'failed-students', label: 'Failed Students' },
@@ -36,6 +40,10 @@ export default function ExamManagementPage() {
   const [selectedExamId, setSelectedExamId] = useState('')
   const [selectedClassId, setSelectedClassId] = useState('')
   const [selectedSubjectId, setSelectedSubjectId] = useState('')
+  const [marksEntryMode, setMarksEntryMode] = useState('matrix')
+  const [reportSubjectId, setReportSubjectId] = useState('')
+  const [editingScheduleId, setEditingScheduleId] = useState(null)
+  const [showCsvInfoModal, setShowCsvInfoModal] = useState(false)
 
   // Exam form
   const [examForm, setExamForm] = useState({ exam_type: '', name: '', start_date: '', end_date: '', notes: '' })
@@ -79,7 +87,12 @@ export default function ExamManagementPage() {
     queryFn: () => examsApi.getAcademicClasses(selectedYear ? { academic_year: selectedYear } : {}),
     enabled: Boolean(selectedYear),
   })
-  const { data: subjects = [] } = useQuery({ queryKey: ['subjects'], queryFn: examsApi.getSubjects })
+  const { data: subjects = [] } = useQuery({ queryKey: ['subjects'], queryFn: () => examsApi.getSubjects() })
+  const { data: assignedSubjects = [] } = useQuery({
+    queryKey: ['subjects', selectedClassId],
+    queryFn: () => examsApi.getSubjects({ academic_class: selectedClassId }),
+    enabled: Boolean(selectedClassId),
+  })
   const { data: examTypes = [] } = useQuery({ queryKey: ['exam-types'], queryFn: examsApi.getExamTypes })
   const { data: examTypesPage } = useQuery({
     queryKey: ['exam-types-page', typePage],
@@ -104,6 +117,57 @@ export default function ExamManagementPage() {
       }),
     enabled: Boolean(selectedExamId),
   })
+  const { data: classSchedulesData } = useQuery({
+    queryKey: ['exam-class-schedules', selectedExamId, selectedClassId],
+    queryFn: () =>
+      examsApi.getSchedulesPage(selectedExamId, {
+        class_id: selectedClassId,
+        page_size: 200,
+      }),
+    enabled: activeTab === 'marks' && Boolean(selectedExamId && selectedClassId),
+  })
+
+  const classSubjects = (() => {
+    if (!selectedExamId || !selectedClassId) return []
+    const assignedIds = new Set((classSchedulesData?.results || []).map((s) => String(s.subject)))
+    return subjects.filter((s) => assignedIds.has(String(s.id)))
+  })()
+
+  const handleDownloadCsvTemplate = () => {
+    const rows = marksGrid?.rows || []
+    const hasPractical = marksGrid?.schedule?.practical_max_marks != null
+    const headers = ['admission_number', 'student_name', 'is_absent', 'theory_marks']
+    if (hasPractical) headers.push('practical_marks')
+
+    const escapeCsv = (val) => {
+      const str = val == null ? '' : String(val)
+      return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str
+    }
+
+    const lines = [headers.join(',')]
+    rows.forEach((r) => {
+      const d = marksDraft[r.student_id] || {}
+      const isAbsent = d.is_absent ?? r.is_absent ? 'true' : 'false'
+      const theory = d.theory_marks_obtained ?? r.theory_marks_obtained ?? ''
+      const cols = [r.admission_number, r.student_name, isAbsent, theory]
+      if (hasPractical) {
+        const practical = d.practical_marks_obtained ?? r.practical_marks_obtained ?? ''
+        cols.push(practical)
+      }
+      lines.push(cols.map(escapeCsv).join(','))
+    })
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `marks-template-${selectedClassId}-${selectedSubjectId}.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   const { data: gradeSchemesPageData } = useQuery({
     queryKey: ['grade-schemes', selectedYear, selectedClassId, gradePage],
     queryFn: () =>
@@ -140,20 +204,22 @@ export default function ExamManagementPage() {
     enabled: activeTab === 'reports' && reportType === 'student-history',
   })
   const { data: reportData, isLoading: loadingReport } = useQuery({
-    queryKey: ['exam-report', reportType, selectedExamId, selectedClassId, historyStudentId, reportPage],
+    queryKey: ['exam-report', reportType, selectedExamId, selectedClassId, historyStudentId, reportSubjectId, reportPage],
     queryFn: () =>
       reportType === 'student-history'
         ? examsApi.getStudentHistory(historyStudentId, { page: reportPage })
         : examsApi.getReport(reportType, {
             ...(selectedExamId ? { exam_id: selectedExamId } : {}),
             ...(selectedClassId ? { class_id: selectedClassId } : {}),
+            ...(reportType === 'subject-class-performance' && reportSubjectId ? { subject_id: reportSubjectId } : {}),
             page: reportPage,
           }),
     enabled:
       activeTab === 'reports' &&
       (reportType === 'publishing-log' ||
         (reportType === 'student-history' && Boolean(historyStudentId)) ||
-        (reportType !== 'student-history' && Boolean(selectedExamId))),
+        (reportType === 'subject-class-performance' && Boolean(selectedExamId && selectedClassId && reportSubjectId)) ||
+        (reportType !== 'student-history' && reportType !== 'subject-class-performance' && Boolean(selectedExamId))),
   })
 
   useEffect(() => {
@@ -230,6 +296,46 @@ export default function ExamManagementPage() {
     onSuccess: () => {
       qc.invalidateQueries(['exam-schedules'])
       notify('Subject schedule saved.')
+    },
+    onError: fail,
+  })
+
+  const updateScheduleMut = useMutation({
+    mutationFn: () =>
+      examsApi.updateSchedule(selectedExamId, editingScheduleId, {
+        subject: schForm.subject,
+        is_counting: schForm.is_counting,
+        theory_max_marks: Number(schForm.theory_max_marks),
+        theory_pass_marks: Number(schForm.theory_pass_marks),
+        practical_max_marks: schForm.practical_max_marks === '' ? null : Number(schForm.practical_max_marks),
+        practical_pass_marks: schForm.practical_pass_marks === '' ? null : Number(schForm.practical_pass_marks),
+        exam_date: schForm.exam_date,
+        duration_minutes: schForm.duration_minutes ? Number(schForm.duration_minutes) : null,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries(['exam-schedules'])
+      setEditingScheduleId(null)
+      setSchForm({
+        subject: '',
+        is_counting: true,
+        theory_max_marks: 100,
+        theory_pass_marks: 35,
+        practical_max_marks: '',
+        practical_pass_marks: '',
+        exam_date: '',
+        duration_minutes: 180,
+      })
+      notify('Subject schedule updated.')
+    },
+    onError: fail,
+  })
+
+  const deleteScheduleMut = useMutation({
+    mutationFn: (scheduleId) => examsApi.deleteSchedule(selectedExamId, scheduleId),
+    onSuccess: () => {
+      qc.invalidateQueries(['exam-schedules'])
+      qc.invalidateQueries(['exam-class-schedules'])
+      notify('Subject removed from schedule.')
     },
     onError: fail,
   })
@@ -436,16 +542,41 @@ export default function ExamManagementPage() {
               </div>
               {isAdmin && selectedClassId && (
                 <div className="grid grid-cols-2 md:grid-cols-8 gap-2 items-end bg-muted/50 p-3 rounded-xl">
-                  <AppSelect value={schForm.subject} onChange={(e) => setSchForm({ ...schForm, subject: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg col-span-2">
+                  <AppSelect value={schForm.subject} onChange={(e) => setSchForm({ ...schForm, subject: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg col-span-2" disabled={Boolean(editingScheduleId)}>
                     <option value="">Subject</option>
-                    {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    {assignedSubjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </AppSelect>
                   <input type="number" placeholder="Th Max" value={schForm.theory_max_marks} onChange={(e) => setSchForm({ ...schForm, theory_max_marks: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
                   <input type="number" placeholder="Th Pass" value={schForm.theory_pass_marks} onChange={(e) => setSchForm({ ...schForm, theory_pass_marks: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
                   <input type="number" placeholder="Pr Max" value={schForm.practical_max_marks} onChange={(e) => setSchForm({ ...schForm, practical_max_marks: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
                   <input type="number" placeholder="Pr Pass" value={schForm.practical_pass_marks} onChange={(e) => setSchForm({ ...schForm, practical_pass_marks: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
                   <input type="date" value={schForm.exam_date} onChange={(e) => setSchForm({ ...schForm, exam_date: e.target.value })} className="px-2 py-1.5 text-xs border rounded-lg" />
-                  <button type="button" onClick={() => addScheduleMut.mutate()} disabled={!schForm.subject || !schForm.exam_date} className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg">Add</button>
+                  <label className="inline-flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(schForm.is_counting)}
+                      onChange={(e) => setSchForm({ ...schForm, is_counting: e.target.checked })}
+                      className="rounded border-border"
+                    />
+                    Counting
+                  </label>
+                  {editingScheduleId ? (
+                    <div className="flex gap-1">
+                      <button type="button" onClick={() => updateScheduleMut.mutate()} disabled={!schForm.subject || !schForm.exam_date} className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg">Update</button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingScheduleId(null)
+                          setSchForm({ subject: '', is_counting: true, theory_max_marks: 100, theory_pass_marks: 35, practical_max_marks: '', practical_pass_marks: '', exam_date: '', duration_minutes: 180 })
+                        }}
+                        className="px-2 py-1.5 text-xs font-semibold border border-border rounded-lg hover:bg-muted"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => addScheduleMut.mutate()} disabled={!schForm.subject || !schForm.exam_date} className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg">Add</button>
+                  )}
                 </div>
               )}
               <table className="w-full text-left text-xs">
@@ -457,6 +588,7 @@ export default function ExamManagementPage() {
                     <th className="py-2 px-3">Practical (Max/Pass)</th>
                     <th className="py-2 px-3">Counting</th>
                     <th className="py-2 px-3">Date</th>
+                    {isAdmin && <th className="py-2 px-3 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -468,6 +600,40 @@ export default function ExamManagementPage() {
                       <td className="py-2 px-3">{s.practical_max_marks != null ? `${s.practical_max_marks} / ${s.practical_pass_marks}` : '—'}</td>
                       <td className="py-2 px-3">{s.is_counting ? 'Yes' : 'Non-counting'}</td>
                       <td className="py-2 px-3">{s.exam_date}</td>
+                      {isAdmin && (
+                        <td className="py-2 px-3 text-right space-x-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingScheduleId(s.id)
+                              setSchForm({
+                                subject: String(s.subject),
+                                is_counting: Boolean(s.is_counting),
+                                theory_max_marks: s.theory_max_marks,
+                                theory_pass_marks: s.theory_pass_marks,
+                                practical_max_marks: s.practical_max_marks ?? '',
+                                practical_pass_marks: s.practical_pass_marks ?? '',
+                                exam_date: s.exam_date,
+                                duration_minutes: s.duration_minutes ?? 180,
+                              })
+                            }}
+                            className="text-primary font-semibold hover:underline"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm(`Remove ${s.subject_name} from schedule?`)) {
+                                deleteScheduleMut.mutate(s.id)
+                              }
+                            }}
+                            className="text-rose-600 font-semibold hover:underline"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -607,29 +773,71 @@ export default function ExamManagementPage() {
       {activeTab === 'marks' && (
         <div className="space-y-4">
           <div className="bg-background p-4 rounded-2xl border border-border flex flex-wrap items-center gap-3">
-            <AppSelect value={selectedSubjectId} onChange={(e) => setSelectedSubjectId(e.target.value)} className="px-3 py-2 text-xs border rounded-lg">
-              <option value="">Select Subject</option>
-              {subjects.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
-            </AppSelect>
-            {isAdmin && selectedExamId && selectedClassId && selectedSubjectId && (
+            <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/50">
+              <button
+                type="button"
+                onClick={() => setMarksEntryMode('matrix')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                  marksEntryMode === 'matrix' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+                }`}
+              >
+                Spreadsheet Matrix
+              </button>
+              <button
+                type="button"
+                onClick={() => setMarksEntryMode('single')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                  marksEntryMode === 'single' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+                }`}
+              >
+                Single Subject &amp; CSV
+              </button>
+            </div>
+            {marksEntryMode === 'single' && (
               <>
-                <label className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg cursor-pointer">
-                  Import CSV
-                  <input type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
-                </label>
-                <button type="button" onClick={() => saveMarksMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg ml-auto">
-                  Save Marks
-                </button>
+                <AppSelect value={selectedSubjectId} onChange={(e) => setSelectedSubjectId(e.target.value)} className="px-3 py-2 text-xs border rounded-lg">
+                  <option value="">Select Subject</option>
+                  {classSubjects.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
+                </AppSelect>
+                {isAdmin && selectedExamId && selectedClassId && selectedSubjectId && (
+                  <>
+                    <label className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg cursor-pointer">
+                      Import CSV
+                      <input type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowCsvInfoModal(true)}
+                      title="CSV Format & Template Download"
+                      className="p-2 text-muted-foreground hover:text-foreground bg-muted/60 hover:bg-muted border border-border rounded-lg transition-colors"
+                    >
+                      <Info className="w-4 h-4" />
+                    </button>
+                    <button type="button" onClick={() => saveMarksMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg ml-auto">
+                      Save Marks
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>
-          {csvErrors.length > 0 && (
-            <div className="bg-rose-50 border border-rose-200 p-3 rounded-xl text-xs text-rose-800 space-y-1">
-              <p className="font-bold">CSV Validation Errors (no rows saved):</p>
-              {csvErrors.map((er, i) => <div key={i}>Row {er.row} ({er.admission_number}): {er.error}</div>)}
-            </div>
-          )}
-          {marksGrid?.rows && (
+          {marksEntryMode === 'matrix' ? (
+            selectedExamId && selectedClassId ? (
+              <MarksMatrixGrid examId={selectedExamId} classId={selectedClassId} />
+            ) : (
+              <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-amber-800 font-medium">
+                Select an Exam and a Class to open the Spreadsheet Marks Matrix.
+              </div>
+            )
+          ) : (
+            <>
+              {csvErrors.length > 0 && (
+                <div className="bg-rose-50 border border-rose-200 p-3 rounded-xl text-xs text-rose-800 space-y-1">
+                  <p className="font-bold">CSV Validation Errors (no rows saved):</p>
+                  {csvErrors.map((er, i) => <div key={i}>Row {er.row} ({er.admission_number}): {er.error}</div>)}
+                </div>
+              )}
+              {marksGrid?.rows && (
             <div className="bg-background rounded-2xl border border-border overflow-hidden">
               <table className="w-full text-left text-xs">
                 <thead className="bg-muted/50 border-b text-muted-foreground uppercase">
@@ -694,6 +902,8 @@ export default function ExamManagementPage() {
                 onPageChange={setMarksPage}
               />
             </div>
+          )}
+            </>
           )}
         </div>
       )}
@@ -854,6 +1064,12 @@ export default function ExamManagementPage() {
               <AppSelect value={reportType} onChange={(e) => { setReportType(e.target.value); setReportPage(1) }} className="px-3 py-2 text-xs border rounded-lg font-semibold">
                 {REPORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </AppSelect>
+              {reportType === 'subject-class-performance' && (
+                <AppSelect value={reportSubjectId} onChange={(e) => { setReportSubjectId(e.target.value); setReportPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
+                  <option value="">Select Subject</option>
+                  {subjects.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
+                </AppSelect>
+              )}
               {reportType === 'student-history' && (
                 <AppSelect value={historyStudentId} onChange={(e) => { setHistoryStudentId(e.target.value); setReportPage(1) }} className="px-3 py-2 text-xs border rounded-lg">
                   <option value="">Select Student</option>
@@ -865,16 +1081,28 @@ export default function ExamManagementPage() {
               {reportType !== 'student-history' && (
                 <button
                   type="button"
-                  onClick={() => examsApi.exportReportCsv(reportType, { ...(selectedExamId ? { exam_id: selectedExamId } : {}), ...(selectedClassId ? { class_id: selectedClassId } : {}) })}
+                  onClick={() =>
+                    examsApi.exportReportCsv(reportType, {
+                      ...(selectedExamId ? { exam_id: selectedExamId } : {}),
+                      ...(selectedClassId ? { class_id: selectedClassId } : {}),
+                      ...(reportType === 'subject-class-performance' && reportSubjectId ? { subject_id: reportSubjectId } : {}),
+                    })
+                  }
                   className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg"
                 >
                   Export CSV ↓
                 </button>
               )}
-              {(reportType === 'class-result-sheet' || reportType === 'report-card-register') && (
+              {['class-result-sheet', 'detailed-class-result-sheet', 'subject-class-performance', 'report-card-register'].includes(reportType) && (
                 <button
                   type="button"
-                  onClick={() => examsApi.exportReportPdf(reportType, { ...(selectedExamId ? { exam_id: selectedExamId } : {}), ...(selectedClassId ? { class_id: selectedClassId } : {}) })}
+                  onClick={() =>
+                    examsApi.exportReportPdf(reportType, {
+                      ...(selectedExamId ? { exam_id: selectedExamId } : {}),
+                      ...(selectedClassId ? { class_id: selectedClassId } : {}),
+                      ...(reportType === 'subject-class-performance' && reportSubjectId ? { subject_id: reportSubjectId } : {}),
+                    })
+                  }
                   className="px-3 py-2 text-xs font-semibold bg-primary text-white rounded-lg"
                 >
                   Export PDF ↓
@@ -926,6 +1154,55 @@ export default function ExamManagementPage() {
               <button type="button" onClick={() => setPreviewHtml('')} className="text-xs font-semibold text-muted-foreground hover:text-foreground">Close ✕</button>
             </div>
             <iframe title="Report Card Preview" srcDoc={previewHtml} className="w-full h-[75vh] border-0" />
+          </div>
+        </div>
+      )}
+
+      {showCsvInfoModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-background rounded-2xl border border-border max-w-lg w-full p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="text-sm font-bold text-foreground">Marks CSV Import Format</h3>
+              <button
+                type="button"
+                onClick={() => setShowCsvInfoModal(false)}
+                className="p-1 text-muted-foreground hover:text-foreground rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="text-xs text-muted-foreground space-y-2">
+              <p>Upload a UTF-8 <code className="px-1 py-0.5 bg-muted rounded">.csv</code> file with the following columns:</p>
+              <ul className="list-disc pl-5 space-y-1 text-foreground">
+                <li><strong>admission_number</strong> (required) — Student&apos;s admission number.</li>
+                <li><strong>is_absent</strong> (optional) — <code className="px-1 bg-muted rounded">true</code> / <code className="px-1 bg-muted rounded">false</code> (or <code className="px-1 bg-muted rounded">1</code> / <code className="px-1 bg-muted rounded">0</code>).</li>
+                <li><strong>theory_marks</strong> (optional) — Numeric marks (or <code className="px-1 bg-muted rounded">AB</code> for absent).</li>
+                {marksGrid?.schedule?.practical_max_marks != null && (
+                  <li><strong>practical_marks</strong> (optional) — Numeric practical marks.</li>
+                )}
+              </ul>
+              <p className="pt-1">
+                Download the pre-filled template below to get the latest student list and current marks for the selected class and subject. Update the marks and re-upload.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <button
+                type="button"
+                onClick={() => setShowCsvInfoModal(false)}
+                className="px-3 py-2 text-xs font-semibold border border-border rounded-lg hover:bg-muted"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadCsvTemplate}
+                disabled={!marksGrid?.rows?.length}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download Template CSV
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -3,12 +3,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import examsApi from '../api/examsApi'
 import showToast from '@/utils/toast'
 import PaginationBar from '../components/PaginationBar'
+import MarksMatrixGrid from '../components/MarksMatrixGrid'
 
 import AppSelect from '@/components/ui/AppSelect'
 export default function TeacherExamsPage() {
   const qc = useQueryClient()
   const [selectedExamId, setSelectedExamId] = useState('')
   const [selectedSubjectKey, setSelectedSubjectKey] = useState('')
+  const [entryMode, setEntryMode] = useState('matrix')
+  const [matrixClassId, setMatrixClassId] = useState('')
   const [marksDraft, setMarksDraft] = useState({})
   const [marksPage, setMarksPage] = useState(1)
   const [resultsPage, setResultsPage] = useState(1)
@@ -146,32 +149,77 @@ export default function TeacherExamsPage() {
       {currentExam && (
         <div className="bg-background p-5 rounded-2xl border border-border space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <AppSelect
-              value={selectedSubjectKey}
-              onChange={(e) => setSelectedSubjectKey(e.target.value)}
-              className="px-3 py-2 text-xs border border-border rounded-lg font-semibold"
-            >
-              <option value="">Select Class &amp; Subject</option>
-              {currentExam.subjects.map((s) => (
-                <option key={`${s.class_id}:${s.subject_id}`} value={`${s.class_id}:${s.subject_id}`}>
-                  {s.class_name} — {s.subject_name} ({s.subject_code}){s.is_class_teacher ? ' [Class Teacher]' : ''}
-                </option>
-              ))}
-            </AppSelect>
-            {classId && subjectId && (
+            <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/50">
+              <button
+                type="button"
+                onClick={() => setEntryMode('matrix')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                  entryMode === 'matrix' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+                }`}
+              >
+                Spreadsheet Matrix
+              </button>
+              <button
+                type="button"
+                onClick={() => setEntryMode('single')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                  entryMode === 'single' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+                }`}
+              >
+                Single Subject &amp; CSV
+              </button>
+            </div>
+            {entryMode === 'matrix' ? (
+              <AppSelect
+                value={matrixClassId}
+                onChange={(e) => setMatrixClassId(e.target.value)}
+                className="px-3 py-2 text-xs border border-border rounded-lg font-semibold"
+              >
+                <option value="">Select Class</option>
+                {Array.from(new Map(currentExam.subjects.map((s) => [s.class_id, s.class_name])).entries()).map(
+                  ([cid, cname]) => (
+                    <option key={cid} value={cid}>{cname}</option>
+                  )
+                )}
+              </AppSelect>
+            ) : (
               <>
-                <label className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg cursor-pointer">
-                  Import CSV
-                  <input type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
-                </label>
-                <button type="button" onClick={() => saveMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg ml-auto">
-                  Save Marks
-                </button>
+                <AppSelect
+                  value={selectedSubjectKey}
+                  onChange={(e) => setSelectedSubjectKey(e.target.value)}
+                  className="px-3 py-2 text-xs border border-border rounded-lg font-semibold"
+                >
+                  <option value="">Select Class &amp; Subject</option>
+                  {currentExam.subjects.map((s) => (
+                    <option key={`${s.class_id}:${s.subject_id}`} value={`${s.class_id}:${s.subject_id}`}>
+                      {s.class_name} — {s.subject_name} ({s.subject_code}){s.is_class_teacher ? ' [Class Teacher]' : ''}
+                    </option>
+                  ))}
+                </AppSelect>
+                {classId && subjectId && (
+                  <>
+                    <label className="px-3 py-2 text-xs font-semibold bg-muted border border-border rounded-lg cursor-pointer">
+                      Import CSV
+                      <input type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
+                    </label>
+                    <button type="button" onClick={() => saveMut.mutate()} className="px-4 py-2 text-xs font-semibold bg-primary text-white rounded-lg ml-auto">
+                      Save Marks
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>
 
-          {csvErrors.length > 0 && (
+          {entryMode === 'matrix' ? (
+            matrixClassId ? (
+              <MarksMatrixGrid examId={activeExamId} classId={matrixClassId} isTeacher />
+            ) : (
+              <div className="p-4 text-xs text-muted-foreground">Select a class above to open the Spreadsheet Marks Matrix.</div>
+            )
+          ) : (
+            <>
+              {csvErrors.length > 0 && (
             <div className="bg-rose-50 border border-rose-200 p-3 rounded-xl text-xs text-rose-800 space-y-1">
               <p className="font-bold">CSV Errors:</p>
               {csvErrors.map((er, i) => <div key={i}>Row {er.row} ({er.admission_number}): {er.error}</div>)}
@@ -242,6 +290,8 @@ export default function TeacherExamsPage() {
               hasNext={marksPage * 20 < marksGrid.rows.length}
               onPageChange={setMarksPage}
             />
+          )}
+            </>
           )}
         </div>
       )}
