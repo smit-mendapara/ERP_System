@@ -93,7 +93,7 @@ class CloudinaryMediaStorage(Storage):
         rtype = self._resource_type(clean_name)
         public_id = self._public_id(clean_name, rtype)
         fmt = os.path.splitext(clean_name)[1].lstrip('.') if rtype == 'image' else ''
-        url = private_download_url(public_id, fmt, resource_type=rtype)
+        url = private_download_url(public_id, fmt, resource_type=rtype, type='upload')
         try:
             with urllib.request.urlopen(url, timeout=30) as resp:
                 return ContentFile(resp.read(), name=clean_name)
