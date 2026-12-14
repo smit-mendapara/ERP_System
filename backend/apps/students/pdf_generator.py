@@ -128,8 +128,9 @@ def render_certificate_pdf(
     logo_flowable = None
     if template.include_school_logo and school_profile and school_profile.logo:
         try:
-            if hasattr(school_profile.logo, 'path') and os.path.exists(school_profile.logo.path):
-                logo_flowable = Image(school_profile.logo.path, width=1.1 * inch, height=1.1 * inch)
+            with school_profile.logo.open('rb') as logo_file:
+                logo_bytes = io.BytesIO(logo_file.read())
+            logo_flowable = Image(logo_bytes, width=1.1 * inch, height=1.1 * inch)
         except Exception:
             logo_flowable = None
 

@@ -22,11 +22,9 @@ SECURE_HSTS_PRELOAD = True
 SESSION_COOKIE_SAMESITE = 'None'
 CSRF_COOKIE_SAMESITE = 'None'
 
-# Static files serving via WhiteNoise
+# Static files serving via WhiteNoise (default media storage inherited from base.py)
 STORAGES = {
-    'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
-    },
+    **STORAGES,
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },

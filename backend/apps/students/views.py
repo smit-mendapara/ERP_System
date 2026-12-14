@@ -359,11 +359,16 @@ class StudentDocumentDownloadView(APIView):
         except StudentDocument.DoesNotExist:
             raise Http404("Requested document not found.")
 
-        if not document.file or not os.path.exists(document.file.path):
+        if not document.file:
+            raise Http404("Document file missing from physical storage.")
+
+        try:
+            file_handle = document.file.open('rb')
+        except FileNotFoundError:
             raise Http404("Document file missing from physical storage.")
 
         response = FileResponse(
-            document.file.open('rb'),
+            file_handle,
             content_type=document.mime_type or 'application/octet-stream',
             as_attachment=True,
             filename=document.original_filename

@@ -433,7 +433,7 @@ class LeaveApplicationViewSet(viewsets.ModelViewSet):
 
         try:
             filename = app.document_name or app.document.name.split('/')[-1]
-            content_type, _ = mimetypes.guess_type(app.document.path)
+            content_type, _ = mimetypes.guess_type(app.document.name)
             content_type = content_type or 'application/octet-stream'
 
             response = HttpResponse(app.document.read(), content_type=content_type)

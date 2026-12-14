@@ -433,10 +433,15 @@ class AdmissionDocumentDownloadView(APIView):
         except AdmissionDocument.DoesNotExist:
             raise Http404("Document does not exist.")
 
-        if not doc.file or not os.path.exists(doc.file.path):
+        if not doc.file:
             raise Http404("Physical document file not found on server.")
 
-        response = FileResponse(doc.file.open('rb'), content_type=doc.mime_type or 'application/octet-stream')
+        try:
+            file_handle = doc.file.open('rb')
+        except FileNotFoundError:
+            raise Http404("Physical document file not found on server.")
+
+        response = FileResponse(file_handle, content_type=doc.mime_type or 'application/octet-stream')
         response['Content-Disposition'] = f'inline; filename="{os.path.basename(doc.file.name)}"'
         return response
 
