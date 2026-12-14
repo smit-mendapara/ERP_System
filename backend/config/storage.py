@@ -12,7 +12,7 @@ import cloudinary
 import cloudinary.api
 import cloudinary.exceptions
 import cloudinary.uploader
-from cloudinary.utils import cloudinary_url
+from cloudinary.utils import cloudinary_url, private_download_url
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.core.files.base import ContentFile
@@ -91,7 +91,9 @@ class CloudinaryMediaStorage(Storage):
         self._ensure_configured()
         clean_name = self._normalize_name(name)
         rtype = self._resource_type(clean_name)
-        url, _ = cloudinary_url(clean_name, resource_type=rtype, secure=True)
+        public_id = self._public_id(clean_name, rtype)
+        fmt = os.path.splitext(clean_name)[1].lstrip('.') if rtype == 'image' else ''
+        url = private_download_url(public_id, fmt, resource_type=rtype)
         try:
             with urllib.request.urlopen(url, timeout=30) as resp:
                 return ContentFile(resp.read(), name=clean_name)

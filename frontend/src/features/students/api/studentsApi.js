@@ -74,6 +74,13 @@ export const studentsApi = {
     return response.data
   },
 
+  downloadStudentDocument: async (studentId, documentId) => {
+    const response = await api.get(`/students/${studentId}/documents/${documentId}/download/`, {
+      responseType: 'blob',
+    })
+    return response.data
+  },
+
   // Roll Number Bulk Assignment
   getRollNumbersStatus: async (params) => {
     const response = await api.get('/students/roll-numbers/status/', { params })

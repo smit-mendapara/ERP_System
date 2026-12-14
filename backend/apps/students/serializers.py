@@ -110,7 +110,9 @@ class StudentDocumentSerializer(serializers.ModelSerializer):
         ]
 
     def get_download_url(self, obj):
-        return f"/api/v1/students/{obj.student_id}/documents/{obj.id}/download/"
+        path = f"/api/v1/students/{obj.student_id}/documents/{obj.id}/download/"
+        request = self.context.get('request')
+        return request.build_absolute_uri(path) if request else path
 
 
 

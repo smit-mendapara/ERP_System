@@ -860,13 +860,27 @@ export function StudentDetailPage() {
                         {new Date(doc.uploaded_at).toLocaleDateString()}
                       </td>
                       <td className="px-4 py-3 text-right space-x-2">
-                        <a
-                          href={doc.download_url}
-                          download
-                          className="text-xs font-semibold text-primary hover:text-primary"
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const blob = await studentsApi.downloadStudentDocument(id, doc.id)
+                              const url = window.URL.createObjectURL(blob)
+                              const link = document.createElement('a')
+                              link.href = url
+                              link.download = doc.original_filename || `${doc.title || 'document'}`
+                              document.body.appendChild(link)
+                              link.click()
+                              link.remove()
+                              window.URL.revokeObjectURL(url)
+                            } catch {
+                              toast.error('Failed to download document')
+                            }
+                          }}
+                          className="text-xs font-semibold text-primary hover:text-primary cursor-pointer"
                         >
                           Download
-                        </a>
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
