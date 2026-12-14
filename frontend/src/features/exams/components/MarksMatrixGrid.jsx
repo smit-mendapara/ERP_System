@@ -52,6 +52,7 @@ export default function MarksMatrixGrid({ examId, classId, sectionId = '', isTea
     onSuccess: (res) => {
       qc.invalidateQueries(['marks-matrix', examId, classId])
       qc.invalidateQueries(['marks-grid'])
+      qc.invalidateQueries(['teacher-exams'])
       setDirtyKeys({})
       showToast.success(`Saved ${res.saved_count} mark(s).`)
     },
@@ -97,14 +98,23 @@ export default function MarksMatrixGrid({ examId, classId, sectionId = '', isTea
   }
 
   const rows = matrix.rows || []
+  const hasAnyEditable = rows.some((r) => Object.values(r.marks || {}).some((m) => m.editable))
+  const lockedStatuses = Array.from(new Set(rows.map((r) => r.section_status).filter((st) => st && st !== 'IN_PROGRESS')))
   const schedules = (matrix.schedules || []).filter((sch) => {
-    if (!onlyEditable) return true
+    if (!onlyEditable || !hasAnyEditable) return true
     return rows.some((r) => r.marks?.[sch.subject_id]?.editable)
   })
   const dirtyCount = Object.keys(dirtyKeys).length
 
   return (
     <div className="space-y-3">
+      {isTeacher && !hasAnyEditable && lockedStatuses.length > 0 && (
+        <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-800">
+          {lockedStatuses.includes('PUBLISHED')
+            ? 'This section is PUBLISHED. Marks are locked and read-only.'
+            : 'This section is marked Done (READY). Click "Revert Done" in the Class Teacher panel above to edit marks.'}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-background p-3 rounded-xl border border-border">
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span>Tip: <strong>Double-click</strong> a cell or type <code className="px-1 bg-muted rounded">AB</code> to mark absent. Use <strong>Enter / ↑ / ↓</strong> to move vertically.</span>
@@ -156,7 +166,13 @@ export default function MarksMatrixGrid({ examId, classId, sectionId = '', isTea
                 <td className="py-2 px-3 border-r border-border whitespace-nowrap">{r.section_name}</td>
                 {schedules.map((sch) => {
                   const key = `${r.student_id}::${sch.subject_id}`
-                  const cell = draft[key] || { theory_marks_obtained: '', practical_marks_obtained: '', is_absent: false, editable: false }
+                  const serverCell = r.marks?.[sch.subject_id]
+                  const cell = draft[key] || {
+                    theory_marks_obtained: serverCell?.theory_marks_obtained ?? '',
+                    practical_marks_obtained: serverCell?.practical_marks_obtained ?? '',
+                    is_absent: Boolean(serverCell?.is_absent),
+                    editable: Boolean(serverCell?.editable),
+                  }
                   const isDirty = Boolean(dirtyKeys[key])
                   const thInvalid =
                     !cell.is_absent &&

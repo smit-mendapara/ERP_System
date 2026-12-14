@@ -77,6 +77,7 @@ from .services import (
     delete_or_deactivate_exam_type,
     get_marks_matrix,
     get_teacher_allowed_section_ids_for_subject,
+    get_teacher_teaching_progress,
     import_marks_csv,
     mark_section_done,
     publish_class_exam,
@@ -721,6 +722,7 @@ class TeacherExamListView(APIView):
                 'status': exam.status,
                 'subjects': allowed_subjects,
                 'class_teacher_sections': my_sections,
+                'teaching_progress': get_teacher_teaching_progress(exam=exam, staff=staff),
             })
 
         return Response(payload)
@@ -856,6 +858,9 @@ class TeacherClassResultsView(APIView):
             exam=exam, class_obj=class_obj, status=SectionPublicationStatus.PUBLISHED,
             section_id__in=ct_sec_ids.union(st_sec_ids),
         ).select_related('section')
+        section_id_param = request.query_params.get('section_id')
+        if section_id_param:
+            pubs = pubs.filter(section_id=section_id_param)
 
         rows = []
         for pub in pubs:

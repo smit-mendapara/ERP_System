@@ -118,8 +118,8 @@ export const examsApi = {
     apiClient.post(`/teacher/exams/${examId}/sections/${sectionId}/mark-done/`).then((r) => r.data),
   revertSectionDone: (examId, sectionId) =>
     apiClient.post(`/teacher/exams/${examId}/sections/${sectionId}/revert-done/`).then((r) => r.data),
-  getTeacherClassResults: (examId, classId) =>
-    apiClient.get(`/teacher/exams/${examId}/classes/${classId}/results/`).then((r) => r.data),
+  getTeacherClassResults: (examId, classId, params = {}) =>
+    apiClient.get(`/teacher/exams/${examId}/classes/${classId}/results/`, { params }).then((r) => r.data),
 
   // Parent / Student Portal
   getPortalResults: (params = {}) => apiClient.get('/portal/results/', { params }).then((r) => r.data),

@@ -3,7 +3,7 @@ import io
 from decimal import Decimal, InvalidOperation
 from typing import Iterable
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -588,7 +588,7 @@ def _get_teacher_matrix_scope(*, user, academic_year, class_obj):
         ClassTeacherAssignment.objects.filter(
             teacher=staff,
             academic_year=academic_year,
-            academic_class=class_obj,
+            section__academic_class=class_obj,
         ).values_list('section_id', flat=True)
     )
     st_pairs = set(
@@ -599,6 +599,118 @@ def _get_teacher_matrix_scope(*, user, academic_year, class_obj):
         ).values_list('section_id', 'subject_id')
     )
     return ct_section_ids, st_pairs
+
+
+def get_teacher_teaching_progress(*, exam: Exam, staff) -> list[dict]:
+    """
+    Return per-(section, subject) marks completion status for a teacher in an exam.
+    Covers both Class Teacher sections (all scheduled subjects) and Subject Teacher assignments.
+    """
+    if not staff:
+        return []
+
+    ct_assigns = list(
+        ClassTeacherAssignment.objects.filter(
+            teacher=staff,
+            academic_year=exam.academic_year,
+        ).select_related('section__academic_class__class_grade')
+    )
+    st_assigns = list(
+        SubjectTeacherAssignment.objects.filter(
+            teacher=staff,
+            academic_year=exam.academic_year,
+        ).select_related('academic_class__class_grade', 'section', 'subject')
+    )
+
+    class_ids = {a.section.academic_class_id for a in ct_assigns} | {a.academic_class_id for a in st_assigns}
+    if not class_ids:
+        return []
+
+    schedules = list(
+        ExamSubjectSchedule.objects.filter(exam=exam, class_obj_id__in=class_ids)
+        .select_related('class_obj__class_grade', 'subject')
+        .order_by('class_obj__class_grade__name', 'subject__name')
+    )
+    schedules_by_class = {}
+    for sch in schedules:
+        schedules_by_class.setdefault(sch.class_obj_id, []).append(sch)
+
+    assignments_map = {}
+    for a in ct_assigns:
+        for sch in schedules_by_class.get(a.section.academic_class_id, []):
+            key = (a.section_id, sch.subject_id)
+            assignments_map[key] = {
+                'class_id': str(a.section.academic_class_id),
+                'class_name': a.section.academic_class.class_grade.name,
+                'section_id': str(a.section_id),
+                'section_name': a.section.name,
+                'subject_id': str(sch.subject_id),
+                'subject_name': sch.subject.name,
+                'subject_code': sch.subject.code,
+                'is_class_teacher': True,
+            }
+
+    for a in st_assigns:
+        scheduled_subs = {sch.subject_id for sch in schedules_by_class.get(a.academic_class_id, [])}
+        if a.subject_id not in scheduled_subs:
+            continue
+        key = (a.section_id, a.subject_id)
+        if key not in assignments_map:
+            assignments_map[key] = {
+                'class_id': str(a.academic_class_id),
+                'class_name': a.academic_class.class_grade.name,
+                'section_id': str(a.section_id),
+                'section_name': a.section.name,
+                'subject_id': str(a.subject_id),
+                'subject_name': a.subject.name,
+                'subject_code': a.subject.code,
+                'is_class_teacher': False,
+            }
+
+    if not assignments_map:
+        return []
+
+    section_ids = {sec_id for sec_id, _ in assignments_map.keys()}
+    subject_ids = {sub_id for _, sub_id in assignments_map.keys()}
+
+    enrolments = list(
+        StudentEnrolment.objects.filter(
+            academic_year=exam.academic_year,
+            section_id__in=section_ids,
+            status=StudentEnrolment.EnrolmentStatus.ACTIVE,
+        ).values_list('student_id', 'section_id')
+    )
+    student_to_section = {sid: sec_id for sid, sec_id in enrolments}
+    total_by_section = {}
+    for _, sec_id in enrolments:
+        total_by_section[sec_id] = total_by_section.get(sec_id, 0) + 1
+
+    entered_counts = {}
+    if student_to_section:
+        marks_qs = StudentMark.objects.filter(
+            exam=exam,
+            student_id__in=student_to_section.keys(),
+            subject_id__in=subject_ids,
+        ).values_list('student_id', 'subject_id')
+        for sid, sub_id in marks_qs:
+            sec_id = student_to_section.get(sid)
+            if sec_id:
+                pair = (sec_id, sub_id)
+                entered_counts[pair] = entered_counts.get(pair, 0) + 1
+
+    rows = []
+    for (sec_id, sub_id), info in assignments_map.items():
+        total = total_by_section.get(sec_id, 0)
+        entered = entered_counts.get((sec_id, sub_id), 0)
+        rows.append({
+            **info,
+            'entered_count': entered,
+            'total_students': total,
+            'is_done': total > 0 and entered >= total,
+        })
+
+    rows.sort(key=lambda r: (r['class_name'], r['section_name'], r['subject_name']))
+    return rows
 
 
 def get_marks_matrix(*, exam: Exam, class_obj: AcademicClass, user, is_admin: bool, section_id=None) -> dict:
@@ -621,8 +733,9 @@ def get_marks_matrix(*, exam: Exam, class_obj: AcademicClass, user, is_admin: bo
         user=user, academic_year=exam.academic_year, class_obj=class_obj
     )
     if not is_admin:
-        allowed_sec_ids = ct_section_ids | {sec for sec, _ in st_pairs}
-        enr_qs = enr_qs.filter(section_id__in=allowed_sec_ids)
+        if not ct_section_ids:
+            raise PermissionDenied('Only the assigned Class Teacher can access the spreadsheet marks matrix.')
+        enr_qs = enr_qs.filter(section_id__in=ct_section_ids)
 
     enrolments = list(enr_qs)
     pub_status_by_section = {
@@ -729,9 +842,9 @@ def save_marks_matrix(*, exam: Exam, class_obj: AcademicClass, entries: list[dic
                 raise ValidationError(f'Subject {sub_id} is not scheduled for {class_obj} in this exam.')
 
             if not is_admin:
-                if enr.section_id not in ct_section_ids and (enr.section_id, schedule.subject_id) not in st_pairs:
+                if enr.section_id not in ct_section_ids:
                     raise ValidationError(
-                        f'You do not have permission to edit {schedule.subject.name} marks for {enr.student.full_name} ({enr.section.name}).'
+                        f'Only the assigned Class Teacher can edit {schedule.subject.name} marks for {enr.student.full_name} ({enr.section.name}) in the spreadsheet matrix.'
                     )
 
             sec_status = pub_status_by_section.get(str(enr.section_id), SectionPublicationStatus.IN_PROGRESS)
